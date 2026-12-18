@@ -603,7 +603,8 @@
   async function saveAndSync() {
     cfg.apiUrl = document.getElementById("cfg-url").value.trim();
     cfg.token = document.getElementById("cfg-tok").value.trim();
-    saveCfg(); closeModal(); await syncAllSheets();
+    if (!cfg.apiUrl || !cfg.token) { toast("⚠️ URL과 토큰을 둘 다 입력해 주세요."); return; }
+    saveCfg(); closeModal(); toast("⏳ 동기화 중..."); await syncAllSheets();
   }
   function clearLocal() {
     if (confirm("이 기기의 URL·토큰·캐시를 모두 삭제할까요?")) {
