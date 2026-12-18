@@ -406,11 +406,45 @@
         <div class="stat"><div class="stat-k">✨ 관심·취향·소비</div><div class="stat-v" style="color:var(--acc)">${cache.Interests.length}건</div></div>
         <div class="stat"><div class="stat-k">📎 증거</div><div class="stat-v" style="color:var(--warn)">${cache.Evidence.length}건</div></div>
       </div>
+      ${renderMeAnalysis()}
       <div class="card">
         <div class="card-hd"><span>🧠 Me-tracking 기록</span><button class="btn btn-sm" onclick="readSheet('${meSubTab}').then(()=>render())">새로고침</button></div>
         <div class="sub-tabs">${tabs.map(t=>`<button class="sub-btn ${meSubTab===t?"active":""}" onclick="meSubTab='${t}';renderMe()">${t} (${(cache[t]||[]).length})</button>`).join("")}</div>
         ${renderGenericTable(rows)}
       </div>`;
+  }
+
+
+  function renderMeAnalysis() {
+    const emos = cache.Emotions || [];
+    if (!emos.length) return "";
+    const byMood = {}, bySlot = {};
+    emos.forEach(e => {
+      const m = e.MoodAfter || e.MoodBefore || "미기록"; byMood[m] = (byMood[m]||0)+1;
+      const h = parseInt(String(e.Time||"").split(":")[0], 10);
+      const slot = isNaN(h) ? "미기록" : h<6 ? "밤(00~06)" : h<12 ? "아침(06~12)" : h<18 ? "낮(12~18)" : "저녁(18~24)";
+      bySlot[slot] = (bySlot[slot]||0)+1;
+    });
+    const bars = obj => { const max = Math.max(1, ...Object.values(obj));
+      return Object.entries(obj).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+        `<div class="bar-row"><div class="bar-hd"><span>${esc(k)}</span><span>${v}건</span></div><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(0)}%;background:var(--pink)"></div></div></div>`).join(""); };
+    const dates = emos.map(e=>String(e.Date).slice(0,10)).filter(Boolean).sort();
+    const first = dates[0], last = dates[dates.length-1];
+    const week = first ? Math.floor((new Date(last) - new Date(first)) / 604800000) + 1 : 1;
+    const steps = [
+      ["STEP 1 · 관찰", "1주차", "노력하지 않고, 있는 그대로의 나를 감정과 함께 기록해요."],
+      ["STEP 2 · 파악", "1주차 끝", "해야 했던 일 중 실제로 해낸 일 — 나의 현실 기준선을 확인해요."],
+      ["STEP 3 · 계획", "2주차 준비", "새 목표 대신, 지난주 그대로를 복제해요. 늘리려 하면 거절해요."],
+      ["STEP 4 · 실행", "7일간", "딱 10초만 해도 완료. 하기 싫으면 죄책감 없이 패스."],
+      ["STEP N · 반복·적응", "3주차~", "못 지키면 자동 하향, 지치면 쉬어가기, 지키면 확실한 보상."]
+    ];
+    return `<div class="g2">
+      <div class="card"><div class="card-hd"><span>💓 감정 분포</span><span style="font-size:.75rem;color:var(--muted)">${esc(first)} ~ ${esc(last)} · ${emos.length}건</span></div>${bars(byMood)}</div>
+      <div class="card"><div class="card-hd"><span>⏰ 시간대별 기록</span></div>${bars(bySlot)}</div>
+    </div>
+    <div class="card"><div class="card-hd"><span>🔭 Me-tracking 구조</span><span class="pill p-pri">현재 ${week}주차 · STEP ${week===1?"1 · 관찰 모드":week===2?"3~4 · 계획·실행":"N · 반복·적응"}</span></div>
+      ${steps.map(st=>`<div class="item-row"><div><strong>${st[0]}</strong> <span style="color:var(--muted);font-size:.75rem">${st[1]}</span><div style="font-size:.8rem;color:var(--muted)">${st[2]}</div></div></div>`).join("")}
+    </div>`;
   }
 
   function renderMandalart() {
