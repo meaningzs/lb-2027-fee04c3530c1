@@ -42,28 +42,27 @@
     .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
     .card-hd{font-size:.94rem;font-weight:800;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
     .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
-    .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+    .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
     .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 
-    .hero{background:linear-gradient(135deg,#0f172a 0%,#312e81 55%,#4f46e5 100%);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1.2fr;gap:16px;align-items:center}
+    .hero{background:linear-gradient(135deg,#0f172a 0%,#312e81 55%,#4f46e5 100%);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1.35fr;gap:16px;align-items:center}
     @media(max-width:860px){.hero{grid-template-columns:1fr}}
-    .mood-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-    .mood-btn{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 10px;font-size:.78rem;font-weight:700;cursor:pointer}
-    .mood-btn.on{background:#fff;color:#312e81}
-    .cap-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:12px}
-    .cap-box textarea{width:100%;border:none;border-radius:10px;padding:10px;font-size:.88rem;resize:vertical;font-family:inherit}
-    .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-    .chip{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 9px;font-size:.72rem;cursor:pointer}
+    .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .t-chip{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.11);color:#fff;border-radius:10px;padding:5px 9px;font-size:.76rem;font-weight:700;cursor:pointer}
+    .t-chip.on{background:#fff;color:#312e81}
+    .cap-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:13px}
+    .cap-box textarea{width:100%;border:none;border-radius:10px;padding:10px;font-size:.87rem;resize:vertical;font-family:inherit}
+    .sample-chip{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 9px;font-size:.71rem;cursor:pointer}
 
     .stat{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
     .stat-k{font-size:.74rem;color:var(--muted);font-weight:700}
     .stat-v{font-size:1.3rem;font-weight:900;margin-top:2px}
     .stat-s{font-size:.72rem;color:var(--muted);margin-top:2px}
-    .item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;margin-bottom:7px;background:#fff}
+    .item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;margin-bottom:8px;background:#fff;flex-wrap:wrap}
     .tl-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.8rem}
     .tl-row:last-child{border-bottom:none}
     .pill{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
-    .p-ok{background:#d1fae5;color:#065f46}.p-pri{background:#e0e7ff;color:#3730a3}.p-gray{background:#f1f5f9;color:#475569}
+    .p-ok{background:#d1fae5;color:#065f46}.p-pri{background:#e0e7ff;color:#3730a3}.p-pink{background:#fce7f3;color:#9d174d}.p-warn{background:#fef3c7;color:#92400e}.p-gray{background:#f1f5f9;color:#475569}
 
     .btn{border:1px solid var(--border);background:#fff;color:var(--text);padding:7px 11px;border-radius:9px;font-size:.79rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
     .btn:hover{background:var(--soft)}.btn:disabled{opacity:.55;cursor:not-allowed}
@@ -71,7 +70,7 @@
     .btn-acc{background:var(--acc);color:#fff;border-color:var(--acc)}
     .btn-dan{background:#fef2f2;color:var(--dan);border-color:#fecaca}
     .btn-sm{padding:4px 9px;font-size:.73rem;border-radius:7px}
-    input,select,textarea{font-family:inherit;font-size:.84rem;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
+    input,select,textarea{font-family:inherit;font-size:.82rem;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
 
     .sub-tabs{display:inline-flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px;margin-bottom:12px;flex-wrap:wrap}
     .sub-btn{border:none;background:transparent;padding:6px 11px;border-radius:8px;font-size:.78rem;font-weight:700;color:var(--muted);cursor:pointer}
@@ -97,17 +96,18 @@
     td{padding:8px;border-bottom:1px solid var(--border);vertical-align:middle;background:#fff}
 
     .yb-hero{background:linear-gradient(135deg,#1e1b4b,#4c1d95,#9d174d);color:#fff;border-radius:18px;padding:24px;margin-bottom:14px;text-align:center}
-    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:1000}
     .modal-bg.open{display:flex}
-    .modal{background:#fff;border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+    .modal{background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
     .f-row{margin-bottom:10px}.f-row label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:4px}
     .f-row input,.f-row select,.f-row textarea{width:100%}
-    .toast{position:fixed;bottom:20px;right:16px;left:16px;max-width:380px;margin-left:auto;background:#0f172a;color:#fff;padding:11px 15px;border-radius:12px;font-size:.83rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.25);z-index:2000;display:none}
+    .ev-box{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.8rem}
+    .toast{position:fixed;bottom:20px;right:16px;left:16px;max-width:390px;margin-left:auto;background:#0f172a;color:#fff;padding:11px 15px;border-radius:12px;font-size:.83rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.25);z-index:2000;display:none}
     @media print{header,.no-print,.offline-bar{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #cbd5e1}}
   </style>
 </head>
 <body>
-<div id="offline-bar" class="offline-bar">📡 오프라인 상태입니다. 기록을 전송하면 대기열에 보관되며 온라인 복귀 시 같은 ID로 재시도할 수 있습니다.</div>
+<div id="offline-bar" class="offline-bar">📡 오프라인 상태입니다. 기록은 대기열에 보관되며 온라인 복귀 시 재전송할 수 있습니다.</div>
 
 <header>
   <div class="hdr-in">
@@ -117,7 +117,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">PWA</span>
+      <span class="badge">v2.3 병합본</span>
     </div>
 
     <nav class="tabs">
@@ -132,6 +132,7 @@
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
       <button class="btn btn-pri btn-sm" id="install-btn" style="display:none" onclick="promptInstall()">📲 앱 설치</button>
       <button class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()">🔄 동기화</button>
+      <button class="btn btn-sm" id="import-btn" onclick="importScorecard()">📥 채점표 가져오기</button>
       <button class="conn-pill need" id="conn-pill" onclick="openSettingsModal()">🔑 연결 설정</button>
     </div>
   </div>
@@ -149,7 +150,7 @@
 <div id="modal-bg" class="modal-bg">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <h3 style="margin:0;font-size:1.02rem;" id="modal-title">설정</h3>
+      <h3 style="margin:0;font-size:1.02rem;" id="modal-title">상세</h3>
       <button class="btn btn-sm" onclick="closeModal()">✕ 닫기</button>
     </div>
     <div id="modal-body"></div>
@@ -164,13 +165,15 @@
   const LS_QUEUE = "lifeboard_v21_pending_queue";
   const THEME_COLORS = ["#8b5cf6","#ec4899","#10b981","#06b6d4","#4f46e5","#f59e0b","#ef4444","#64748b"];
   const ALL_SHEETS = ["Goals","Activities","Emotions","Interests","Projects","Evidence","Insights","Yearbook","Inbox","Routing","Sync Log"];
+  const MOODS = ["😊 뿌듯·행복","😌 잔잔·평온","⚡ 에너지 뿜뿜","🔥 몰입·도파민","🌀 살짝 지침","🙏 감사한 마음"];
+  const DEFAULT_QUICK_MOOD = "😌 잔잔·평온";
 
   let cfg = loadJson(LS_CFG, { apiUrl: "", token: "", lastSync: "" });
   let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[] });
   let pendingQueue = loadJson(LS_QUEUE, []);
 
-  let currentTab = "today", meSubTab = "Activities", mandalartSubTab = "summary", manageSubTab = "Projects";
-  let selectedMood = "😊 뿌듯·행복", captureText = "", lastCaptureResult = null, isBusy = false;
+  let currentTab = "today", meSubTab = "Integrated", mandalartSubTab = "heatmap", manageSubTab = "Projects";
+  let selectedMood = "😊 뿌듯·행복", selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let goalFilter = { theme: "ALL", search: "" };
   let deferredInstallPrompt = null;
 
@@ -179,53 +182,23 @@
   function saveCache(){ localStorage.setItem(LS_CACHE, JSON.stringify(cache)); }
   function saveQueue(){ localStorage.setItem(LS_QUEUE, JSON.stringify(pendingQueue)); }
   function genUUID(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "req-"+Date.now()+"-"+Math.random().toString(36).slice(2,10); }
+  function localDateStr(d = new Date()){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function validTheme(t){ return getThemeNames().includes(t) ? t : ""; }
   function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>{el.style.display="none";},3200); }
 
-  /* PWA Service Worker & Install Prompt */
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
-    });
-  }
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    document.getElementById("install-btn").style.display = "inline-flex";
-  });
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    document.getElementById("install-btn").style.display = "none";
-    toast("🎉 홈 화면에 Life Board 앱이 설치되었습니다!");
-  });
-  async function promptInstall() {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    document.getElementById("install-btn").style.display = "none";
-  }
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}));
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("install-btn").style.display = "inline-flex"; });
+  window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; document.getElementById("install-btn").style.display = "none"; toast("🎉 앱이 설치되었습니다!"); });
+  async function promptInstall(){ if(!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; document.getElementById("install-btn").style.display="none"; }
+  function updateOnlineBar(){ document.getElementById("offline-bar").classList.toggle("show", !navigator.onLine); }
+  window.addEventListener("online", async () => { updateOnlineBar(); for (const q of [...pendingQueue]) { await sendCapture(q.rawText, q.source, q.meta || null, q.requestId); } }); window.addEventListener("offline", updateOnlineBar);
 
-  function updateOnlineBar() {
-    document.getElementById("offline-bar").classList.toggle("show", !navigator.onLine);
-  }
-  window.addEventListener("online", async () => { updateOnlineBar(); for (const q of [...pendingQueue]) { await sendCapture(q.rawText, q.source, q.requestId); } });
-  window.addEventListener("offline", updateOnlineBar);
-
-  /* API 통신 (규격 준수: POST + text/plain + token) */
   async function apiPost(bodyObj) {
-    if (!cfg.apiUrl || !cfg.token) {
-      openSettingsModal();
-      throw new Error("웹 앱 URL과 토큰을 먼저 입력하세요.");
-    }
-    const res = await fetch(cfg.apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: cfg.token, ...bodyObj })
-    });
+    if (!cfg.apiUrl || !cfg.token) { openSettingsModal(); throw new Error("URL과 토큰을 먼저 입력하세요."); }
+    const res = await fetch(cfg.apiUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({ token: cfg.token, ...bodyObj }) });
     const text = await res.text();
-    let data;
-    try { data = JSON.parse(text); } catch { throw new Error("서버 응답이 JSON이 아님 (HTTP "+res.status+"). 웹 앱 URL이 /exec 로 끝나는지 확인하세요."); }
+    let data; try { data = JSON.parse(text); } catch { throw new Error("응답 JSON 파싱 실패"); }
     if (!data.ok) throw new Error(data.error || "요청 거부");
     return data;
   }
@@ -233,65 +206,103 @@
   function rowsToObjects(rows) {
     if (!Array.isArray(rows) || rows.length < 1) return [];
     const h = rows[0].map(x => String(x || "").trim());
-    return rows.slice(1).filter(r => r.some(c => String(c ?? "").trim() !== "")).map(r => {
-      const o = {}; h.forEach((k, i) => { o[k] = r[i] ?? ""; }); return o;
-    });
+    return rows.slice(1).filter(r => r.some(c => String(c ?? "").trim() !== "")).map(r => { const o = {}; h.forEach((k, i) => { o[k] = r[i] ?? ""; }); return o; });
   }
-
-  async function readSheet(name) {
-    const data = await apiPost({ mode: "read", sheet: name });
-    cache[name] = rowsToObjects(data.rows || []);
-    saveCache();
-    return cache[name];
-  }
+  async function readSheet(name) { const data = await apiPost({ mode:"read", sheet:name }); cache[name] = rowsToObjects(data.rows || []); saveCache(); return cache[name]; }
 
   async function syncAllSheets(silent = false) {
     if (!cfg.apiUrl || !cfg.token) { if (!silent) openSettingsModal(); return; }
-    const btn = document.getElementById("sync-all-btn");
-    btn.disabled = true; btn.textContent = "⏳...";
+    const btn = document.getElementById("sync-all-btn"); btn.disabled = true; btn.textContent = "⏳...";
     try {
       await Promise.all(ALL_SHEETS.map(s => readSheet(s)));
-      cfg.lastSync = new Date().toLocaleString("ko-KR");
-      saveCfg(); render();
-      if (!silent) toast(`✅ 동기화 완료 (목표 ${cache.Goals.length}개, 활동 ${cache.Activities.length}건)`);
+      cfg.lastSync = new Date().toLocaleString("ko-KR"); saveCfg(); render();
+      if (!silent) toast(`✅ 동기화 완료 (목표 ${cache.Goals.length}, 활동 ${cache.Activities.length}, 감정 ${cache.Emotions.length})`);
+    } catch (err) { if (!silent) toast("❌ 동기화 실패: " + err.message); }
+    finally { btn.disabled = false; btn.textContent = "🔄 동기화"; }
+  }
+
+  async function importScorecard() {
+    if (!cfg.apiUrl || !cfg.token) { openSettingsModal(); return; }
+    if (!confirm("채점표 탭의 진행률·증거·보상을 Goals로 가져올까요?\n진행률은 큰 쪽만 유지되고, 실제 누적 횟수와 삶 메모는 덮어쓰지 않습니다.\n테마나 목표명을 바꿨다면 새 목표로 추가될 수 있습니다.")) return;
+    const btn = document.getElementById("import-btn");
+    btn.disabled = true; btn.textContent = "⏳...";
+    try {
+      const res = await apiPost({ mode: "import_goals" });
+      await syncAllSheets(true);
+      toast(`✅ 채점표 가져오기 완료 (새 목표 ${res.created || 0}개, 갱신 ${res.updated || 0}개, 증거 ${res.evidenceAdded || 0}건)`);
     } catch (err) {
-      render(); if (!silent) toast("❌ 동기화 실패: " + err.message);
+      toast("❌ 가져오기 실패: " + err.message);
     } finally {
-      btn.disabled = false; btn.textContent = "🔄 동기화";
+      btn.disabled = false; btn.textContent = "📥 채점표 가져오기";
     }
   }
 
-  async function sendCapture(rawText, source = "WebApp", reuseReqId = null) {
+
+  async function sendCapture(rawText, source = "PWA", customMeta = null, reuseReqId = null) {
     const txt = String(rawText || "").trim();
     if (!txt) return toast("내용을 입력해주세요.");
     if (isBusy) return;
     isBusy = true; render();
     const requestId = reuseReqId || genUUID();
+    const meta = customMeta || { theme: selectedTheme, goalId: selectedGoalId, moodAfter: selectedMood, satisfaction: selectedSat, thought: txt };
     try {
-      const res = await apiPost({ mode: "capture", rawText: txt, source, requestId });
-      pendingQueue = pendingQueue.filter(q => q.requestId !== requestId);
-      saveQueue();
-      if (res.duplicated) {
-        toast("ℹ️ 이미 저장된 기록입니다 (중복 방지).");
-      } else {
-        lastCaptureResult = { rawText: txt, ...res };
-        captureText = "";
+      const res = await apiPost({ mode:"capture", rawText:txt, source, requestId, meta });
+      pendingQueue = pendingQueue.filter(q => q.requestId !== requestId); saveQueue();
+      if (res.duplicated) toast("ℹ️ 이미 저장된 기록입니다.");
+      else {
+        lastCaptureResult = { rawText:txt, ...res }; captureText = "";
         toast(`✅ 저장 완료! [${(res.routes || ["Inbox"]).join(", ")}]`);
         await Promise.all(["Goals","Activities","Emotions","Interests","Projects","Evidence","Inbox","Sync Log"].map(s => readSheet(s)));
       }
     } catch (err) {
       if (!pendingQueue.some(q => q.requestId === requestId)) {
-        pendingQueue.unshift({ requestId, rawText: txt, source, error: err.message, time: new Date().toLocaleTimeString("ko-KR") });
-        saveQueue();
+        pendingQueue.unshift({ requestId, rawText:txt, source, meta, error:err.message, time:new Date().toLocaleTimeString("ko-KR") }); saveQueue();
       }
       toast("⚠️ 전송 실패(대기열 보관): " + err.message);
-    } finally {
-      isBusy = false; render();
-    }
+    } finally { isBusy = false; render(); }
   }
 
-  function retryPending(id) { const q = pendingQueue.find(x => x.requestId === id); if (q) sendCapture(q.rawText, q.source, q.requestId); }
-  function dropPending(id) { pendingQueue = pendingQueue.filter(x => x.requestId !== id); saveQueue(); render(); }
+  function retryPending(id){ const q = pendingQueue.find(x => x.requestId === id); if (q) sendCapture(q.rawText, q.source, q.meta || null, q.requestId); }
+  function dropPending(id){ pendingQueue = pendingQueue.filter(x => x.requestId !== id); saveQueue(); render(); }
+
+  async function linkActivityToGoal(actId, emoId, goalId) {
+    if (!goalId) return;
+    try {
+      await apiPost({ mode:"link_goal", actId, emoId, goalId });
+      await Promise.all(["Goals","Activities","Emotions"].map(s => readSheet(s)));
+      render(); toast(`🎯 ${goalId} 만다라트 칸에 근거로 연결되었습니다!`);
+    } catch (e) { toast("❌ 연결 실패: " + e.message); }
+  }
+
+  async function setAutoProgress(goalId) {
+    try {
+      const r = await apiPost({ mode:"set_goal_progress", goalId, progressMode:"AUTO" });
+      await readSheet("Goals"); render(); openGoalModal(goalId, "logs");
+      toast(`✅ ${goalId} 자동 계산으로 복귀했습니다 (${r.progress}%).`);
+    } catch (e) { toast("❌ 변경 실패: " + e.message); }
+  }
+  async function setManualProgress(goalId, pct) {
+    try {
+      await apiPost({ mode:"set_goal_progress", goalId, progress:pct });
+      await readSheet("Goals");
+      render(); openGoalModal(goalId, "logs");
+      toast(`✅ ${goalId} 진행률을 ${pct}%로 직접 확정했습니다 (수동 모드).`);
+    } catch (e) { toast("❌ 변경 실패: " + e.message); }
+  }
+
+  function getThemeNames() {
+    const set = []; cache.Goals.forEach(g => { const t = String(g.Theme||"").trim(); if (t && !set.includes(t)) set.push(t); });
+    return set.length ? set : ["수집","관심","건강","내면","직업","재정","관계","루틴"];
+  }
+  function getEmotionForActivity(act) {
+    if (!act) return null;
+    if (act.EmoID) { const e = cache.Emotions.find(x => String(x.EmoID) === String(act.EmoID)); if (e) return e; }
+    return cache.Emotions.find(x => act.ActID && String(x.ActID) === String(act.ActID)) || null;
+  }
+  function getGoalLabel(goalId) {
+    const g = cache.Goals.find(x => String(x.GoalID) === String(goalId));
+    return g ? `[${g.Theme}] ${g.InitialGoal_2027}` : "";
+  }
 
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
   function switchTab(t) {
@@ -300,7 +311,6 @@
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
     render();
   }
-
   function render() {
     const pill = document.getElementById("conn-pill");
     if (cfg.apiUrl && cfg.token) { pill.className = "conn-pill ok"; pill.textContent = `🟢 연결됨 (${cache.Goals.length})`; }
@@ -313,107 +323,160 @@
     if (currentTab === "yearbook") renderYearbook();
   }
 
+  /* ==================== 1. TODAY ==================== */
   function renderToday() {
     const el = document.getElementById("tab-today");
-    const _d=new Date(); const today = _d.getFullYear()+"-"+String(_d.getMonth()+1).padStart(2,"0")+"-"+String(_d.getDate()).padStart(2,"0");
+    const today = localDateStr();
     const todayActs = cache.Activities.filter(a => String(a.Date || "").slice(0, 10) === today);
-    const moods = ["😊 뿌듯·행복","😌 잔잔·평온","⚡ 에너지 뿜뿜","🌀 살짝 지침","🙏 감사한 마음"];
+    const themeNames = getThemeNames();
     const samples = [
-      { l:"📖 논문 30분", t:"논문 30분 읽고 핵심 정리해서 뿌듯해" },
-      { l:"🚶 산책 30분", t:"저녁에 30분 산책했더니 기분 좋았어" },
-      { l:"🧴 향수 시향", t:"향수 시향하고 후기 기록함" },
-      { l:"💻 블로그 검수", t:"창체 블로그 원고 검수 완료" },
-      { l:"📅 주말 약속", t:"다음 주 토요일 가족 식사 약속" }
+      { l:"📖 논문 30분", t:"논문 30분 읽고 핵심 정리함", th:"직업" },
+      { l:"🚶 산책 30분", t:"저녁 30분 산책 완료", th:"건강" },
+      { l:"🧴 향수 시향", t:"새로운 향수 시향하고 후기 기록함", th:"수집" },
+      { l:"💻 블로그 검수", t:"창체 블로그 원고 검수 완료", th:"직업" },
+      { l:"📅 가족 식사", t:"가족과 함께 저녁 식사함", th:"관계" }
     ];
 
     el.innerHTML = `
       ${(!cfg.apiUrl || !cfg.token) ? `<div class="card" style="background:#fef2f2;border-color:#fecaca;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div><strong>🔑 백엔드 URL과 토큰을 설정해 주세요.</strong><div style="font-size:.8rem;color:#7f1d1d;">한 번 저장하면 이 폰의 localStorage에만 안전하게 보관됩니다.</div></div>
+          <div><strong>🔑 백엔드 URL과 토큰을 설정해 주세요.</strong></div>
           <button class="btn btn-pri" onclick="openSettingsModal()">연결 설정 열기</button>
         </div>
       </div>` : ""}
 
       <div class="hero">
         <div>
-          <div style="font-size:.76rem;opacity:.85;font-weight:700;">MY LIFE · ${today}</div>
-          <h2 style="margin:5px 0 4px;font-size:1.3rem;font-weight:900;">지금 나의 상태와 행동 기록</h2>
-          <div class="mood-row">
-            ${moods.map(m => `<button class="mood-btn ${selectedMood===m?"on":""}" onclick="selectedMood='${esc(m)}';renderToday()">${esc(m)}</button>`).join("")}
-            <button class="mood-btn" style="background:rgba(16,185,129,.3);border-color:#34d399;" onclick="sendCapture('지금 기분: ${esc(selectedMood)}','QuickMood')">+ 기분만 전송</button>
+          <div style="font-size:.76rem;opacity:.85;font-weight:700;">MY LIFE · ${today} · 활동 ↔ 감정 동시 기록</div>
+          <h2 style="margin:5px 0 4px;font-size:1.26rem;font-weight:900;">지금 기분과 만족도를 함께 남기세요</h2>
+          <div class="chip-row">
+            ${MOODS.map(m => `<button class="t-chip ${selectedMood===m?"on":""}" onclick="selectedMood='${esc(m)}';renderToday()">${esc(m)}</button>`).join("")}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;">
+            <span style="font-size:.76rem;opacity:.9;font-weight:700;">만족도:</span>
+            ${[1,2,3,4,5].map(n => `<button class="t-chip ${selectedSat===n?"on":""}" style="padding:4px 8px;" onclick="selectedSat=${n};renderToday()">★${n}</button>`).join("")}
+            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ${esc(selectedMood)}','QuickMood',{theme:selectedTheme,moodAfter:selectedMood,satisfaction:selectedSat,thought:'기분 체크인'})">+ 기분만 체크인</button>
           </div>
         </div>
+
         <div class="cap-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="font-size:.88rem;">📥 통합 기록 입력 (Inbox)</strong>
-            <span style="font-size:.7rem;opacity:.85;">키워드 자동 분류</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <strong style="font-size:.87rem;">📥 1. 테마 선택 → 2. 활동·생각 입력</strong>
+            <span style="font-size:.7rem;opacity:.85;">세부 칸 자동매칭 또는 테마 근거 누적</span>
           </div>
-          <textarea id="cap-input" rows="3" placeholder="예: 오늘 논문 30분 읽고 산책했더니 뿌듯해" oninput="captureText=this.value">${esc(captureText)}</textarea>
-          <div class="chips">${samples.map(s=>`<span class="chip" onclick="captureText='${esc(s.t)}';document.getElementById('cap-input').value='${esc(s.t)}'">${s.l}</span>`).join("")}</div>
-          <div style="display:flex;justify-content:flex-end;margin-top:9px;">
-            <button class="btn btn-acc" ${isBusy?"disabled":""} onclick="sendCapture(document.getElementById('cap-input').value,'PWA')">${isBusy?"⏳ 전송 중...":"✨ 시트로 전송"}</button>
+          <div class="chip-row" style="margin-bottom:8px;">
+            <button class="t-chip ${selectedTheme===""?"on":""}" onclick="selectedTheme='';selectedGoalId='';renderToday()">🤖 자동</button>
+            ${themeNames.map(t => `<button class="t-chip ${selectedTheme===t?"on":""}" onclick="selectedTheme='${esc(t)}';selectedGoalId='';renderToday()">${esc(t)}</button>`).join("")}
           </div>
+          <textarea id="cap-input" rows="2" placeholder="무엇을 했고 어떤 생각이 들었나요? (테마만 고르면 세부 목표는 자동 탐색·보관됩니다)" oninput="captureText=this.value">${esc(captureText)}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
+            <select id="cap-goal" onchange="selectedGoalId=this.value" style="max-width:260px;font-size:.76rem;">
+              <option value="">🎯 세부 칸: ${selectedTheme?`[${esc(selectedTheme)}] 내 자동 매칭`:"전체 자동 매칭"}</option>
+              ${cache.Goals.filter(g=>!selectedTheme||g.Theme===selectedTheme).map(g=>`<option value="${esc(g.GoalID)}" ${selectedGoalId===g.GoalID?"selected":""}>[${esc(g.Theme)}] ${esc(g.InitialGoal_2027)}</option>`).join("")}
+            </select>
+            <button class="btn btn-acc" ${isBusy?"disabled":""} onclick="sendCapture(document.getElementById('cap-input').value,'PWA')">${isBusy?"⏳ 전송 중...":"✨ 함께 저장"}</button>
+          </div>
+          <div class="chip-row">${samples.map(s=>`<span class="sample-chip" onclick="captureText='${esc(s.t)}';selectedTheme=validTheme('${esc(s.th)}');renderToday()">${s.l}</span>`).join("")}</div>
         </div>
       </div>
 
       ${pendingQueue.length ? `<div class="card" style="border-color:#f59e0b;background:#fffbeb;">
         <div class="card-hd"><span>⏳ 재시도 대기열 (${pendingQueue.length}건)</span></div>
-        ${pendingQueue.map(q=>`<div class="item-row">
-          <div><div style="font-weight:800;font-size:.83rem;">${esc(q.rawText)}</div><div style="font-size:.72rem;color:#b45309;">${esc(q.time)} · ${esc(q.error)}</div></div>
-          <div style="display:flex;gap:6px;"><button class="btn btn-pri btn-sm" onclick="retryPending('${esc(q.requestId)}')">재시도</button><button class="btn btn-dan btn-sm" onclick="dropPending('${esc(q.requestId)}')">삭제</button></div>
-        </div>`).join("")}
+        ${pendingQueue.map(q=>`<div class="item-row"><div><strong>${esc(q.rawText)}</strong><div style="font-size:.72rem;color:#b45309;">${esc(q.time)} · ${esc(q.error)}</div></div>
+          <div style="display:flex;gap:6px;"><button class="btn btn-pri btn-sm" onclick="retryPending('${esc(q.requestId)}')">재시도</button><button class="btn btn-dan btn-sm" onclick="dropPending('${esc(q.requestId)}')">삭제</button></div></div>`).join("")}
       </div>` : ""}
 
       ${lastCaptureResult ? `<div class="card" style="border-color:#10b981;background:#ecfdf5;">
-        <div class="card-hd"><span>✅ 전송 완료 (${esc(lastCaptureResult.inboxId||"")})</span><button class="btn btn-sm" onclick="lastCaptureResult=null;render()">닫기</button></div>
+        <div class="card-hd"><span>✅ 저장 완료 (${esc(lastCaptureResult.inboxId||"")})</span><button class="btn btn-sm" onclick="lastCaptureResult=null;render()">닫기</button></div>
         <div style="font-size:.82rem;"><strong>전달 결과:</strong> ${(lastCaptureResult.routes||[]).map(r=>`<span class="pill p-ok">${esc(r)}</span>`).join(" ")||'<span class="pill p-gray">Inbox</span>'}</div>
       </div>` : ""}
 
       <div class="g2">
         <div class="card">
-          <div class="card-hd"><span>⚡ 1터치 빠른 기록</span><span style="font-size:.75rem;color:var(--muted);">오늘 ${todayActs.length}건</span></div>
+          <div class="card-hd"><span>⚡ 1터치 빠른 기록 (기본 감정: ${DEFAULT_QUICK_MOOD} ★3)</span><span style="font-size:.75rem;color:var(--muted);">오늘 ${todayActs.length}건</span></div>
           <div class="g3">
             ${[
-              { t:"💧 물 마시기", m:"물 마시기 루틴 완료" },
-              { t:"🚶 30분 산책", m:"오늘 30분 산책 완료하고 기분 좋음" },
-              { t:"📖 논문/독서", m:"논문 30분 읽고 생각 정리함" },
-              { t:"🙏 하루 감사", m:"오늘 감사한 일 기록하고 뿌듯함" },
-              { t:"🧴 향수·취향", m:"새로운 향수 시향 경험 기록" },
-              { t:"🧹 책상 정리", m:"책상 정리 10분 루틴 완료" }
-            ].map(b => `<button class="btn" style="justify-content:center;padding:11px;" ${isBusy?"disabled":""} onclick="sendCapture('${esc(b.m)}','QuickBtn')">${b.t}</button>`).join("")}
+              { t:"💧 물 마시기", m:"물 마시기 루틴 완료", th:"건강" },
+              { t:"🚶 30분 산책", m:"오늘 30분 산책 완료", th:"건강" },
+              { t:"📖 논문/독서", m:"논문 30분 읽고 정리함", th:"직업" },
+              { t:"🙏 하루 감사", m:"오늘 감사한 일 1가지 기록", th:"내면" },
+              { t:"🧴 향수·취향", m:"새로운 향수 시향 경험", th:"수집" },
+              { t:"🧹 책상 정리", m:"책상 정리 10분 완료", th:"루틴" }
+            ].map(b => `<button class="btn" style="justify-content:center;padding:11px;" ${isBusy?"disabled":""} onclick="sendCapture('${esc(b.m)}','QuickBtn',{theme:validTheme('${esc(b.th)}'),moodAfter:'${DEFAULT_QUICK_MOOD}',satisfaction:3,thought:'${esc(b.m)}'})">${b.t}</button>`).join("")}
           </div>
         </div>
+
         <div class="card">
-          <div class="card-hd"><span>🕒 최근 활동 로그</span><button class="btn btn-sm" onclick="switchTab('me')">전체 보기 →</button></div>
+          <div class="card-hd"><span>🕒 최근 활동 &amp; 감정 로그</span><button class="btn btn-sm" onclick="switchTab('me')">전체 보기 →</button></div>
           ${cache.Activities.length===0 ? `<div style="font-size:.82rem;color:var(--muted);">상단 [🔄 동기화]를 눌러 데이터를 불러오세요.</div>` :
-            [...cache.Activities].reverse().slice(0,6).map(a=>`<div class="tl-row">
-              <span style="min-width:90px;color:var(--muted);font-weight:700;">${esc(String(a.Date).slice(0,10))} ${esc(a.Time)}</span>
-              <span class="pill p-pri">${esc(a.Category||"미분류")}</span>
-              <div style="flex:1;"><strong>${esc(a.Action)}</strong></div>
-            </div>`).join("")}
+            [...cache.Activities].reverse().slice(0,6).map(a => {
+              const emo = getEmotionForActivity(a);
+              const moodTxt = a.MoodAfter || (emo ? emo.MoodAfter : "");
+              const gLbl = a.GoalID ? getGoalLabel(a.GoalID) : "";
+              return `<div class="tl-row">
+                <span style="min-width:86px;color:var(--muted);font-weight:700;">${esc(String(a.Date).slice(0,10))} ${esc(a.Time)}</span>
+                <div style="flex:1;">
+                  <div><strong>${esc(a.Action)}</strong> ${moodTxt?`<span class="pill p-pink">${esc(moodTxt)}</span>`:""}</div>
+                  <div style="font-size:.73rem;margin-top:2px;">
+                    ${a.Theme?`<span class="pill p-pri">${esc(a.Theme)}</span>`:`<span class="pill p-gray">${esc(a.Category||"미분류")}</span>`}
+                    ${gLbl ? `<span class="pill p-ok" style="margin-left:4px;">🎯 ${esc(gLbl)}</span>` : `<span style="color:var(--warn);margin-left:4px;">(테마 근거 대기)</span>`}
+                  </div>
+                </div>
+              </div>`;
+            }).join("")}
         </div>
       </div>`;
   }
 
+  /* ==================== 2. ME ==================== */
   function renderMe() {
     const el = document.getElementById("tab-me");
-    const tabs = ["Activities","Emotions","Interests","Evidence"];
-    const rows = [...(cache[meSubTab] || [])].reverse();
+    const actsRev = [...cache.Activities].reverse();
+    let bodyHtml = "";
+    if (meSubTab === "Integrated") {
+      bodyHtml = actsRev.length === 0 ? `<div style="font-size:.83rem;color:var(--muted);">기록이 없습니다.</div>` :
+        actsRev.slice(0, 50).map(a => {
+          const emo = getEmotionForActivity(a);
+          const moodAfter = a.MoodAfter || (emo ? emo.MoodAfter : "");
+          const sat = a.Satisfaction || (emo ? emo.Satisfaction : "");
+          const gLbl = a.GoalID ? getGoalLabel(a.GoalID) : "";
+          return `<div class="item-row">
+            <div style="flex:1;min-width:240px;">
+              <div style="font-size:.73rem;color:var(--muted);">${esc(String(a.Date).slice(0,10))} ${esc(a.Time)} · <span class="pill p-pri">${esc(a.Theme||a.Category||"미분류")}</span></div>
+              <div style="font-weight:800;font-size:.88rem;margin:3px 0;">${esc(a.Action)}</div>
+              <div style="font-size:.77rem;">${moodAfter?`<span class="pill p-pink">${esc(moodAfter)} ${sat?`★${esc(sat)}`:""}</span>`:""}</div>
+            </div>
+            <div style="min-width:210px;">
+              ${gLbl
+                ? `<button class="btn btn-sm" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;" onclick="openGoalModal('${esc(a.GoalID)}')">🎯 ${esc(gLbl.slice(0,22))}</button>`
+                : `<select style="max-width:190px;font-size:.75rem;" onchange="if(this.value) linkActivityToGoal('${esc(a.ActID)}','${esc(a.EmoID||(emo?emo.EmoID:""))}',this.value)">
+                    <option value="">+ 세부 칸에 근거 연결...</option>
+                    ${cache.Goals.filter(g=>!a.Theme||g.Theme===a.Theme).map(g=>`<option value="${esc(g.GoalID)}">[${esc(g.Theme)}] ${esc(g.InitialGoal_2027)}</option>`).join("")}
+                  </select>`}
+            </div>
+          </div>`;
+        }).join("");
+    } else {
+      bodyHtml = renderGenericTable([...(cache[meSubTab] || [])].reverse());
+    }
+
     el.innerHTML = `
       <div class="g4" style="margin-bottom:14px;">
         <div class="stat"><div class="stat-k">🏃 행동</div><div class="stat-v" style="color:var(--pri)">${cache.Activities.length}건</div></div>
         <div class="stat"><div class="stat-k">💓 감정·생각</div><div class="stat-v" style="color:var(--pink)">${cache.Emotions.length}건</div></div>
         <div class="stat"><div class="stat-k">✨ 관심·취향·소비</div><div class="stat-v" style="color:var(--acc)">${cache.Interests.length}건</div></div>
-        <div class="stat"><div class="stat-k">📎 증거</div><div class="stat-v" style="color:var(--warn)">${cache.Evidence.length}건</div></div>
+        <div class="stat"><div class="stat-k">🎯 세부칸 연결</div><div class="stat-v" style="color:var(--warn)">${cache.Activities.filter(a=>a.GoalID).length} / ${cache.Activities.length}</div></div>
       </div>
       ${renderMeAnalysis()}
       <div class="card">
-        <div class="card-hd"><span>🧠 Me-tracking 기록</span><button class="btn btn-sm" onclick="readSheet('${meSubTab}').then(()=>render())">새로고침</button></div>
-        <div class="sub-tabs">${tabs.map(t=>`<button class="sub-btn ${meSubTab===t?"active":""}" onclick="meSubTab='${t}';renderMe()">${t} (${(cache[t]||[]).length})</button>`).join("")}</div>
-        ${renderGenericTable(rows)}
+        <div class="card-hd"><span>🧠 Me-tracking (활동 ↔ 감정 통합)</span><button class="btn btn-sm" onclick="syncAllSheets()">새로고침</button></div>
+        <div class="sub-tabs">
+          <button class="sub-btn ${meSubTab==="Integrated"?"active":""}" onclick="meSubTab='Integrated';renderMe()">🔗 활동+감정 통합 (${cache.Activities.length})</button>
+          ${["Activities","Emotions","Interests","Evidence"].map(t=>`<button class="sub-btn ${meSubTab===t?"active":""}" onclick="meSubTab='${t}';renderMe()">${t} (${(cache[t]||[]).length})</button>`).join("")}
+        </div>
+        ${bodyHtml}
       </div>`;
   }
-
 
   function renderMeAnalysis() {
     const emos = cache.Emotions || [];
@@ -447,6 +510,8 @@
     </div>`;
   }
 
+
+  /* ==================== 3. MANDALART ==================== */
   function renderMandalart() {
     const el = document.getElementById("tab-mandalart");
     const goals = cache.Goals || [];
@@ -460,8 +525,8 @@
 
     el.innerHTML = `
       <div class="sub-tabs">
-        <button class="sub-btn ${mandalartSubTab==="summary"?"active":""}" onclick="mandalartSubTab='summary';renderMandalart()">📊 요약</button>
-        <button class="sub-btn ${mandalartSubTab==="heatmap"?"active":""}" onclick="mandalartSubTab='heatmap';renderMandalart()">🟦 9×9 히트맵</button>
+        <button class="sub-btn ${mandalartSubTab==="heatmap"?"active":""}" onclick="mandalartSubTab='heatmap';renderMandalart()">🟦 9×9 히트맵 (근거·확정)</button>
+        <button class="sub-btn ${mandalartSubTab==="summary"?"active":""}" onclick="mandalartSubTab='summary';renderMandalart()">📊 테마 요약</button>
         <button class="sub-btn ${mandalartSubTab==="table"?"active":""}" onclick="mandalartSubTab='table';renderMandalart()">📝 64칸 비교표</button>
       </div>
       <div id="m-body"></div>`;
@@ -474,28 +539,35 @@
           <div class="stat"><div class="stat-k">🎯 달성률</div><div class="stat-v" style="color:var(--pri)">${avg.toFixed(1)}%</div></div>
           <div class="stat"><div class="stat-k">🏆 100% 완료</div><div class="stat-v" style="color:var(--acc)">${goals.filter(g=>Number(g.Progress)>=100).length}칸</div></div>
           <div class="stat"><div class="stat-k">🔥 75% 근접</div><div class="stat-v">${goals.filter(g=>Number(g.Progress)>=75&&Number(g.Progress)<100).length}칸</div></div>
-          <div class="stat"><div class="stat-k">🌱 누적 실행</div><div class="stat-v">${goals.reduce((s,g)=>s+Number(g.ActualCount||0),0)}회</div></div>
+          <div class="stat"><div class="stat-k">🌱 누적 근거</div><div class="stat-v">${goals.reduce((s,g)=>s+Number(g.ActualCount||0),0)}회</div></div>
         </div>
         <div class="card">${themes.map(t=>{
           const ta = t.list.reduce((s,g)=>s+Number(g.Progress||0),0)/Math.max(1,t.list.length);
-          return `<div class="bar-row"><div class="bar-hd"><span>${esc(t.name)}</span><span>${ta.toFixed(0)}%</span></div><div class="track"><div class="fill" style="width:${ta}%;background:${t.color}"></div></div></div>`;
+          const poolCnt = cache.Activities.filter(a => a.Theme === t.name && !a.GoalID).length;
+          return `<div class="bar-row"><div class="bar-hd"><span>${esc(t.name)} ${poolCnt?`<span class="pill p-warn">미배정 근거 ${poolCnt}건</span>`:""}</span><span>${ta.toFixed(0)}%</span></div><div class="track"><div class="fill" style="width:${ta}%;background:${t.color}"></div></div></div>`;
         }).join("")}</div>`;
     } else if (mandalartSubTab === "heatmap") {
       const order = [0,1,2,3,"CTR",4,5,6,7], pCls = p => p>=100?"p100":p>=75?"p75":p>=50?"p50":p>=25?"p25":"p0";
-      body.innerHTML = `<div class="card"><div class="hm-wrap"><div class="m-board">
+      body.innerHTML = `<div class="card">
+        <div class="card-hd"><span>🟦 2027 9×9 만다라트 — 칸 클릭 시 근거 타임라인 &amp; 진행률 직접 확정</span></div>
+        <div class="hm-wrap"><div class="m-board">
         ${order.map(b => {
           if (b === "CTR") return `<div class="m-blk ctr">${[0,1,2,3,"CORE",4,5,6,7].map(c => {
             if (c==="CORE") return `<div class="m-cell core"><div>2027</div><div>${avg.toFixed(1)}%</div></div>`;
             const th = themes[c]; if (!th) return `<div class="m-cell p0">-</div>`;
             const ta = th.list.reduce((s,g)=>s+Number(g.Progress||0),0)/Math.max(1,th.list.length);
-            return `<div class="m-cell ${pCls(ta)}" onclick="goalFilter.theme='${esc(th.name)}';mandalartSubTab='table';renderMandalart()"><div style="font-weight:800;margin-top:4px;">${esc(th.name)}</div><div>${ta.toFixed(0)}%</div></div>`;
+            return `<div class="m-cell ${pCls(ta)}" onclick="openThemeLogsModal('${esc(th.name)}')"><div style="font-weight:800;margin-top:4px;">${esc(th.name)}</div><div>${ta.toFixed(0)}%</div></div>`;
           }).join("")}</div>`;
           const th = themes[b]; if (!th) return `<div class="m-blk"></div>`;
           const cleared = th.list.every(g => Number(g.Progress) >= 100);
           return `<div class="m-blk ${cleared?"done":""}">${[0,1,2,3,"HUB",4,5,6,7].map(c => {
-            if (c==="HUB"){ const ta=th.list.reduce((s,g)=>s+Number(g.Progress||0),0)/Math.max(1,th.list.length); return `<div class="m-cell hub" style="background:${th.color}">${esc(th.name)}<div>${ta.toFixed(0)}%</div></div>`; }
+            if (c==="HUB"){ const ta=th.list.reduce((s,g)=>s+Number(g.Progress||0),0)/Math.max(1,th.list.length); return `<div class="m-cell hub" style="background:${th.color}" onclick="openThemeLogsModal('${esc(th.name)}')">${esc(th.name)}<div>${ta.toFixed(0)}%</div></div>`; }
             const g = th.list[c]; if (!g) return `<div class="m-cell p0"></div>`;
-            return `<div class="m-cell ${pCls(Number(g.Progress||0))}" onclick="openGoalModal('${esc(g.GoalID)}')"><div class="m-t">${esc(g.InitialGoal_2027)}</div><div>${Number(g.Progress||0)}%</div></div>`;
+            const actCnt = cache.Activities.filter(a => String(a.GoalID) === String(g.GoalID)).length;
+            return `<div class="m-cell ${pCls(Number(g.Progress||0))}" onclick="openGoalModal('${esc(g.GoalID)}')">
+              <div class="m-t">${esc(g.InitialGoal_2027)}</div>
+              <div>${Number(g.Progress||0)}% ${actCnt?`· 📝${actCnt}`:""}</div>
+            </div>`;
           }).join("")}</div>`;
         }).join("")}
       </div></div></div>`;
@@ -507,36 +579,127 @@
           <input placeholder="검색..." value="${esc(goalFilter.search)}" oninput="goalFilter.search=this.value;renderMandalart()" />
         </div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>ID</th><th>테마</th><th>연초 목표</th><th>실제 누적</th><th>진행률</th><th>보상</th><th>편집</th></tr></thead>
-          <tbody>${filtered.map(g=>`<tr>
+          <thead><tr><th>ID</th><th>테마</th><th>연초 목표</th><th>판단 근거(활동·감정)</th><th>진행률</th><th>방식</th><th>열기</th></tr></thead>
+          <tbody>${filtered.map(g=>`<tr style="cursor:pointer" onclick="openGoalModal('${esc(g.GoalID)}')">
             <td><strong>${esc(g.GoalID)}</strong></td><td><span class="pill p-pri">${esc(g.Theme)}</span></td>
-            <td><strong>${esc(g.InitialGoal_2027)}</strong><div style="font-size:.71rem;color:var(--muted)">${esc(g.Action25)}</div></td>
+            <td><strong>${esc(g.InitialGoal_2027)}</strong></td>
             <td>${Number(g.ActualCount||0)}/${Number(g.TargetCount||10)} <div style="font-size:.71rem;color:var(--muted)">${esc(g.ActualLifeNote)}</div></td>
-            <td><strong>${Number(g.Progress||0)}%</strong></td><td>${esc(g.Reward)}</td>
-            <td><button class="btn btn-sm" onclick="openGoalModal('${esc(g.GoalID)}')">수정</button></td>
+            <td><strong>${Number(g.Progress||0)}%</strong></td>
+            <td><span class="pill ${g.ProgressMode==="MANUAL"?"p-warn":"p-gray"}">${g.ProgressMode==="MANUAL"?"수동확정":"자동"}</span></td>
+            <td><button class="btn btn-sm">근거·확정</button></td>
           </tr>`).join("")}</tbody>
         </table></div>
       </div>`;
     }
   }
 
-  function openGoalModal(id) {
+  /* 특정 만다라트 칸 클릭: 직접 근거 + 같은 테마 미배정 근거 + 진행률 직접 확정 */
+  function openGoalModal(id, sub = "logs") {
     const g = cache.Goals.find(x => String(x.GoalID) === String(id)); if (!g) return;
-    document.getElementById("modal-title").textContent = `${g.GoalID} [${g.Theme}] 수정`;
+    const acts = cache.Activities.filter(a => String(a.GoalID) === String(id)).reverse();
+    const themePool = cache.Activities.filter(a => String(a.Theme) === String(g.Theme) && !a.GoalID).reverse();
+    const evs = cache.Evidence.filter(v => String(v.GoalID) === String(id)).reverse();
+    const actEmoIds = new Set(acts.map(a => String(a.EmoID || "")));
+    const emoDirect = cache.Emotions.filter(e => String(e.GoalID) === String(id) && !actEmoIds.has(String(e.EmoID))).reverse();
+    const poolActIds = new Set(themePool.map(a => String(a.ActID)));
+    const emoPool = cache.Emotions.filter(e => String(e.Theme) === String(g.Theme) && !e.GoalID && !poolActIds.has(String(e.ActID))).reverse();
+
+    document.getElementById("modal-title").textContent = `🎯 [${g.Theme}] ${g.InitialGoal_2027}`;
     document.getElementById("modal-body").innerHTML = `
-      <div class="f-row"><label>연초 목표</label><input id="mg-title" value="${esc(g.InitialGoal_2027)}" /></div>
-      <div class="f-row"><label>25% 행동 기준</label><input id="mg-a25" value="${esc(g.Action25)}" /></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div class="f-row"><label>분기</label><select id="mg-q">${["","Q1","Q2","Q3","Q4"].map(q=>`<option value="${q}" ${g.Quarter===q?"selected":""}>${q||"미지정"}</option>`).join("")}</select></div>
-        <div class="f-row"><label>목표 횟수</label><input type="number" id="mg-t" value="${Number(g.TargetCount||10)}" min="1" /></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+        <div class="stat"><div class="stat-k">진행률 (${g.ProgressMode==="MANUAL"?"직접확정":"자동계산"})</div><div class="stat-v" style="font-size:1.08rem;color:var(--pri)">${Number(g.Progress||0)}% (${Number(g.ActualCount||0)}/${Number(g.TargetCount||10)})</div></div>
+        <div class="stat"><div class="stat-k">연결된 근거</div><div class="stat-v" style="font-size:1.08rem;color:var(--acc)">${acts.length}건</div></div>
+        <div class="stat"><div class="stat-k">평균 만족</div><div class="stat-v" style="font-size:1.08rem;color:var(--pink)">${esc(g.AvgSatisfaction||"-")} ${esc(g.LastEmotion||"")}</div></div>
       </div>
-      <div class="f-row"><label>보상</label><input id="mg-r" value="${esc(g.Reward)}" /></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
-        <button class="btn" onclick="closeModal()">취소</button>
-        <button class="btn btn-pri" onclick="saveGoal('${esc(g.GoalID)}')">시트 저장</button>
-      </div>`;
+
+      <div style="background:var(--soft);padding:9px 11px;border-radius:10px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:.76rem;font-weight:800;color:var(--muted);">📌 근거 보고 진행률 직접 결정:</span>
+        <div style="display:flex;gap:4px;">
+          ${[0,25,50,75,100].map(p=>`<button class="btn btn-sm ${Number(g.Progress)===p?"btn-pri":""}" onclick="setManualProgress('${esc(id)}',${p})">${p}%</button>`).join("")}
+          ${g.ProgressMode==="MANUAL" ? `<button class="btn btn-sm" onclick="setAutoProgress('${esc(id)}')">자동 복귀</button>` : ""}
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-btn ${sub==="logs"?"active":""}" onclick="openGoalModal('${esc(id)}','logs')">📝 판단 근거 (${acts.length + emoDirect.length + evs.length})</button>
+        <button class="sub-btn ${sub==="add"?"active":""}" onclick="openGoalModal('${esc(id)}','add')">+ 바로 기록</button>
+        <button class="sub-btn ${sub==="edit"?"active":""}" onclick="openGoalModal('${esc(id)}','edit')">⚙️ 목표 수정</button>
+      </div>
+
+      ${sub === "logs" ? `
+        <div>
+          ${acts.length === 0 && emoDirect.length === 0 && evs.length === 0
+            ? `<div class="ev-box" style="color:var(--muted);">아직 이 칸에 직접 연결된 기록이 없습니다.</div>`
+            : acts.map(a => {
+                const emo = getEmotionForActivity(a), mood = a.MoodAfter || (emo ? emo.MoodAfter : ""), sat = a.Satisfaction || (emo ? emo.Satisfaction : "");
+                const thought = emo && emo.Thought && emo.Thought !== a.Action ? emo.Thought : "";
+                return `<div class="ev-box">
+                  <div style="display:flex;justify-content:space-between;font-size:.73rem;color:var(--muted);margin-bottom:3px;">
+                    <span>${esc(String(a.Date).slice(0,10))} ${esc(a.Time)} · ${esc(a.DurationMin||20)}분</span>
+                    <span>${mood?`<span class="pill p-pink">${esc(mood)} ${sat?`★${esc(sat)}`:""}</span>`:""}</span>
+                  </div>
+                  <div style="font-weight:800;">${esc(a.Action)}</div>
+                  ${thought?`<div style="margin-top:3px;color:var(--muted);">💭 ${esc(thought)}</div>`:""}
+                </div>`;
+              }).join("")}
+          ${emoDirect.map(e => `<div class="ev-box"><div style="font-size:.72rem;color:var(--muted);">${esc(String(e.Date).slice(0,10))} ${esc(e.Time)} · 감정 기록</div><div style="font-weight:800;">${esc(e.ActivityAction || e.Thought || e.MoodAfter)}</div><div style="margin-top:3px;">${e.MoodAfter?`<span class="pill p-pink">${esc(e.MoodAfter)} ${e.Satisfaction?`★${esc(e.Satisfaction)}`:""}</span>`:""}</div></div>`).join("")}
+          ${evs.map(v => `<div class="ev-box" style="background:#eef2ff;"><div style="font-size:.72rem;color:var(--muted);">📎 증거 (${esc(v.EvidenceType)}) · ${esc(String(v.Date).slice(0,10))}</div><div>${esc(v.Note || v.FileOrURL)}</div></div>`).join("")}
+
+          ${(themePool.length || emoPool.length) ? `<div style="margin-top:14px;">
+            <div style="font-size:.8rem;font-weight:800;margin-bottom:6px;color:var(--warn);">📂 [${esc(g.Theme)}] 테마로 기록된 미배정 근거 (${themePool.length + emoPool.length}건)</div>
+            ${themePool.slice(0, 8).map(a => {
+              const emo = getEmotionForActivity(a), mood = a.MoodAfter || (emo ? emo.MoodAfter : "");
+              return `<div class="ev-box" style="background:#fffbeb;border-color:#fde68a;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div><div style="font-size:.72rem;color:var(--muted);">${esc(String(a.Date).slice(0,10))} ${mood?`· ${esc(mood)}`:""}</div><strong>${esc(a.Action)}</strong></div>
+                <button class="btn btn-sm btn-pri" onclick="linkActivityToGoal('${esc(a.ActID)}','${esc(a.EmoID||(emo?emo.EmoID:""))}','${esc(id)}').then(()=>openGoalModal('${esc(id)}','logs'))">+ 이 칸에 연결</button>
+              </div>`;
+            }).join("")}
+            ${emoPool.slice(0, 8).map(e => `<div class="ev-box" style="background:#fffbeb;border-color:#fde68a;display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-size:.72rem;color:var(--muted);">${esc(String(e.Date).slice(0,10))} · 감정 기록 ${e.MoodAfter?`· ${esc(e.MoodAfter)}`:""}</div><strong>${esc(e.ActivityAction || e.Thought || e.MoodAfter)}</strong></div><button class="btn btn-sm btn-pri" onclick="linkActivityToGoal('','${esc(e.EmoID)}','${esc(id)}').then(()=>openGoalModal('${esc(id)}','logs'))">+ 이 칸에 연결</button></div>`).join("")}
+          </div>` : ""}
+        </div>
+      ` : sub === "add" ? `
+        <div class="f-row"><label>한 일 (Activity)</label><input id="qa-text" placeholder="예: ${esc(g.Action25 || g.InitialGoal_2027)}" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="f-row"><label>활동 후 감정</label><select id="qa-mood">${MOODS.map(m=>`<option ${selectedMood===m?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
+          <div class="f-row"><label>만족도 (1~5)</label><select id="qa-sat">${[5,4,3,2,1].map(n=>`<option value="${n}" ${n===4?"selected":""}>★ ${n}</option>`).join("")}</select></div>
+        </div>
+        <div class="f-row"><label>생각 메모</label><textarea id="qa-thought" rows="2"></textarea></div>
+        <div style="display:flex;justify-content:flex-end;"><button class="btn btn-acc" onclick="submitQuickGoalRecord('${esc(id)}','${esc(g.Theme)}')">저장</button></div>
+      ` : `
+        <div class="f-row"><label>연초 목표</label><input id="mg-title" value="${esc(g.InitialGoal_2027)}" /></div>
+        <div class="f-row"><label>25% 기준</label><input id="mg-a25" value="${esc(g.Action25)}" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="f-row"><label>분기</label><select id="mg-q">${["","Q1","Q2","Q3","Q4"].map(q=>`<option value="${q}" ${g.Quarter===q?"selected":""}>${q||"미지정"}</option>`).join("")}</select></div>
+          <div class="f-row"><label>목표 횟수</label><input type="number" id="mg-t" value="${Number(g.TargetCount||10)}" min="1" /></div>
+        </div>
+        <div class="f-row"><label>보상</label><input id="mg-r" value="${esc(g.Reward)}" /></div>
+        <div style="display:flex;justify-content:flex-end;"><button class="btn btn-pri" onclick="saveGoal('${esc(id)}')">시트 저장</button></div>
+      `}`;
     document.getElementById("modal-bg").classList.add("open");
   }
+
+  function openThemeLogsModal(themeName) {
+    const tGoalIds = new Set(cache.Goals.filter(g => String(g.Theme) === String(themeName)).map(g => String(g.GoalID)));
+    const acts = cache.Activities.filter(a => String(a.Theme) === String(themeName) || tGoalIds.has(String(a.GoalID))).reverse();
+    document.getElementById("modal-title").textContent = `📁 [${themeName}] 테마 활동·감정 모음 (${acts.length}건)`;
+    document.getElementById("modal-body").innerHTML = acts.length === 0
+      ? `<div class="ev-box">아직 이 테마에 기록된 활동이 없습니다.</div>`
+      : acts.slice(0, 30).map(a => {
+          const emo = getEmotionForActivity(a), mood = a.MoodAfter || (emo ? emo.MoodAfter : "");
+          return `<div class="ev-box">
+            <div style="font-size:.72rem;color:var(--muted);">${esc(String(a.Date).slice(0,10))} · ${a.GoalID?`🎯 ${esc(getGoalLabel(a.GoalID))}`:"(테마 공통 근거)"}</div>
+            <div style="font-weight:800;margin-top:2px;">${esc(a.Action)} ${mood?`<span class="pill p-pink">${esc(mood)}</span>`:""}</div>
+          </div>`;
+        }).join("");
+    document.getElementById("modal-bg").classList.add("open");
+  }
+
+  async function submitQuickGoalRecord(goalId, theme) {
+    const txt = document.getElementById("qa-text").value.trim(); if (!txt) return toast("한 일을 입력해주세요.");
+    const meta = { theme, goalId, moodAfter:document.getElementById("qa-mood").value, satisfaction:Number(document.getElementById("qa-sat").value), thought:document.getElementById("qa-thought").value.trim()||txt };
+    closeModal(); await sendCapture(txt, "MandalartCard", meta); openGoalModal(goalId, "logs");
+  }
+
   async function saveGoal(id) {
     const g = cache.Goals.find(x => String(x.GoalID) === String(id)); if (!g) return;
     try {
@@ -551,6 +714,7 @@
     } catch (e) { toast("❌ " + e.message); }
   }
 
+  /* ==================== 4. MANAGE / 5. INSIGHTS / 6. YEARBOOK ==================== */
   function renderManage() {
     const el = document.getElementById("tab-manage");
     const sub = ["Projects","Routing","Inbox","Sync Log"];
@@ -624,9 +788,9 @@
   function openSettingsModal() {
     document.getElementById("modal-title").textContent = "🔑 백엔드 연결 설정";
     document.getElementById("modal-body").innerHTML = `
-      <div style="font-size:.77rem;color:var(--muted);margin-bottom:10px;">보안을 위해 URL과 토큰은 코드에 저장되지 않고 <strong>이 기기의 localStorage에만</strong> 저장됩니다.</div>
+      <div style="font-size:.77rem;color:var(--muted);margin-bottom:10px;">URL과 토큰은 <strong>이 기기의 localStorage에만</strong> 저장됩니다.</div>
       <div class="f-row"><label>Apps Script 웹 앱 URL</label><input id="cfg-url" value="${esc(cfg.apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec" /></div>
-      <div class="f-row"><label>접근 토큰 (LIFE_BOARD_TOKEN)</label><input type="password" id="cfg-tok" value="${esc(cfg.token)}" placeholder="발급받은 토큰 붙여넣기" /></div>
+      <div class="f-row"><label>접근 토큰 (LIFE_BOARD_TOKEN)</label><input type="password" id="cfg-tok" value="${esc(cfg.token)}" placeholder="토큰 붙여넣기" /></div>
       <div style="font-size:.73rem;color:var(--muted);margin-bottom:12px;">최근 동기화: ${esc(cfg.lastSync||"없음")}</div>
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-dan btn-sm" onclick="clearLocal()">초기화</button>
@@ -637,8 +801,7 @@
   async function saveAndSync() {
     cfg.apiUrl = document.getElementById("cfg-url").value.trim();
     cfg.token = document.getElementById("cfg-tok").value.trim();
-    if (!cfg.apiUrl || !cfg.token) { toast("⚠️ URL과 토큰을 둘 다 입력해 주세요."); return; }
-    saveCfg(); closeModal(); toast("⏳ 동기화 중..."); await syncAllSheets();
+    saveCfg(); closeModal(); await syncAllSheets();
   }
   function clearLocal() {
     if (confirm("이 기기의 URL·토큰·캐시를 모두 삭제할까요?")) {
