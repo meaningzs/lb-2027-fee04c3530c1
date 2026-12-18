@@ -225,7 +225,7 @@
     });
     const text = await res.text();
     let data;
-    try { data = JSON.parse(text); } catch { throw new Error("응답 JSON 파싱 실패"); }
+    try { data = JSON.parse(text); } catch { throw new Error("서버 응답이 JSON이 아님 (HTTP "+res.status+"). 웹 앱 URL이 /exec 로 끝나는지 확인하세요."); }
     if (!data.ok) throw new Error(data.error || "요청 거부");
     return data;
   }
@@ -255,7 +255,7 @@
       saveCfg(); render();
       if (!silent) toast(`✅ 동기화 완료 (목표 ${cache.Goals.length}개, 활동 ${cache.Activities.length}건)`);
     } catch (err) {
-      if (!silent) toast("❌ 동기화 실패: " + err.message);
+      render(); if (!silent) toast("❌ 동기화 실패: " + err.message);
     } finally {
       btn.disabled = false; btn.textContent = "🔄 동기화";
     }
