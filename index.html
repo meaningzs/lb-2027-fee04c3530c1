@@ -118,6 +118,20 @@
     .log-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:9px 14px;font-size:.8rem;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:14px;box-shadow:var(--shadow)}
     .quick-default{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:.74rem}
     .quick-default select{font-size:.74rem;padding:4px 6px;max-width:170px}
+    .quad-wrap{margin-top:10px}
+    .quad{position:relative;width:100%;aspect-ratio:1/1;max-height:460px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.4);cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+    .quad-bg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+    .quad-bg div:nth-child(1){background:#e8f1f8}.quad-bg div:nth-child(2){background:#fdeef2}
+    .quad-bg div:nth-child(3){background:#e6ebef}.quad-bg div:nth-child(4){background:#f5f1e8}
+    .quad-axis-x,.quad-axis-y{position:absolute;background:rgba(15,23,42,.18);pointer-events:none}
+    .quad-axis-x{left:50%;top:0;bottom:0;width:1px}.quad-axis-y{top:50%;left:0;right:0;height:1px}
+    .quad-word{position:absolute;transform:translate(-50%,-50%);border:none;background:transparent;color:#164e63;font-size:clamp(9px,2.4vw,12.5px);font-weight:600;padding:2px 3px;border-radius:6px;cursor:pointer;white-space:nowrap;line-height:1.15}
+    .quad-word:hover{background:rgba(255,255,255,.65)}
+    .quad-word.on{background:#164e63;color:#fff;font-weight:800;box-shadow:0 1px 5px rgba(15,23,42,.35)}
+    .quad-marker{position:absolute;width:16px;height:16px;border-radius:50%;background:#e11d48;border:3px solid #fff;box-shadow:0 1px 6px rgba(15,23,42,.45);transform:translate(-50%,-50%);pointer-events:none;z-index:3}
+    .quad-labels{display:flex;justify-content:space-between;font-size:.68rem;font-weight:800;opacity:.9;margin-top:4px}
+    .quad-side{display:flex;justify-content:space-between;font-size:.68rem;font-weight:800;opacity:.9;margin-bottom:4px}
+
     @media(max-width:640px){
       .menu-btn{display:inline-flex}
       .tabs{display:none;width:100%;flex-direction:column;overflow:visible}
@@ -200,6 +214,20 @@
     "🌀 살짝 지침":   { pri:"#64748b", acc:"#94a3b8", hero:["#1e293b","#334155","#64748b"] },
     "🙏 감사한 마음": { pri:"#059669", acc:"#d97706", hero:["#022c22","#065f46","#10b981"] }
   };
+  // 각성-쾌감 사분면 감정 단어 [단어, 쾌감(-1~1), 각성(-1~1)]
+  const QUAD_WORDS = [
+    ["격분",-.72,.86],["분노",-.28,.86],["화남",-.72,.64],["공포",-.28,.64],["좌절",-.5,.46],["패닉",-.68,.28],["두려움",-.3,.28],["짜증",-.72,.1],["놀람·경계",-.28,.1],
+    ["신남",.5,.9],["자부심",.28,.72],["행복",.72,.72],["결심",.5,.54],["즐거움",.28,.36],["기쁨",.74,.36],["환희",.5,.2],["호기심",.26,.06],["기대",.74,.06],
+    ["우울감",-.5,-.12],["무기력",-.72,-.3],["지루함",-.28,-.3],["침울",-.72,-.48],["절망",-.28,-.48],["슬픔",-.78,-.66],["비탄",-.5,-.66],["음울",-.24,-.66],["무관심",-.7,-.86],["피곤",-.3,-.86],
+    ["감사",.5,-.12],["만족",.28,-.3],["흡족",.72,-.3],["평온",.5,-.5],["이완",.28,-.68],["아늑함",.72,-.68],["차분",.5,-.88]
+  ];
+  const QUAD_THEMES = {
+    "TR": { pri:"#db2777", acc:"#f59e0b", hero:["#500724","#9d174d","#f59e0b"] },
+    "BR": { pri:"#059669", acc:"#d97706", hero:["#022c22","#065f46","#d97706"] },
+    "TL": { pri:"#2563eb", acc:"#0ea5e9", hero:["#0c1a2e","#1e3a5f","#2563eb"] },
+    "BL": { pri:"#64748b", acc:"#94a3b8", hero:["#1e293b","#334155","#64748b"] }
+  };
+  const LS_QUAD = "lifeboard_v27_quad";
 
   let cfg = loadJson(LS_CFG, { apiUrl: "", token: "", lastSync: "" });
   let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[], Reflection:[], VisionBoard:[], VisionPhotos:[] });
@@ -207,11 +235,14 @@
   let pendingQueue = loadJson(LS_QUEUE, []);
 
   let currentTab = "today", meSubTab = "Integrated", mandalartSubTab = "heatmap", manageSubTab = "Projects";
-  let selectedMoods = loadJson(LS_MOODS, ["😊 뿌듯·행복"]).filter(m => MOODS.includes(m));
+  let selectedMoods = loadJson(LS_MOODS, ["😊 뿌듯·행복"]).filter(m => MOODS.includes(m) || QUAD_WORDS.some(w => w[0] === m));
   if (!selectedMoods.length) selectedMoods = ["😊 뿌듯·행복"];
   let quickDefault = loadJson(LS_QUICK, { mood:"😌 잔잔·평온", sat:3 });
   if (!MOODS.includes(quickDefault.mood)) quickDefault.mood = "😌 잔잔·평온";
   quickDefault.sat = Math.min(5, Math.max(1, Number(quickDefault.sat) || 3));
+  let quadState = loadJson(LS_QUAD, { point:null, autoWords:[] });
+  if (!quadState || typeof quadState !== "object") quadState = { point:null, autoWords:[] };
+  if (!Array.isArray(quadState.autoWords)) quadState.autoWords = [];
   let showRecentLog = false, gratitude = { date:"", l1:"", l2:"", dirty:false };
   let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let goalFilter = { theme: "ALL", search: "" };
@@ -228,8 +259,54 @@
   function validTheme(t){ return getThemeNames().includes(t) ? t : ""; }
   function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>{el.style.display="none";},3200); }
+  function quadKey(pt){ return (pt.a >= 0 ? "T" : "B") + (pt.v >= 0 ? "R" : "L"); }
+  function nearestQuadWords(v, a){
+    const sorted = QUAD_WORDS.map(w => ({ word:w[0], d:Math.hypot(w[1]-v, w[2]-a) })).sort((x,y) => x.d - y.d);
+    const picked = sorted.slice(0, 2);
+    if (sorted[2] && sorted[2].d <= sorted[1].d * 1.15 + 0.03) picked.push(sorted[2]);
+    return picked.map(x => x.word);
+  }
+  function moodAfterString(){
+    const base = selectedMoods.join(", ");
+    if (!quadState.point) return base;
+    const f = n => (n >= 0 ? "+" : "") + n.toFixed(2);
+    return base + " (쾌감 " + f(quadState.point.v) + " · 각성 " + f(quadState.point.a) + ")";
+  }
+  function saveMoodState(){
+    localStorage.setItem(LS_MOODS, JSON.stringify(selectedMoods));
+    localStorage.setItem(LS_QUAD, JSON.stringify(quadState));
+  }
+  function pickQuadPoint(ev){
+    const rect = ev.currentTarget.getBoundingClientRect();
+    const v = Math.max(-1, Math.min(1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
+    const a = Math.max(-1, Math.min(1, 1 - ((ev.clientY - rect.top) / rect.height) * 2));
+    setQuadPoint(v, a);
+  }
+  function setQuadPoint(v, a){
+    const words = nearestQuadWords(v, a);
+    selectedMoods = selectedMoods.filter(m => !quadState.autoWords.includes(m) && !words.includes(m));
+    selectedMoods = [...words, ...selectedMoods];
+    quadState = { point:{ v, a }, autoWords:words };
+    saveMoodState(); applyMoodTheme(); renderToday();
+  }
+  function toggleQuadWord(word){
+    if (selectedMoods.includes(word)) {
+      if (selectedMoods.length > 1) selectedMoods = selectedMoods.filter(m => m !== word);
+      quadState.autoWords = quadState.autoWords.filter(m => m !== word);
+      saveMoodState(); applyMoodTheme(); renderToday();
+    } else {
+      const w = QUAD_WORDS.find(x => x[0] === word);
+      if (w) setQuadPoint(w[1], w[2]);
+    }
+  }
+  function clearQuad(){
+    selectedMoods = selectedMoods.filter(m => !quadState.autoWords.includes(m));
+    if (!selectedMoods.length) selectedMoods = ["😌 잔잔·평온"];
+    quadState = { point:null, autoWords:[] };
+    saveMoodState(); applyMoodTheme(); renderToday();
+  }
   function applyMoodTheme(){
-    const t = MOOD_THEMES[selectedMoods[0]] || MOOD_THEMES["😌 잔잔·평온"];
+    const t = (quadState.point && QUAD_THEMES[quadKey(quadState.point)]) || MOOD_THEMES[selectedMoods[0]] || MOOD_THEMES["😌 잔잔·평온"];
     const r = document.documentElement.style;
     r.setProperty("--pri", t.pri); r.setProperty("--accent", t.pri); r.setProperty("--acc", t.acc);
     r.setProperty("--hero1", t.hero[0]); r.setProperty("--hero2", t.hero[1]); r.setProperty("--hero3", t.hero[2]);
@@ -238,8 +315,7 @@
   function toggleMood(m){
     if (selectedMoods.includes(m)) { if (selectedMoods.length > 1) selectedMoods = selectedMoods.filter(x => x !== m); }
     else selectedMoods = [m, ...selectedMoods];
-    localStorage.setItem(LS_MOODS, JSON.stringify(selectedMoods));
-    applyMoodTheme(); renderToday();
+    saveMoodState(); applyMoodTheme(); renderToday();
   }
   function setQuickMood(m){ quickDefault.mood = m; localStorage.setItem(LS_QUICK, JSON.stringify(quickDefault)); renderToday(); }
   function setQuickSat(n){ quickDefault.sat = n; localStorage.setItem(LS_QUICK, JSON.stringify(quickDefault)); renderToday(); }
@@ -320,7 +396,7 @@
     if (isBusy) return;
     isBusy = true; render();
     const requestId = reuseReqId || genUUID();
-    const meta = customMeta || { theme: selectedTheme, goalId: selectedGoalId, moodAfter: selectedMoods.join(", "), satisfaction: selectedSat, thought: txt };
+    const meta = customMeta || { theme: selectedTheme, goalId: selectedGoalId, moodAfter: moodAfterString(), satisfaction: selectedSat, thought: txt };
     try {
       const res = await apiPost({ mode:"capture", rawText:txt, source, requestId, meta });
       pendingQueue = pendingQueue.filter(q => q.requestId !== requestId); saveQueue();
@@ -442,14 +518,29 @@
         <div>
           <div style="font-size:.76rem;opacity:.85;font-weight:700;">MY LIFE · ${today} · 활동 ↔ 감정 동시 기록</div>
           <h2 style="margin:5px 0 4px;font-size:1.26rem;font-weight:900;">지금 기분과 만족도를 함께 남기세요</h2>
-          <div style="font-size:.72rem;opacity:.8;">기분은 여러 개 고를 수 있어요. 첫 번째 기분이 앱 색을 정해요.</div>
+          <div style="font-size:.72rem;opacity:.8;">사분면 한 점을 찍으면 가까운 감정이 골라져요. 단어를 직접 눌러도 돼요.</div>
+          <div class="quad-wrap">
+            <div class="quad-side"><span>↑ 높은 각성</span><span>불쾌 ←→ 쾌감</span></div>
+            <div class="quad" onclick="pickQuadPoint(event)" role="button" aria-label="각성-쾌감 사분면에서 기분 선택">
+              <div class="quad-bg"><div></div><div></div><div></div><div></div></div>
+              <div class="quad-axis-x"></div><div class="quad-axis-y"></div>
+              ${QUAD_WORDS.map(w => `<button type="button" class="quad-word ${selectedMoods.includes(w[0])?"on":""}" style="left:${((w[1]+1)/2*100).toFixed(1)}%;top:${((1-w[2])/2*100).toFixed(1)}%" onclick="event.stopPropagation();toggleQuadWord('${esc(w[0])}')">${esc(w[0])}</button>`).join("")}
+              ${quadState.point ? `<div class="quad-marker" style="left:${((quadState.point.v+1)/2*100).toFixed(1)}%;top:${((1-quadState.point.a)/2*100).toFixed(1)}%"></div>` : ""}
+            </div>
+            <div class="quad-labels"><span>← 불쾌</span><span>↓ 낮은 각성</span><span>쾌감 →</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:.76rem;">
+            <strong>선택:</strong><span>${esc(moodAfterString())}</span>
+            ${quadState.point ? `<button class="t-chip" style="padding:3px 8px;" onclick="clearQuad()">점 지우기</button>` : ""}
+          </div>
+          <div style="font-size:.7rem;opacity:.8;margin-top:10px;">빠른 선택 (여러 개 가능)</div>
           <div class="chip-row">
             ${MOODS.map(m => `<button class="t-chip ${selectedMoods.includes(m)?"on":""}" onclick="toggleMood('${esc(m)}')">${esc(m)}</button>`).join("")}
           </div>
           <div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;">
             <span style="font-size:.76rem;opacity:.9;font-weight:700;">만족도:</span>
             ${[1,2,3,4,5].map(n => `<button class="t-chip ${selectedSat===n?"on":""}" style="padding:4px 8px;" onclick="selectedSat=${n};renderToday()">★${n}</button>`).join("")}
-            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ' + selectedMoods.join(', '),'QuickMood',{theme:selectedTheme,moodAfter:selectedMoods.join(', '),satisfaction:selectedSat,thought:'기분 체크인'})">+ 기분만 체크인</button>
+            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ' + moodAfterString(),'QuickMood',{theme:selectedTheme,moodAfter:moodAfterString(),satisfaction:selectedSat,thought:'기분 체크인'})">+ 기분만 체크인</button>
           </div>
         </div>
 
@@ -774,7 +865,7 @@
       ` : sub === "add" ? `
         <div class="f-row"><label>한 일 (Activity)</label><input id="qa-text" placeholder="예: ${esc(g.Action25 || g.InitialGoal_2027)}" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="f-row"><label>활동 후 감정</label><select id="qa-mood">${MOODS.map(m=>`<option ${selectedMoods[0]===m?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
+          <div class="f-row"><label>활동 후 감정</label><select id="qa-mood">${quadState.point?`<option selected>${esc(moodAfterString())}</option>`:""}${MOODS.map(m=>`<option ${!quadState.point&&selectedMoods[0]===m?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
           <div class="f-row"><label>만족도 (1~5)</label><select id="qa-sat">${[5,4,3,2,1].map(n=>`<option value="${n}" ${n===4?"selected":""}>★ ${n}</option>`).join("")}</select></div>
         </div>
         <div class="f-row"><label>생각 메모</label><textarea id="qa-thought" rows="2"></textarea></div>
