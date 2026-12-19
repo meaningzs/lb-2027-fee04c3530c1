@@ -117,7 +117,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">v2.3 병합본</span>
+      <span class="badge">v2.5 병합본</span>
     </div>
 
     <nav class="tabs">
@@ -310,6 +310,15 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
     render();
+    triggerBackgroundSync();
+  }
+  let lastBgSync = 0;
+  function triggerBackgroundSync() {
+    const now = Date.now();
+    if (now - lastBgSync < 5000) return;
+    if (!cfg.apiUrl || !cfg.token || isBusy) return;
+    lastBgSync = now;
+    syncAllSheets(true);
   }
   function render() {
     const pill = document.getElementById("conn-pill");
