@@ -109,6 +109,10 @@
     .photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:var(--soft)}
     .photo-empty{width:100%;aspect-ratio:4/3;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem}
     .kw-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .kw-col{display:grid;grid-template-columns:1fr;gap:6px}
+    .kw-col input{width:100%;min-width:0}
+    .emo-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .emo-row input,.emo-row select{width:100%;min-width:0}
     .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
   </style>
 </head>
@@ -815,13 +819,13 @@
     const months=Array.from({length:12},(_,i)=>i+1).map(m=>{
       const r=refByKey("MONTHLY",m);
       return `<div class="card" style="margin:0"><div class="card-hd"><span>${m}월</span>${r.RefID?'<span class="pill p-ok">저장됨</span>':''}</div>
-        <div class="kw-row">
+        <div class="kw-col">
           <input id="ref-m${m}-kw1" placeholder="키워드1" value="${esc(r.Kw1||"")}">
           <input id="ref-m${m}-kw2" placeholder="키워드2" value="${esc(r.Kw2||"")}">
           <input id="ref-m${m}-kw3" placeholder="키워드3" value="${esc(r.Kw3||"")}">
         </div>
         <div class="f-row" style="margin-top:8px"><input id="ref-m${m}-event" placeholder="대표 사건" value="${esc(r.EventTitle||"")}"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div class="emo-row">
           <input id="ref-m${m}-emotion" placeholder="감정" value="${esc(r.Emotion||"")}">
           <select id="ref-m${m}-category"><option value="">분류</option>${cats.map(c=>`<option ${r.Category===c?"selected":""}>${c}</option>`).join("")}</select>
         </div>
@@ -831,7 +835,7 @@
     const areaCards=areas.map((a,i)=>{
       const r=refByKey("AREA",a);
       return `<div class="card" style="margin:0"><div class="card-hd"><span>${esc(a)}</span></div>
-        <div class="kw-row"><input id="ref-a${i}-kw1" placeholder="키워드1" value="${esc(r.Kw1||"")}"><input id="ref-a${i}-kw2" placeholder="키워드2" value="${esc(r.Kw2||"")}"><input id="ref-a${i}-kw3" placeholder="키워드3" value="${esc(r.Kw3||"")}"></div>
+        <div class="kw-col"><input id="ref-a${i}-kw1" placeholder="키워드1" value="${esc(r.Kw1||"")}"><input id="ref-a${i}-kw2" placeholder="키워드2" value="${esc(r.Kw2||"")}"><input id="ref-a${i}-kw3" placeholder="키워드3" value="${esc(r.Kw3||"")}"></div>
         <div class="f-row" style="margin-top:8px"><input id="ref-a${i}-note" placeholder="메모" value="${esc(r.Note||"")}"></div>
         <div style="text-align:right"><button class="btn btn-sm" onclick="saveReflectionArea(${i},'${esc(a)}')">저장</button></div></div>`;
     }).join("");
