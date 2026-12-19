@@ -16,7 +16,7 @@
   <style>
     :root{
       --bg:#f5f7fb;--card:#fff;--soft:#f1f5f9;--border:#e2e8f0;
-      --text:#0f172a;--muted:#64748b;--pri:#4f46e5;--acc:#10b981;--warn:#f59e0b;--dan:#ef4444;--pink:#ec4899;
+      --text:#0f172a;--muted:#64748b;--pri:#4f46e5;--accent:#4f46e5;--acc:#10b981;--hero1:#0f172a;--hero2:#312e81;--hero3:#4f46e5;--warn:#f59e0b;--dan:#ef4444;--pink:#ec4899;
       --c0:#f8fafc;--c25:#dbeafe;--c50:#93c5fd;--c75:#6366f1;--c100:#10b981;
       --shadow:0 4px 14px rgba(15,23,42,.06);--r:14px;
     }
@@ -26,7 +26,7 @@
     .hdr-in{max-width:1360px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
     .brand{display:flex;align-items:center;gap:8px}
     .brand h1{margin:0;font-size:1.02rem;font-weight:900}
-    .badge{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px}
+    .badge{background:linear-gradient(135deg,var(--pri),var(--hero3));color:#fff;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px}
     .tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
     .tab-btn{border:none;background:transparent;padding:7px 10px;border-radius:8px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
     .tab-btn.active{background:#fff;color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -45,11 +45,11 @@
     .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px}
     .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 
-    .hero{background:linear-gradient(135deg,#0f172a 0%,#312e81 55%,#4f46e5 100%);color:#fff;border-radius:18px;padding:20px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1.35fr;gap:16px;align-items:center}
+    .hero{background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 55%,var(--hero3) 100%);transition:background .4s;color:#fff;border-radius:18px;padding:20px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1.35fr;gap:16px;align-items:center}
     @media(max-width:860px){.hero{grid-template-columns:1fr}}
     .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     .t-chip{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.11);color:#fff;border-radius:10px;padding:5px 9px;font-size:.76rem;font-weight:700;cursor:pointer}
-    .t-chip.on{background:#fff;color:#312e81}
+    .t-chip.on{background:#fff;color:var(--hero2)}
     .cap-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:13px}
     .cap-box textarea{width:100%;border:none;border-radius:10px;padding:10px;font-size:.87rem;resize:vertical;font-family:inherit}
     .sample-chip{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 9px;font-size:.71rem;cursor:pointer}
@@ -83,7 +83,7 @@
     .m-blk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:6px;border-radius:11px;border:2px solid var(--border)}
     .m-blk.ctr{background:#eef2ff;border-color:#818cf8}.m-blk.done{border-color:#10b981}
     .m-cell{aspect-ratio:1/.86;border-radius:7px;padding:4px;font-size:.67rem;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;cursor:pointer;border:1px solid rgba(15,23,42,.08);overflow:hidden}
-    .m-cell.core{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:900;justify-content:center}
+    .m-cell.core{background:linear-gradient(135deg,var(--pri),var(--hero3));color:#fff;font-weight:900;justify-content:center}
     .m-cell.hub{color:#fff;font-weight:800;justify-content:center}
     .m-cell.p0{background:var(--c0)}.m-cell.p25{background:var(--c25);color:#1e3a8a}
     .m-cell.p50{background:var(--c50);font-weight:600}.m-cell.p75{background:var(--c75);color:#fff;font-weight:700}
@@ -114,6 +114,16 @@
     .emo-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
     .emo-row input,.emo-row select{width:100%;min-width:0}
     .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+    .menu-btn{display:none}
+    .log-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:9px 14px;font-size:.8rem;font-weight:800;color:var(--muted);cursor:pointer;margin-bottom:14px;box-shadow:var(--shadow)}
+    .quick-default{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:.74rem}
+    .quick-default select{font-size:.74rem;padding:4px 6px;max-width:170px}
+    @media(max-width:640px){
+      .menu-btn{display:inline-flex}
+      .tabs{display:none;width:100%;flex-direction:column;overflow:visible}
+      .tabs.open{display:flex}
+      .tab-btn{text-align:left;padding:10px 12px;font-size:.86rem}
+    }
   </style>
 </head>
 <body>
@@ -130,7 +140,8 @@
       <span class="badge">v2.7 병합본</span>
     </div>
 
-    <nav class="tabs">
+    <button class="btn btn-sm menu-btn" id="menu-btn" aria-label="메뉴 열기/닫기" onclick="toggleMenu()">☰ 메뉴</button>
+    <nav class="tabs" id="main-tabs">
       <button class="tab-btn active" data-tab="today">🏠 Today</button>
       <button class="tab-btn" data-tab="me">🧠 Me</button>
       <button class="tab-btn" data-tab="mandalart">🎯 Mandalart</button>
@@ -180,7 +191,15 @@
   const THEME_COLORS = ["#8b5cf6","#ec4899","#10b981","#06b6d4","#4f46e5","#f59e0b","#ef4444","#64748b"];
   const ALL_SHEETS = ["Goals","Activities","Emotions","Interests","Projects","Evidence","Insights","Yearbook","Inbox","Routing","Sync Log","Reflection","VisionBoard","VisionPhotos"];
   const MOODS = ["😊 뿌듯·행복","😌 잔잔·평온","⚡ 에너지 뿜뿜","🔥 몰입·도파민","🌀 살짝 지침","🙏 감사한 마음"];
-  const DEFAULT_QUICK_MOOD = "😌 잔잔·평온";
+  const LS_MOODS = "lifeboard_v27_moods", LS_QUICK = "lifeboard_v27_quick_default";
+  const MOOD_THEMES = {
+    "😊 뿌듯·행복":   { pri:"#d97706", acc:"#f59e0b", hero:["#451a03","#92400e","#f59e0b"] },
+    "😌 잔잔·평온":   { pri:"#4f46e5", acc:"#10b981", hero:["#0f172a","#312e81","#4f46e5"] },
+    "⚡ 에너지 뿜뿜": { pri:"#ea580c", acc:"#dc2626", hero:["#431407","#9a3412","#ea580c"] },
+    "🔥 몰입·도파민": { pri:"#c026d3", acc:"#ec4899", hero:["#500724","#701a75","#db2777"] },
+    "🌀 살짝 지침":   { pri:"#64748b", acc:"#94a3b8", hero:["#1e293b","#334155","#64748b"] },
+    "🙏 감사한 마음": { pri:"#059669", acc:"#d97706", hero:["#022c22","#065f46","#10b981"] }
+  };
 
   let cfg = loadJson(LS_CFG, { apiUrl: "", token: "", lastSync: "" });
   let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[], Reflection:[], VisionBoard:[], VisionPhotos:[] });
@@ -188,7 +207,13 @@
   let pendingQueue = loadJson(LS_QUEUE, []);
 
   let currentTab = "today", meSubTab = "Integrated", mandalartSubTab = "heatmap", manageSubTab = "Projects";
-  let selectedMood = "😊 뿌듯·행복", selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
+  let selectedMoods = loadJson(LS_MOODS, ["😊 뿌듯·행복"]).filter(m => MOODS.includes(m));
+  if (!selectedMoods.length) selectedMoods = ["😊 뿌듯·행복"];
+  let quickDefault = loadJson(LS_QUICK, { mood:"😌 잔잔·평온", sat:3 });
+  if (!MOODS.includes(quickDefault.mood)) quickDefault.mood = "😌 잔잔·평온";
+  quickDefault.sat = Math.min(5, Math.max(1, Number(quickDefault.sat) || 3));
+  let showRecentLog = false, gratitude = { date:"", l1:"", l2:"", dirty:false };
+  let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let goalFilter = { theme: "ALL", search: "" };
   let refYear = String(new Date().getFullYear()), visionYear = "2027", visionViewVer = null;
   let photoDataCache = {}, pendingPhoto = {};
@@ -203,6 +228,38 @@
   function validTheme(t){ return getThemeNames().includes(t) ? t : ""; }
   function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>{el.style.display="none";},3200); }
+  function applyMoodTheme(){
+    const t = MOOD_THEMES[selectedMoods[0]] || MOOD_THEMES["😌 잔잔·평온"];
+    const r = document.documentElement.style;
+    r.setProperty("--pri", t.pri); r.setProperty("--accent", t.pri); r.setProperty("--acc", t.acc);
+    r.setProperty("--hero1", t.hero[0]); r.setProperty("--hero2", t.hero[1]); r.setProperty("--hero3", t.hero[2]);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute("content", t.hero[1]);
+  }
+  function toggleMood(m){
+    if (selectedMoods.includes(m)) { if (selectedMoods.length > 1) selectedMoods = selectedMoods.filter(x => x !== m); }
+    else selectedMoods = [m, ...selectedMoods];
+    localStorage.setItem(LS_MOODS, JSON.stringify(selectedMoods));
+    applyMoodTheme(); renderToday();
+  }
+  function setQuickMood(m){ quickDefault.mood = m; localStorage.setItem(LS_QUICK, JSON.stringify(quickDefault)); renderToday(); }
+  function setQuickSat(n){ quickDefault.sat = n; localStorage.setItem(LS_QUICK, JSON.stringify(quickDefault)); renderToday(); }
+  function toggleMenu(){ document.getElementById("main-tabs").classList.toggle("open"); }
+  function todayDailyLog(){
+    const today = localDateStr();
+    const rows = (cache.VisionPhotos||[]).filter(r => String(r.ItemType)==="DAILY_LOG" && String(r.SlotOrDate).slice(0,10)===today);
+    return rows.find(r => String(r.Year)===visionYear) || rows[0] || null;
+  }
+  async function saveGratitude(){
+    const today = localDateStr();
+    const existing = todayDailyLog();
+    const oneLine = [gratitude.l1.trim(), gratitude.l2.trim()].filter(Boolean).join("\n");
+    if (!oneLine) return toast("감사일기를 한 줄이라도 적어주세요.");
+    const r = await postAndRefresh({ mode:"save_daily_log", year:visionYear, date:today, oneLine,
+      habitDone: existing ? String(existing.URLOrHabitDone)==="TRUE" : false,
+      habitTitle: existing ? String(existing.Reason||"") : "" },
+      "VisionPhotos", "🙏 오늘 감사일기 저장");
+    if (r) { gratitude.dirty = false; render(); }
+  }
 
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}));
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById("install-btn").style.display = "inline-flex"; });
@@ -263,7 +320,7 @@
     if (isBusy) return;
     isBusy = true; render();
     const requestId = reuseReqId || genUUID();
-    const meta = customMeta || { theme: selectedTheme, goalId: selectedGoalId, moodAfter: selectedMood, satisfaction: selectedSat, thought: txt };
+    const meta = customMeta || { theme: selectedTheme, goalId: selectedGoalId, moodAfter: selectedMoods.join(", "), satisfaction: selectedSat, thought: txt };
     try {
       const res = await apiPost({ mode:"capture", rawText:txt, source, requestId, meta });
       pendingQueue = pendingQueue.filter(q => q.requestId !== requestId); saveQueue();
@@ -328,6 +385,7 @@
     currentTab = t;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${t}`));
+    document.getElementById("main-tabs").classList.remove("open");
     render();
     triggerBackgroundSync();
   }
@@ -367,6 +425,11 @@
       { l:"📅 가족 식사", t:"가족과 함께 저녁 식사함", th:"관계" }
     ];
 
+    const dailyLog = todayDailyLog();
+    if (gratitude.date !== today || !gratitude.dirty) {
+      const lines = String(dailyLog ? (dailyLog.TitleOrDesc || "") : "").split("\n");
+      gratitude = { date: today, l1: lines[0] || "", l2: lines.slice(1).join("\n"), dirty: false };
+    }
     el.innerHTML = `
       ${(!cfg.apiUrl || !cfg.token) ? `<div class="card" style="background:#fef2f2;border-color:#fecaca;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -379,13 +442,14 @@
         <div>
           <div style="font-size:.76rem;opacity:.85;font-weight:700;">MY LIFE · ${today} · 활동 ↔ 감정 동시 기록</div>
           <h2 style="margin:5px 0 4px;font-size:1.26rem;font-weight:900;">지금 기분과 만족도를 함께 남기세요</h2>
+          <div style="font-size:.72rem;opacity:.8;">기분은 여러 개 고를 수 있어요. 첫 번째 기분이 앱 색을 정해요.</div>
           <div class="chip-row">
-            ${MOODS.map(m => `<button class="t-chip ${selectedMood===m?"on":""}" onclick="selectedMood='${esc(m)}';renderToday()">${esc(m)}</button>`).join("")}
+            ${MOODS.map(m => `<button class="t-chip ${selectedMoods.includes(m)?"on":""}" onclick="toggleMood('${esc(m)}')">${esc(m)}</button>`).join("")}
           </div>
           <div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;">
             <span style="font-size:.76rem;opacity:.9;font-weight:700;">만족도:</span>
             ${[1,2,3,4,5].map(n => `<button class="t-chip ${selectedSat===n?"on":""}" style="padding:4px 8px;" onclick="selectedSat=${n};renderToday()">★${n}</button>`).join("")}
-            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ${esc(selectedMood)}','QuickMood',{theme:selectedTheme,moodAfter:selectedMood,satisfaction:selectedSat,thought:'기분 체크인'})">+ 기분만 체크인</button>
+            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ' + selectedMoods.join(', '),'QuickMood',{theme:selectedTheme,moodAfter:selectedMoods.join(', '),satisfaction:selectedSat,thought:'기분 체크인'})">+ 기분만 체크인</button>
           </div>
         </div>
 
@@ -407,6 +471,11 @@
             <button class="btn btn-acc" ${isBusy?"disabled":""} onclick="sendCapture(document.getElementById('cap-input').value,'PWA')">${isBusy?"⏳ 전송 중...":"✨ 함께 저장"}</button>
           </div>
           <div class="chip-row">${samples.map(s=>`<span class="sample-chip" onclick="captureText='${esc(s.t)}';selectedTheme=validTheme('${esc(s.th)}');renderToday()">${s.l}</span>`).join("")}</div>
+          <div class="quick-default">
+            <span style="font-weight:700;opacity:.9;">⚡ 빠른 기록 기본 감정</span>
+            <select onchange="setQuickMood(this.value)">${MOODS.map(m=>`<option ${quickDefault.mood===m?"selected":""}>${esc(m)}</option>`).join("")}</select>
+            ${[1,2,3,4,5].map(n=>`<button class="t-chip ${quickDefault.sat===n?"on":""}" style="padding:3px 7px;" onclick="setQuickSat(${n})">★${n}</button>`).join("")}
+          </div>
         </div>
       </div>
 
@@ -423,7 +492,7 @@
 
       <div class="g2">
         <div class="card">
-          <div class="card-hd"><span>⚡ 1터치 빠른 기록 (기본 감정: ${DEFAULT_QUICK_MOOD} ★3)</span><span style="font-size:.75rem;color:var(--muted);">오늘 ${todayActs.length}건</span></div>
+          <div class="card-hd"><span>⚡ 1터치 빠른 기록 (기본 감정: ${esc(quickDefault.mood)} ★${quickDefault.sat})</span><span style="font-size:.75rem;color:var(--muted);">오늘 ${todayActs.length}건</span></div>
           <div class="g3">
             ${[
               { t:"💧 물 마시기", m:"물 마시기 루틴 완료", th:"건강" },
@@ -432,11 +501,27 @@
               { t:"🙏 하루 감사", m:"오늘 감사한 일 1가지 기록", th:"내면" },
               { t:"🧴 향수·취향", m:"새로운 향수 시향 경험", th:"수집" },
               { t:"🧹 책상 정리", m:"책상 정리 10분 완료", th:"루틴" }
-            ].map(b => `<button class="btn" style="justify-content:center;padding:11px;" ${isBusy?"disabled":""} onclick="sendCapture('${esc(b.m)}','QuickBtn',{theme:validTheme('${esc(b.th)}'),moodAfter:'${DEFAULT_QUICK_MOOD}',satisfaction:3,thought:'${esc(b.m)}'})">${b.t}</button>`).join("")}
+            ].map(b => `<button class="btn" style="justify-content:center;padding:11px;" ${isBusy?"disabled":""} onclick="sendCapture('${esc(b.m)}','QuickBtn',{theme:validTheme('${esc(b.th)}'),moodAfter:quickDefault.mood,satisfaction:quickDefault.sat,thought:'${esc(b.m)}'})">${b.t}</button>`).join("")}
           </div>
         </div>
 
         <div class="card">
+          <div class="card-hd"><span>🙏 매일 두 줄 감사일기</span>${dailyLog?'<span class="pill p-ok">오늘 저장됨</span>':''}</div>
+          <div class="kw-col">
+            <input id="grat-1" placeholder="감사한 일 첫째 줄" value="${esc(gratitude.l1)}" oninput="gratitude.l1=this.value;gratitude.dirty=true">
+            <input id="grat-2" placeholder="감사한 일 둘째 줄" value="${esc(gratitude.l2)}" oninput="gratitude.l2=this.value;gratitude.dirty=true">
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:.72rem;color:var(--muted);">비전보드 매일 한 줄과 같은 기록이에요.</span>
+            <button class="btn btn-pri btn-sm" onclick="saveGratitude()">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="log-toggle" onclick="showRecentLog=!showRecentLog;renderToday()">
+        <span>🕒 최근 활동 &amp; 감정 로그</span><span>${showRecentLog?"접기 ▲":"펼치기 ▼"}</span>
+      </button>
+      ${showRecentLog ? `<div class="card">
           <div class="card-hd"><span>🕒 최근 활동 &amp; 감정 로그</span><button class="btn btn-sm" onclick="switchTab('me')">전체 보기 →</button></div>
           ${cache.Activities.length===0 ? `<div style="font-size:.82rem;color:var(--muted);">상단 [🔄 동기화]를 눌러 데이터를 불러오세요.</div>` :
             [...cache.Activities].reverse().slice(0,6).map(a => {
@@ -454,8 +539,7 @@
                 </div>
               </div>`;
             }).join("")}
-        </div>
-      </div>`;
+        </div>` : ""}`;
   }
 
   /* ==================== 2. ME ==================== */
@@ -690,7 +774,7 @@
       ` : sub === "add" ? `
         <div class="f-row"><label>한 일 (Activity)</label><input id="qa-text" placeholder="예: ${esc(g.Action25 || g.InitialGoal_2027)}" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="f-row"><label>활동 후 감정</label><select id="qa-mood">${MOODS.map(m=>`<option ${selectedMood===m?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
+          <div class="f-row"><label>활동 후 감정</label><select id="qa-mood">${MOODS.map(m=>`<option ${selectedMoods[0]===m?"selected":""}>${esc(m)}</option>`).join("")}</select></div>
           <div class="f-row"><label>만족도 (1~5)</label><select id="qa-sat">${[5,4,3,2,1].map(n=>`<option value="${n}" ${n===4?"selected":""}>★ ${n}</option>`).join("")}</select></div>
         </div>
         <div class="f-row"><label>생각 메모</label><textarea id="qa-thought" rows="2"></textarea></div>
@@ -957,7 +1041,7 @@
         <div style="margin-top:10px">${logs.slice(0,31).map(r=>`<div class="tl-row">
           <span style="min-width:92px;color:var(--muted);font-weight:700">${esc(String(r.SlotOrDate).slice(0,10))}</span>
           <span class="pill ${String(r.URLOrHabitDone)==="TRUE"?"p-ok":"p-gray"}">${String(r.URLOrHabitDone)==="TRUE"?"습관 ✓":"습관 -"}</span>
-          <div style="flex:1">${esc(r.TitleOrDesc||"")}</div></div>`).join("")||'<div style="font-size:.82rem;color:var(--muted)">아직 기록이 없어요.</div>'}</div></div>`;
+          <div style="flex:1;white-space:pre-line">${esc(r.TitleOrDesc||"")}</div></div>`).join("")||'<div style="font-size:.82rem;color:var(--muted)">아직 기록이 없어요.</div>'}</div></div>`;
   }
   async function saveVision(){
     const r=await postAndRefresh({mode:"save_vision",year:visionYear,keepMe:val("vis-keep"),newMe:val("vis-new"),
@@ -1036,7 +1120,7 @@
   }
   function closeModal(){ document.getElementById("modal-bg").classList.remove("open"); }
 
-  updateOnlineBar(); render();
+  applyMoodTheme(); updateOnlineBar(); render();
   if (cfg.apiUrl && cfg.token) syncAllSheets(true);
 </script>
 </body>
