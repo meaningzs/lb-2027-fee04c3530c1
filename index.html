@@ -27,7 +27,7 @@
     .brand{display:flex;align-items:center;gap:8px}
     .brand h1{margin:0;font-size:1.02rem;font-weight:900}
     .badge{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px}
-    .tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%}
+    .tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
     .tab-btn{border:none;background:transparent;padding:7px 10px;border-radius:8px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
     .tab-btn.active{background:#fff;color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.08)}
     .conn-pill{font-size:.73rem;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;cursor:pointer}
@@ -104,6 +104,12 @@
     .ev-box{background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.8rem}
     .toast{position:fixed;bottom:20px;right:16px;left:16px;max-width:390px;margin-left:auto;background:#0f172a;color:#fff;padding:11px 15px;border-radius:12px;font-size:.83rem;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.25);z-index:2000;display:none}
     @media print{header,.no-print,.offline-bar{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #cbd5e1}}
+    .photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .photo-card{border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff}
+    .photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:var(--soft)}
+    .photo-empty{width:100%;aspect-ratio:4/3;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem}
+    .kw-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
   </style>
 </head>
 <body>
@@ -117,7 +123,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">v2.5 병합본</span>
+      <span class="badge">v2.7 병합본</span>
     </div>
 
     <nav class="tabs">
@@ -127,6 +133,8 @@
       <button class="tab-btn" data-tab="manage">💼 Manage</button>
       <button class="tab-btn" data-tab="insights">📊 Insights</button>
       <button class="tab-btn" data-tab="yearbook">📖 Yearbook</button>
+      <button class="tab-btn" data-tab="reflection">📝 회고</button>
+      <button class="tab-btn" data-tab="vision">🌈 비전보드</button>
     </nav>
 
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -145,6 +153,8 @@
   <section id="tab-manage" class="panel"></section>
   <section id="tab-insights" class="panel"></section>
   <section id="tab-yearbook" class="panel"></section>
+  <section id="tab-reflection" class="panel"></section>
+  <section id="tab-vision" class="panel"></section>
 </main>
 
 <div id="modal-bg" class="modal-bg">
@@ -164,17 +174,20 @@
   const LS_CACHE = "lifeboard_v21_cache";
   const LS_QUEUE = "lifeboard_v21_pending_queue";
   const THEME_COLORS = ["#8b5cf6","#ec4899","#10b981","#06b6d4","#4f46e5","#f59e0b","#ef4444","#64748b"];
-  const ALL_SHEETS = ["Goals","Activities","Emotions","Interests","Projects","Evidence","Insights","Yearbook","Inbox","Routing","Sync Log"];
+  const ALL_SHEETS = ["Goals","Activities","Emotions","Interests","Projects","Evidence","Insights","Yearbook","Inbox","Routing","Sync Log","Reflection","VisionBoard","VisionPhotos"];
   const MOODS = ["😊 뿌듯·행복","😌 잔잔·평온","⚡ 에너지 뿜뿜","🔥 몰입·도파민","🌀 살짝 지침","🙏 감사한 마음"];
   const DEFAULT_QUICK_MOOD = "😌 잔잔·평온";
 
   let cfg = loadJson(LS_CFG, { apiUrl: "", token: "", lastSync: "" });
-  let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[] });
+  let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[], Reflection:[], VisionBoard:[], VisionPhotos:[] });
+  ALL_SHEETS.forEach(n => { if (!Array.isArray(cache[n])) cache[n] = []; });
   let pendingQueue = loadJson(LS_QUEUE, []);
 
   let currentTab = "today", meSubTab = "Integrated", mandalartSubTab = "heatmap", manageSubTab = "Projects";
   let selectedMood = "😊 뿌듯·행복", selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let goalFilter = { theme: "ALL", search: "" };
+  let refYear = String(new Date().getFullYear()), visionYear = "2027", visionViewVer = null;
+  let photoDataCache = {}, pendingPhoto = {};
   let deferredInstallPrompt = null;
 
   function loadJson(k, fb){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch{ return fb; } }
@@ -214,9 +227,11 @@
     if (!cfg.apiUrl || !cfg.token) { if (!silent) openSettingsModal(); return; }
     const btn = document.getElementById("sync-all-btn"); btn.disabled = true; btn.textContent = "⏳...";
     try {
-      await Promise.all(ALL_SHEETS.map(s => readSheet(s)));
+      const results = await Promise.allSettled(ALL_SHEETS.map(s => readSheet(s)));
+      const coreFailed = results[0].status === "rejected";
       cfg.lastSync = new Date().toLocaleString("ko-KR"); saveCfg(); render();
-      if (!silent) toast(`✅ 동기화 완료 (목표 ${cache.Goals.length}, 활동 ${cache.Activities.length}, 감정 ${cache.Emotions.length})`);
+      if (coreFailed) { if (!silent) toast("❌ 동기화 실패: " + results[0].reason.message); }
+      else if (!silent) toast(`✅ 동기화 완료 (목표 ${cache.Goals.length}, 활동 ${cache.Activities.length}, 감정 ${cache.Emotions.length})`);
     } catch (err) { if (!silent) toast("❌ 동기화 실패: " + err.message); }
     finally { btn.disabled = false; btn.textContent = "🔄 동기화"; }
   }
@@ -330,6 +345,8 @@
     if (currentTab === "manage") renderManage();
     if (currentTab === "insights") renderInsights();
     if (currentTab === "yearbook") renderYearbook();
+    if (currentTab === "reflection") renderReflection();
+    if (currentTab === "vision") renderVision();
   }
 
   /* ==================== 1. TODAY ==================== */
@@ -787,6 +804,200 @@
     catch (e) { toast("❌ " + e.message); }
   }
 
+
+  /* ==================== 회고 (Reflection) ==================== */
+  function refEntries(type){ return (cache.Reflection||[]).filter(r => String(r.Year)===refYear && String(r.EntryType)===type); }
+  function refByKey(type,key){ return refEntries(type).find(r => String(r.Key)===String(key)) || {}; }
+  function yearOptions(sel){ const y=new Date().getFullYear(); return [y-2,y-1,y,y+1].map(v=>`<option value="${v}" ${String(v)===String(sel)?"selected":""}>${v}년</option>`).join(""); }
+  function renderReflection(){
+    const el=document.getElementById("tab-reflection");
+    const cats=["발견","성장","실패","취미"];
+    const months=Array.from({length:12},(_,i)=>i+1).map(m=>{
+      const r=refByKey("MONTHLY",m);
+      return `<div class="card" style="margin:0"><div class="card-hd"><span>${m}월</span>${r.RefID?'<span class="pill p-ok">저장됨</span>':''}</div>
+        <div class="kw-row">
+          <input id="ref-m${m}-kw1" placeholder="키워드1" value="${esc(r.Kw1||"")}">
+          <input id="ref-m${m}-kw2" placeholder="키워드2" value="${esc(r.Kw2||"")}">
+          <input id="ref-m${m}-kw3" placeholder="키워드3" value="${esc(r.Kw3||"")}">
+        </div>
+        <div class="f-row" style="margin-top:8px"><input id="ref-m${m}-event" placeholder="대표 사건" value="${esc(r.EventTitle||"")}"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input id="ref-m${m}-emotion" placeholder="감정" value="${esc(r.Emotion||"")}">
+          <select id="ref-m${m}-category"><option value="">분류</option>${cats.map(c=>`<option ${r.Category===c?"selected":""}>${c}</option>`).join("")}</select>
+        </div>
+        <div style="text-align:right;margin-top:8px"><button class="btn btn-pri btn-sm" onclick="saveReflectionMonth(${m})">저장</button></div></div>`;
+    }).join("");
+    const areas=(typeof getThemeNames==="function" && getThemeNames().length)?getThemeNames():["내면","직업","건강","수집","습관","도전","관심","new"];
+    const areaCards=areas.map((a,i)=>{
+      const r=refByKey("AREA",a);
+      return `<div class="card" style="margin:0"><div class="card-hd"><span>${esc(a)}</span></div>
+        <div class="kw-row"><input id="ref-a${i}-kw1" placeholder="키워드1" value="${esc(r.Kw1||"")}"><input id="ref-a${i}-kw2" placeholder="키워드2" value="${esc(r.Kw2||"")}"><input id="ref-a${i}-kw3" placeholder="키워드3" value="${esc(r.Kw3||"")}"></div>
+        <div class="f-row" style="margin-top:8px"><input id="ref-a${i}-note" placeholder="메모" value="${esc(r.Note||"")}"></div>
+        <div style="text-align:right"><button class="btn btn-sm" onclick="saveReflectionArea(${i},'${esc(a)}')">저장</button></div></div>`;
+    }).join("");
+    const top3=[1,2,3].map(n=>{
+      const r=refByKey("TOP3",n);
+      return `<div class="item-row"><strong style="min-width:52px">TOP ${n}</strong>
+        <input id="ref-top${n}" style="flex:1" placeholder="가장 큰 사건" value="${esc(r.EventTitle||"")}">
+        <input id="ref-top${n}-emotion" style="width:110px" placeholder="감정" value="${esc(r.Emotion||"")}">
+        <button class="btn btn-sm" onclick="saveReflectionTop(${n})">저장</button></div>`;
+    }).join("");
+    const story=refByKey("STORY","story");
+    el.innerHTML=`
+      <div class="card"><div class="card-hd"><span>📝 월말·연말 회고</span>
+        <select onchange="refYear=this.value;renderReflection()">${yearOptions(refYear)}</select></div>
+        <div style="font-size:.8rem;color:var(--muted)">월마다 키워드 3개와 대표 사건을 남겨두면 연말에 이야기로 이을 수 있어요.</div></div>
+      <div class="form-grid" style="margin-bottom:14px">${months}</div>
+      <div class="card"><div class="card-hd"><span>🧭 영역별 키워드</span></div><div class="form-grid">${areaCards}</div></div>
+      <div class="card"><div class="card-hd"><span>🏆 올해 가장 큰 사건 TOP3</span></div>${top3}</div>
+      <div class="card"><div class="card-hd"><span>📖 이야기로 잇기</span></div>
+        <div class="f-row"><label>한 해 이야기</label><textarea id="ref-story-note" rows="4" style="width:100%" placeholder="월별 키워드를 이어 한 해를 이야기로 적어보세요">${esc(story.Note||"")}</textarea></div>
+        <div class="f-row"><label>한 해 한 문장</label><input id="ref-story-sentence" placeholder="올해를 한 문장으로" value="${esc(story.StorySentence||"")}"></div>
+        <div style="text-align:right"><button class="btn btn-pri" onclick="saveReflectionStory()">저장</button></div></div>`;
+  }
+  const val=id=>{const e=document.getElementById(id);return e?e.value.trim():"";};
+  async function postAndRefresh(body,sheet,msg){
+    try{ const r=await apiPost(body); await readSheet(sheet).catch(()=>{}); render(); toast(msg); return r; }
+    catch(e){ toast("❌ "+e.message); }
+  }
+  function saveReflectionMonth(m){
+    postAndRefresh({mode:"save_reflection",year:refYear,entryType:"MONTHLY",key:String(m),
+      kw1:val(`ref-m${m}-kw1`),kw2:val(`ref-m${m}-kw2`),kw3:val(`ref-m${m}-kw3`),
+      eventTitle:val(`ref-m${m}-event`),emotion:val(`ref-m${m}-emotion`),category:val(`ref-m${m}-category`)},
+      "Reflection",`✅ ${m}월 회고 저장`);
+  }
+  function saveReflectionArea(i,area){
+    postAndRefresh({mode:"save_reflection",year:refYear,entryType:"AREA",key:area,
+      kw1:val(`ref-a${i}-kw1`),kw2:val(`ref-a${i}-kw2`),kw3:val(`ref-a${i}-kw3`),note:val(`ref-a${i}-note`)},
+      "Reflection",`✅ ${area} 키워드 저장`);
+  }
+  function saveReflectionTop(n){
+    postAndRefresh({mode:"save_reflection",year:refYear,entryType:"TOP3",key:String(n),
+      eventTitle:val(`ref-top${n}`),emotion:val(`ref-top${n}-emotion`)},"Reflection",`✅ TOP${n} 저장`);
+  }
+  function saveReflectionStory(){
+    postAndRefresh({mode:"save_reflection",year:refYear,entryType:"STORY",key:"story",
+      note:val("ref-story-note"),storySentence:val("ref-story-sentence")},"Reflection","✅ 이야기 저장");
+  }
+
+  /* ==================== 비전보드 (VisionBoard) ==================== */
+  function visionVersions(){ return (cache.VisionBoard||[]).filter(r=>String(r.Year)===visionYear).sort((a,b)=>Number(b.Version)-Number(a.Version)); }
+  function parseJsonArr(v){ try{ const a=JSON.parse(v||"[]"); return Array.isArray(a)?a:[]; }catch{ return []; } }
+  function parseJsonObj(v){ try{ const o=JSON.parse(v||"{}"); return (o&&typeof o==="object")?o:{}; }catch{ return {}; } }
+  function renderVision(){
+    const el=document.getElementById("tab-vision");
+    const vers=visionVersions();
+    const latest=vers.find(r=>String(r.IsLatest)==="TRUE")||vers[0]||{};
+    const viewing=(visionViewVer!=null?vers.find(r=>Number(r.Version)===Number(visionViewVer)):null)||latest;
+    const taste=parseJsonArr(viewing.TasteKeywordsJSON), reverse=parseJsonArr(viewing.ReverseRoutinesJSON), habit=parseJsonObj(viewing.NextHabitJSON);
+    const photos=(cache.VisionPhotos||[]).filter(r=>String(r.Year)===visionYear&&String(r.ItemType)==="PHOTO");
+    const logs=(cache.VisionPhotos||[]).filter(r=>String(r.Year)===visionYear&&String(r.ItemType)==="DAILY_LOG")
+      .sort((a,b)=>String(b.SlotOrDate).localeCompare(String(a.SlotOrDate)));
+    const photoCards=Array.from({length:10},(_,i)=>i+1).map(slot=>{
+      const ph=photos.find(r=>String(r.SlotOrDate)===String(slot))||{};
+      const fid=String(ph.DriveFileID||"");
+      let img;
+      if(fid&&photoDataCache[fid]) img=`<img src="${photoDataCache[fid]}" alt="">`;
+      else if(fid){ img=`<div class="photo-empty">사진 불러오는 중…</div>`; loadPhotoData(fid); }
+      else if(ph.URLOrHabitDone&&/^https?:/.test(String(ph.URLOrHabitDone))) img=`<img src="${esc(ph.URLOrHabitDone)}" alt="">`;
+      else img=`<div class="photo-empty">사진 ${slot}</div>`;
+      return `<div class="photo-card">${img}
+        <div class="f-row" style="margin-top:8px"><input id="ph${slot}-title" placeholder="설명" value="${esc(ph.TitleOrDesc||"")}"></div>
+        <div class="f-row"><input id="ph${slot}-reason" placeholder="고른 이유" value="${esc(ph.Reason||"")}"></div>
+        <div class="f-row"><input id="ph${slot}-repeat" placeholder="반복 요소" value="${esc(ph.RepeatElement||"")}"></div>
+        <div class="f-row"><input id="ph${slot}-url" placeholder="이미지 URL (선택)" value="${fid?"":esc(ph.URLOrHabitDone||"")}"></div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <label class="btn btn-sm">📷 사진 선택<input type="file" accept="image/*" style="display:none" onchange="onPhotoFile(${slot},this)"></label>
+          <span id="ph${slot}-file" style="font-size:.72rem;color:var(--muted)">${pendingPhoto[slot]?"선택됨 ✓":""}</span>
+          <button class="btn btn-pri btn-sm" style="margin-left:auto" onclick="savePhoto(${slot})">저장</button>
+        </div></div>`;
+    }).join("");
+    el.innerHTML=`
+      <div class="card"><div class="card-hd"><span>🌈 비전보드 ${esc(visionYear)}</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          <select onchange="visionYear=this.value;visionViewVer=null;renderVision()">${yearOptions(visionYear)}</select>
+          ${vers.length?`<select onchange="visionViewVer=Number(this.value);renderVision()">${vers.map(r=>`<option value="${r.Version}" ${Number(viewing.Version)===Number(r.Version)?"selected":""}>Ver ${r.Version}${String(r.IsLatest)==="TRUE"?" (최신)":""}</option>`).join("")}</select>`:'<span class="pill p-gray">아직 버전 없음</span>'}
+        </span></div>
+        ${viewing.Version?`<div style="font-size:.82rem;line-height:1.7">
+          <div><strong>이어가고 싶은 나</strong> · ${esc(viewing.KeepMe||"-")}</div>
+          <div><strong>새로 되고 싶은 나</strong> · ${esc(viewing.NewMe||"-")}</div>
+          <div><strong>취향 키워드</strong> · ${taste.map(t=>`<span class="pill p-pri">${esc(t)}</span>`).join(" ")||"-"}</div>
+          <div><strong>반전 루틴</strong> · ${reverse.map(esc).join(" / ")||"-"}</div>
+          <div><strong>다음 달 습관</strong> · ${esc(habit.title||habit.habit||"-")}</div>
+          ${viewing.ChangeSummary?`<div style="color:var(--muted)">바꾼 것: ${esc(viewing.ChangeSummary)}${viewing.ChangeReason?" · 이유: "+esc(viewing.ChangeReason):""}</div>`:""}
+        </div>`:'<div style="font-size:.82rem;color:var(--muted)">아래에서 첫 버전을 저장해 보세요.</div>'}
+      </div>
+      <div class="card"><div class="card-hd"><span>✏️ 새 버전 저장 ${latest.Version?`(Ver ${Number(latest.Version)+1}로 누적)`:""}</span></div>
+        <div class="f-row"><label>이어가고 싶은 나</label><textarea id="vis-keep" rows="2" style="width:100%">${esc(latest.KeepMe||"")}</textarea></div>
+        <div class="f-row"><label>새로 되고 싶은 나</label><textarea id="vis-new" rows="2" style="width:100%">${esc(latest.NewMe||"")}</textarea></div>
+        <div class="f-row"><label>취향 키워드 3</label><div class="kw-row">
+          <input id="vis-kw1" value="${esc(taste[0]||"")}"><input id="vis-kw2" value="${esc(taste[1]||"")}"><input id="vis-kw3" value="${esc(taste[2]||"")}"></div></div>
+        <div class="f-row"><label>반전 루틴 (줄마다 하나)</label><textarea id="vis-reverse" rows="3" style="width:100%">${esc(reverse.join("\n"))}</textarea></div>
+        <div class="f-row"><label>다음 달 습관</label><input id="vis-habit" value="${esc(habit.title||habit.habit||"")}"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="f-row"><label>바꾼 것</label><input id="vis-change" placeholder="이번에 바꾼 내용"></div>
+          <div class="f-row"><label>이유</label><input id="vis-reason" placeholder="바꾼 이유"></div>
+        </div>
+        <div class="f-row"><label>다음 집중</label><input id="vis-focus" value="${esc(latest.NextFocus||"")}"></div>
+        <div style="text-align:right"><button class="btn btn-pri" onclick="saveVision()">새 버전으로 저장</button></div></div>
+      <div class="card"><div class="card-hd"><span>🖼️ 사진 10장</span><span style="font-size:.75rem;color:var(--muted)">폰 사진은 비공개 Drive에 저장돼요</span></div>
+        <div class="photo-grid">${photoCards}</div></div>
+      <div class="card"><div class="card-hd"><span>✍️ 매일 한 줄</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <input type="date" id="daily-date" value="${localDateStr()}">
+          <input id="daily-line" style="flex:1;min-width:180px" placeholder="오늘의 한 줄">
+          <input id="daily-habit" style="width:140px" placeholder="습관" value="${esc(habit.title||habit.habit||"")}">
+          <label style="font-size:.8rem"><input type="checkbox" id="daily-done"> 실행</label>
+          <button class="btn btn-pri btn-sm" onclick="saveDailyLog()">저장</button>
+        </div>
+        <div style="margin-top:10px">${logs.slice(0,31).map(r=>`<div class="tl-row">
+          <span style="min-width:92px;color:var(--muted);font-weight:700">${esc(String(r.SlotOrDate).slice(0,10))}</span>
+          <span class="pill ${String(r.URLOrHabitDone)==="TRUE"?"p-ok":"p-gray"}">${String(r.URLOrHabitDone)==="TRUE"?"습관 ✓":"습관 -"}</span>
+          <div style="flex:1">${esc(r.TitleOrDesc||"")}</div></div>`).join("")||'<div style="font-size:.82rem;color:var(--muted)">아직 기록이 없어요.</div>'}</div></div>`;
+  }
+  async function saveVision(){
+    const r=await postAndRefresh({mode:"save_vision",year:visionYear,keepMe:val("vis-keep"),newMe:val("vis-new"),
+      tasteKeywords:[val("vis-kw1"),val("vis-kw2"),val("vis-kw3")].filter(Boolean),
+      reverseRoutines:val("vis-reverse").split("\n").map(x=>x.trim()).filter(Boolean),
+      nextHabit:{title:val("vis-habit")},changeSummary:val("vis-change"),changeReason:val("vis-reason"),nextFocus:val("vis-focus")},
+      "VisionBoard","🌈 비전보드 새 버전 저장");
+    if(r&&r.version) visionViewVer=Number(r.version);
+  }
+  function onPhotoFile(slot,input){
+    const file=input.files&&input.files[0]; if(!file) return;
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const scale=Math.min(1,1200/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      pendingPhoto[slot]={base64:c.toDataURL("image/jpeg",0.85),mimeType:"image/jpeg"};
+      URL.revokeObjectURL(url);
+      const tag=document.getElementById(`ph${slot}-file`); if(tag) tag.textContent="선택됨 ✓";
+      toast(`📷 사진 ${slot} 준비 완료. 저장을 누르세요.`);
+    };
+    img.onerror=()=>toast("❌ 사진을 읽지 못했어요.");
+    img.src=url;
+  }
+  async function savePhoto(slot){
+    const body={mode:"save_photo",year:visionYear,slot:String(slot),title:val(`ph${slot}-title`),
+      reason:val(`ph${slot}-reason`),repeatElement:val(`ph${slot}-repeat`)};
+    if(pendingPhoto[slot]){ body.imageBase64=pendingPhoto[slot].base64; body.mimeType=pendingPhoto[slot].mimeType; }
+    else if(val(`ph${slot}-url`)) body.url=val(`ph${slot}-url`);
+    const r=await postAndRefresh(body,"VisionPhotos",`🖼️ 사진 ${slot} 저장`);
+    if(r){ delete pendingPhoto[slot]; if(r.driveFileId) loadPhotoData(r.driveFileId); }
+  }
+  async function loadPhotoData(fileId){
+    if(photoDataCache[fileId]) return;
+    try{ const r=await apiPost({mode:"get_photo_data",fileId}); if(r.dataUrl){ photoDataCache[fileId]=r.dataUrl; if(currentTab==="vision") renderVision(); } }
+    catch(e){ /* 사진 로딩 실패는 무시 */ }
+  }
+  function saveDailyLog(){
+    postAndRefresh({mode:"save_daily_log",year:visionYear,date:val("daily-date")||localDateStr(),
+      oneLine:val("daily-line"),habitDone:document.getElementById("daily-done").checked,habitTitle:val("daily-habit")},
+      "VisionPhotos","✍️ 오늘 한 줄 저장");
+  }
+
   function renderGenericTable(rows) {
     if (!rows || !rows.length) return `<div style="font-size:.82rem;color:var(--muted);padding:8px 0;">데이터가 없습니다.</div>`;
     const cols = Object.keys(rows[0]).filter(k => k !== "ContentHash");
@@ -815,7 +1026,7 @@
   function clearLocal() {
     if (confirm("이 기기의 URL·토큰·캐시를 모두 삭제할까요?")) {
       localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_CACHE); localStorage.removeItem(LS_QUEUE);
-      cfg={apiUrl:"",token:"",lastSync:""}; cache={Goals:[],Activities:[],Emotions:[],Interests:[],Projects:[],Evidence:[],Insights:[],Yearbook:[],Inbox:[],Routing:[],"Sync Log":[]}; pendingQueue=[];
+      cfg={apiUrl:"",token:"",lastSync:""}; cache={Goals:[],Activities:[],Emotions:[],Interests:[],Projects:[],Evidence:[],Insights:[],Yearbook:[],Inbox:[],Routing:[],"Sync Log":[],Reflection:[],VisionBoard:[],VisionPhotos:[]}; pendingQueue=[];
       closeModal(); render(); toast("🧹 초기화되었습니다.");
     }
   }
