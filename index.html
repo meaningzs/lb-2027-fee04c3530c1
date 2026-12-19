@@ -247,6 +247,9 @@
   let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let goalFilter = { theme: "ALL", search: "" };
   let refYear = String(new Date().getFullYear()), visionYear = "2027", visionViewVer = null;
+  let mandalartInfo = { currentYear:"2027", years:["2026","2027","2028"], loaded:false };
+  let archiveThemes = {}; // 연도 -> 테마 배열 (보관본에서 읽음) 또는 null(보관본 없음)
+  let archiveThemesLoading = {};
   let photoDataCache = {}, pendingPhoto = {};
   let deferredInstallPrompt = null;
 
@@ -365,6 +368,7 @@
     const btn = document.getElementById("sync-all-btn"); btn.disabled = true; btn.textContent = "⏳...";
     try {
       const results = await Promise.allSettled(ALL_SHEETS.map(s => readSheet(s)));
+      await loadMandalartYears().catch(()=>{});
       const coreFailed = results[0].status === "rejected";
       cfg.lastSync = new Date().toLocaleString("ko-KR"); saveCfg(); render();
       if (coreFailed) { if (!silent) toast("❌ 동기화 실패: " + results[0].reason.message); }
@@ -716,6 +720,51 @@
   }
 
 
+  /* ==================== 연도별 만다라트 ==================== */
+  async function loadMandalartYears(){
+    try{
+      const r = await apiPost({ mode:"mandalart_years" });
+      if (r && r.currentYear) mandalartInfo = { currentYear:String(r.currentYear),
+        years:[...new Set([...(r.years||[]).map(String), String(r.currentYear),
+          String(Number(r.currentYear)-1), String(Number(r.currentYear)+1)])].sort(), loaded:true };
+    }catch(e){ /* 백엔드 v2.8 미적용: 기본값 유지, 앱은 그대로 동작 */ }
+    return mandalartInfo;
+  }
+  async function switchMandalartYear(){
+    const sel = document.getElementById("mandalart-year-sel");
+    const year = sel ? sel.value : "";
+    if (!year || year === mandalartInfo.currentYear) return toast("이미 " + mandalartInfo.currentYear + "년 만다라트예요.");
+    if (!confirm(year + "년 만다라트로 전환할까요?\n현재 " + mandalartInfo.currentYear + "년 내용은 자동 보관되고, 언제든 다시 전환해 돌아올 수 있어요.\n" + year + "년 보관본이 없으면 빈 만다라트에서 시작해요.")) return;
+    try{
+      const r = await apiPost({ mode:"switch_mandalart_year", year });
+      archiveThemes = {};
+      await loadMandalartYears().catch(()=>{});
+      await syncAllSheets(true);
+      toast("✅ " + r.currentYear + "년 만다라트로 전환했어요" + (r.loaded==="blank" ? " (빈 만다라트 시작)" : ""));
+      render();
+    }catch(e){ toast("❌ 전환 실패: " + e.message + " (백엔드 v2.8 적용이 필요할 수 있어요)"); }
+  }
+  // 회고 연도의 테마: 현재 작업 연도면 Goals, 아니면 보관본 채점표_YYYY에서 읽음. 없으면 null(자유 입력)
+  function themesForYear(year){
+    year = String(year);
+    if (year === mandalartInfo.currentYear) {
+      const names = [];
+      (cache.Goals||[]).forEach(g=>{ const t=String(g.Theme||"").trim(); if(t && !names.includes(t)) names.push(t); });
+      return names.length ? names : null;
+    }
+    if (year in archiveThemes) return archiveThemes[year];
+    if (!archiveThemesLoading[year]) {
+      archiveThemesLoading[year] = true;
+      apiPost({ mode:"read", sheet:"채점표_"+year }).then(r=>{
+        const rows = (r && r.rows) || [], names = [];
+        rows.slice(3,67).forEach(row=>{ const t=String((row||[])[0]||"").trim(); if(t && !names.includes(t)) names.push(t); });
+        archiveThemes[year] = names.length ? names : null;
+      }).catch(()=>{ archiveThemes[year] = null; })
+        .finally(()=>{ delete archiveThemesLoading[year]; if (currentTab==="reflection") renderReflection(); });
+    }
+    return undefined; // 불러오는 중
+  }
+
   /* ==================== 3. MANDALART ==================== */
   function renderMandalart() {
     const el = document.getElementById("tab-mandalart");
@@ -728,7 +777,16 @@
       tMap[k].list.push(g);
     });
 
+    if (!mandalartInfo.loaded && cfg.apiUrl && cfg.token) loadMandalartYears().then(()=>{ if(currentTab==="mandalart") renderMandalart(); });
     el.innerHTML = `
+      <div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <strong>🗓️ ${esc(mandalartInfo.currentYear)}년 만다라트</strong>
+        <span style="font-size:.76rem;color:var(--muted)">연도마다 따로 보관돼요. 전환하면 현재 연도는 자동 보관됩니다.</span>
+        <span style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+          <select id="mandalart-year-sel">${mandalartInfo.years.map(y=>`<option value="${y}" ${y===mandalartInfo.currentYear?"selected":""}>${y}년${y===mandalartInfo.currentYear?" (현재)":""}</option>`).join("")}</select>
+          <button class="btn btn-pri btn-sm" onclick="switchMandalartYear()">이 연도로 전환</button>
+        </span>
+      </div>
       <div class="sub-tabs">
         <button class="sub-btn ${mandalartSubTab==="heatmap"?"active":""}" onclick="mandalartSubTab='heatmap';renderMandalart()">🟦 9×9 히트맵 (근거·확정)</button>
         <button class="sub-btn ${mandalartSubTab==="summary"?"active":""}" onclick="mandalartSubTab='summary';renderMandalart()">📊 테마 요약</button>
@@ -754,11 +812,11 @@
     } else if (mandalartSubTab === "heatmap") {
       const order = [0,1,2,3,"CTR",4,5,6,7], pCls = p => p>=100?"p100":p>=75?"p75":p>=50?"p50":p>=25?"p25":"p0";
       body.innerHTML = `<div class="card">
-        <div class="card-hd"><span>🟦 2027 9×9 만다라트 — 칸 클릭 시 근거 타임라인 &amp; 진행률 직접 확정</span></div>
+        <div class="card-hd"><span>🟦 ${esc(mandalartInfo.currentYear)} 9×9 만다라트 — 칸 클릭 시 근거 타임라인 &amp; 진행률 직접 확정</span></div>
         <div class="hm-wrap"><div class="m-board">
         ${order.map(b => {
           if (b === "CTR") return `<div class="m-blk ctr">${[0,1,2,3,"CORE",4,5,6,7].map(c => {
-            if (c==="CORE") return `<div class="m-cell core"><div>2027</div><div>${avg.toFixed(1)}%</div></div>`;
+            if (c==="CORE") return `<div class="m-cell core"><div>${esc(mandalartInfo.currentYear)}</div><div>${avg.toFixed(1)}%</div></div>`;
             const th = themes[c]; if (!th) return `<div class="m-cell p0">-</div>`;
             const ta = th.list.reduce((s,g)=>s+Number(g.Progress||0),0)/Math.max(1,th.list.length);
             return `<div class="m-cell ${pCls(ta)}" onclick="openThemeLogsModal('${esc(th.name)}')"><div style="font-weight:800;margin-top:4px;">${esc(th.name)}</div><div>${ta.toFixed(0)}%</div></div>`;
@@ -1006,14 +1064,25 @@
         </div>
         <div style="text-align:right;margin-top:8px"><button class="btn btn-pri btn-sm" onclick="saveReflectionMonth(${m})">저장</button></div></div>`;
     }).join("");
-    const areas=(typeof getThemeNames==="function" && getThemeNames().length)?getThemeNames():["내면","직업","건강","수집","습관","도전","관심","new"];
+    const yearThemes=themesForYear(refYear);
+    const freeAreas = yearThemes===null;
+    const savedAreaKeys = refEntries("AREA").map(r=>String(r.Key||"")).filter(Boolean);
+    const areas = Array.isArray(yearThemes) ? yearThemes
+      : [...savedAreaKeys, ...Array(Math.max(0,8-savedAreaKeys.length)).fill("")].slice(0,Math.max(8,savedAreaKeys.length));
     const areaCards=areas.map((a,i)=>{
-      const r=refByKey("AREA",a);
-      return `<div class="card" style="margin:0"><div class="card-hd"><span>${esc(a)}</span></div>
+      const r=a?refByKey("AREA",a):{};
+      return `<div class="card" style="margin:0"><div class="card-hd">${freeAreas
+        ? `<input id="ref-a${i}-name" placeholder="영역 이름 직접 입력" value="${esc(a)}" style="width:100%">`
+        : `<span>${esc(a)}</span>`}</div>
         <div class="kw-col"><input id="ref-a${i}-kw1" placeholder="키워드1" value="${esc(r.Kw1||"")}"><input id="ref-a${i}-kw2" placeholder="키워드2" value="${esc(r.Kw2||"")}"><input id="ref-a${i}-kw3" placeholder="키워드3" value="${esc(r.Kw3||"")}"></div>
         <div class="f-row" style="margin-top:8px"><input id="ref-a${i}-note" placeholder="메모" value="${esc(r.Note||"")}"></div>
         <div style="text-align:right"><button class="btn btn-sm" onclick="saveReflectionArea(${i},'${esc(a)}')">저장</button></div></div>`;
     }).join("");
+    const areaNote = yearThemes===undefined
+      ? `<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">${esc(refYear)}년 만다라트 테마를 불러오는 중…</div>`
+      : freeAreas
+        ? `<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">${esc(refYear)}년 만다라트 보관본이 없어 영역 이름을 직접 입력해요. Mandalart 탭에서 ${esc(refYear)}년으로 전환해 테마를 만들면 그 테마로 표시돼요.</div>`
+        : `<div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">${esc(refYear)}년 만다라트 테마 기준이에요.</div>`;
     const top3=[1,2,3].map(n=>{
       const r=refByKey("TOP3",n);
       return `<div class="item-row"><strong style="min-width:52px">TOP ${n}</strong>
@@ -1027,7 +1096,7 @@
         <select onchange="refYear=this.value;renderReflection()">${yearOptions(refYear)}</select></div>
         <div style="font-size:.8rem;color:var(--muted)">월마다 키워드 3개와 대표 사건을 남겨두면 연말에 이야기로 이을 수 있어요.</div></div>
       <div class="form-grid" style="margin-bottom:14px">${months}</div>
-      <div class="card"><div class="card-hd"><span>🧭 영역별 키워드</span></div><div class="form-grid">${areaCards}</div></div>
+      <div class="card"><div class="card-hd"><span>🧭 영역별 키워드 (${esc(refYear)}년)</span></div>${areaNote}<div class="form-grid">${areaCards}</div></div>
       <div class="card"><div class="card-hd"><span>🏆 올해 가장 큰 사건 TOP3</span></div>${top3}</div>
       <div class="card"><div class="card-hd"><span>📖 이야기로 잇기</span></div>
         <div class="f-row"><label>한 해 이야기</label><textarea id="ref-story-note" rows="4" style="width:100%" placeholder="월별 키워드를 이어 한 해를 이야기로 적어보세요">${esc(story.Note||"")}</textarea></div>
@@ -1046,6 +1115,7 @@
       "Reflection",`✅ ${m}월 회고 저장`);
   }
   function saveReflectionArea(i,area){
+    if (!area) { area = val(`ref-a${i}-name`); if (!area) return toast("영역 이름을 먼저 입력해주세요."); }
     postAndRefresh({mode:"save_reflection",year:refYear,entryType:"AREA",key:area,
       kw1:val(`ref-a${i}-kw1`),kw2:val(`ref-a${i}-kw2`),kw3:val(`ref-a${i}-kw3`),note:val(`ref-a${i}-note`)},
       "Reflection",`✅ ${area} 키워드 저장`);
