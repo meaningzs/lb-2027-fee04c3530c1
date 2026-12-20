@@ -13,22 +13,25 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@400;600;900&display=swap" rel="stylesheet" />
   <style>
     :root{
       --bg:#f5f7fb;--card:#fff;--soft:#f1f5f9;--border:#e2e8f0;
       --text:#0f172a;--muted:#64748b;--pri:#4f46e5;--accent:#4f46e5;--acc:#10b981;--hero1:#0f172a;--hero2:#312e81;--hero3:#4f46e5;--warn:#f59e0b;--dan:#ef4444;--pink:#ec4899;
       --c0:#f8fafc;--c25:#dbeafe;--c50:#93c5fd;--c75:#6366f1;--c100:#10b981;
-      --shadow:0 4px 14px rgba(15,23,42,.06);--r:14px;
+      --shadow:0 4px 14px rgba(15,23,42,.06);--r:14px;--app-font:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+    body{margin:0;background:var(--bg);color:var(--text);line-height:1.5;font-family:var(--app-font);padding-bottom:env(safe-area-inset-bottom)}
     header{background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding-top:env(safe-area-inset-top)}
     .hdr-in{max-width:1360px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
     .brand{display:flex;align-items:center;gap:8px}
     .brand h1{margin:0;font-size:1.02rem;font-weight:900}
     .badge{background:linear-gradient(135deg,var(--pri),var(--hero3));color:#fff;font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px}
     .tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-    .tab-btn{border:none;background:transparent;padding:7px 10px;border-radius:8px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+    .tab-btn{font-family:inherit;border:none;background:transparent;padding:7px 10px;border-radius:8px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
     .tab-btn.active{background:#fff;color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.08)}
     .conn-pill{font-size:.73rem;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;cursor:pointer}
     .conn-pill.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
@@ -168,6 +171,14 @@
 
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
       <button class="btn btn-pri btn-sm" id="install-btn" style="display:none" onclick="promptInstall()">📲 앱 설치</button>
+      <select id="font-sel" title="폰트 바꾸기" onchange="setAppFont(this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-size:.78rem;font-weight:700;background:#fff;cursor:pointer">
+        <option value="default">Aa 기본 폰트</option>
+        <option value="myeongjo" style="font-family:'Nanum Myeongjo',serif">Aa 나눔명조</option>
+        <option value="gowun" style="font-family:'Gowun Dodum',sans-serif">Aa 고운돋움</option>
+        <option value="plex" style="font-family:'IBM Plex Sans KR',sans-serif">Aa IBM Plex</option>
+        <option value="serif" style="font-family:'Noto Serif KR',serif">Aa Noto 세리프</option>
+        <option value="jua" style="font-family:'Jua',sans-serif">Aa 주아체</option>
+      </select>
       <button class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()">🔄 동기화</button>
       <button class="btn btn-sm" id="import-btn" onclick="importScorecard()">📥 채점표 가져오기</button>
       <button class="conn-pill need" id="conn-pill" onclick="openSettingsModal()">🔑 연결 설정</button>
@@ -247,9 +258,22 @@
   let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let selectedDurationMin = 0, customDurationMin = ""; // 0/빈값 = 소요시간 미입력
   let goalFilter = { theme: "ALL", search: "" };
-  let refYear = String(new Date().getFullYear()), visionYear = "2027", visionViewVer = null;
-  let yearbookYear = "2027";
-  let mandalartInfo = { currentYear:"2027", years:["2026","2027","2028"], loaded:false };
+  const _nowD = new Date();
+  const PLAN_YEAR = String(_nowD.getFullYear() + (_nowD.getMonth() >= 10 ? 1 : 0)); // 11월부터는 다음 해 계획 연도
+  let refYear = String(_nowD.getFullYear()), visionYear = PLAN_YEAR, visionViewVer = null;
+  let yearbookYear = PLAN_YEAR;
+  let mandalartInfo = { currentYear:PLAN_YEAR, years:[], loaded:false };
+  // 올해 기준 -3년 ~ +5년 + 보관/기록된 연도 + 선택 연도
+  function dynamicYears(extra){
+    const y = new Date().getFullYear(), set = new Set();
+    for (let i = y - 3; i <= y + 5; i++) set.add(String(i));
+    (mandalartInfo.years || []).forEach(v => { if (/^\d{4}$/.test(String(v))) set.add(String(v)); });
+    ["Reflection","VisionBoard","VisionPhotos","Yearbook"].forEach(n =>
+      (cache[n] || []).forEach(r => { const v = String((r && r.Year) || ""); if (/^\d{4}$/.test(v)) set.add(v); }));
+    (extra || []).forEach(v => { if (/^\d{4}$/.test(String(v))) set.add(String(v)); });
+    return [...set].sort();
+  }
+  mandalartInfo.years = dynamicYears([PLAN_YEAR]);
   let archiveThemes = {}; // 연도 -> 테마 배열 (보관본에서 읽음) 또는 null(보관본 없음)
   let archiveThemesLoading = {};
   let photoDataCache = {}, pendingPhoto = {};
@@ -257,6 +281,22 @@
 
   function loadJson(k, fb){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fb; }catch{ return fb; } }
   function saveCfg(){ localStorage.setItem(LS_CFG, JSON.stringify(cfg)); }
+  const LS_FONT = "lifeboard_font";
+  const APP_FONTS = {
+    default: '"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif',
+    myeongjo: '"Nanum Myeongjo","Noto Serif KR",serif',
+    gowun: '"Gowun Dodum","Pretendard","Noto Sans KR",sans-serif',
+    plex: '"IBM Plex Sans KR","Pretendard","Noto Sans KR",sans-serif',
+    serif: '"Noto Serif KR","Nanum Myeongjo",serif',
+    jua: '"Jua","Pretendard","Noto Sans KR",sans-serif'
+  };
+  function setAppFont(key){
+    if (!APP_FONTS[key]) key = "default";
+    document.documentElement.style.setProperty("--app-font", APP_FONTS[key]);
+    try{ localStorage.setItem(LS_FONT, key); }catch(e){}
+    const sel = document.getElementById("font-sel"); if (sel) sel.value = key;
+  }
+  setAppFont(localStorage.getItem(LS_FONT) || "default");
   function saveCache(){ localStorage.setItem(LS_CACHE, JSON.stringify(cache)); }
   function saveQueue(){ localStorage.setItem(LS_QUEUE, JSON.stringify(pendingQueue)); }
   function genUUID(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "req-"+Date.now()+"-"+Math.random().toString(36).slice(2,10); }
@@ -764,8 +804,7 @@
     try{
       const r = await apiPost({ mode:"mandalart_years" });
       if (r && r.currentYear) mandalartInfo = { currentYear:String(r.currentYear),
-        years:[...new Set([...(r.years||[]).map(String), String(r.currentYear),
-          String(Number(r.currentYear)-1), String(Number(r.currentYear)+1)])].sort(), loaded:true };
+        years:[...new Set([...dynamicYears(), ...(r.years||[]).map(String), String(r.currentYear)])].sort(), loaded:true };
     }catch(e){ /* 백엔드 v2.8 미적용: 기본값 유지, 앱은 그대로 동작 */ }
     return mandalartInfo;
   }
@@ -822,7 +861,7 @@
         <strong>🗓️ ${esc(mandalartInfo.currentYear)}년 만다라트</strong>
         <span style="font-size:.76rem;color:var(--muted)">연도마다 따로 보관돼요. 전환하면 현재 연도는 자동 보관됩니다.</span>
         <span style="margin-left:auto;display:flex;gap:6px;align-items:center;">
-          <select id="mandalart-year-sel">${mandalartInfo.years.map(y=>`<option value="${y}" ${y===mandalartInfo.currentYear?"selected":""}>${y}년${y===mandalartInfo.currentYear?" (현재)":""}</option>`).join("")}</select>
+          <select id="mandalart-year-sel">${dynamicYears([mandalartInfo.currentYear]).map(y=>`<option value="${y}" ${y===mandalartInfo.currentYear?"selected":""}>${y}년${y===mandalartInfo.currentYear?" (현재)":""}</option>`).join("")}</select>
           <button class="btn btn-pri btn-sm" onclick="switchMandalartYear()">이 연도로 전환</button>
         </span>
       </div>
@@ -1107,8 +1146,7 @@
     const all = cache.Yearbook || [];
     const yb = all.filter(r => String(r.Year || "") === yearbookYear);
     const legacy = all.filter(r => !String(r.Year || "").trim());
-    const years = [...new Set([...mandalartInfo.years, yearbookYear,
-      ...all.map(r => String(r.Year || "")).filter(y => /^\d{4}$/.test(y))])].sort();
+    const years = dynamicYears([yearbookYear]);
     el.innerHTML = `
       <div class="yb-hero">
         <div style="font-size:.76rem;letter-spacing:.14em;opacity:.85;">THE ANNUAL EDITION</div>
@@ -1141,7 +1179,7 @@
   /* ==================== 회고 (Reflection) ==================== */
   function refEntries(type){ return (cache.Reflection||[]).filter(r => String(r.Year)===refYear && String(r.EntryType)===type); }
   function refByKey(type,key){ return refEntries(type).find(r => String(r.Key)===String(key)) || {}; }
-  function yearOptions(sel){ const y=new Date().getFullYear(); return [y-2,y-1,y,y+1].map(v=>`<option value="${v}" ${String(v)===String(sel)?"selected":""}>${v}년</option>`).join(""); }
+  function yearOptions(sel){ return dynamicYears([sel]).map(v=>`<option value="${v}" ${String(v)===String(sel)?"selected":""}>${v}년</option>`).join(""); }
   function renderReflection(){
     const el=document.getElementById("tab-reflection");
     const cats=["발견","성장","실패","취미"];
