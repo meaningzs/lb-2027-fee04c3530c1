@@ -154,7 +154,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">v2.9 병합본</span>
+      <span class="badge">v3.0 병합본</span>
     </div>
 
     <button class="btn btn-sm menu-btn" id="menu-btn" aria-label="메뉴 열기/닫기" onclick="toggleMenu()">☰ 메뉴</button>
@@ -257,6 +257,7 @@
   let showRecentLog = false, gratitude = { date:"", l1:"", l2:"", dirty:false };
   let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let selectedDurationMin = 0, customDurationMin = ""; // 0/빈값 = 소요시간 미입력
+  let captureDayOffset = 0, captureTime = ""; // v3.0: 날짜 오프셋(-3~+3일), 빈 시간 = 현재 시각
   let goalFilter = { theme: "ALL", search: "" };
   const _nowD = new Date();
   const PLAN_YEAR = String(_nowD.getFullYear() + (_nowD.getMonth() >= 10 ? 1 : 0)); // 11월부터는 다음 해 계획 연도
@@ -301,6 +302,22 @@
   function saveQueue(){ localStorage.setItem(LS_QUEUE, JSON.stringify(pendingQueue)); }
   function genUUID(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "req-"+Date.now()+"-"+Math.random().toString(36).slice(2,10); }
   function localDateStr(d = new Date()){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  // v3.0: 기록 날짜·시간 선택 (±3일). captureTime이 비어 있으면 전송 시점 현재 시각.
+  function captureDateObj(offset = captureDayOffset){ const d = new Date(); d.setDate(d.getDate() + offset); return d; }
+  function captureDateStr(){ return localDateStr(captureDateObj()); }
+  function nowTimeStr(){ const d = new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+  function captureTimeStr(){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(captureTime) ? captureTime : nowTimeStr(); }
+  function captureDateTimeMeta(){ return { date: captureDateStr(), time: captureTimeStr() }; }
+  function captureIsFuture(){ return (captureDateStr() + " " + captureTimeStr()) > (localDateStr() + " " + nowTimeStr()); }
+  function captureWhenLabel(){
+    const d = captureDateObj();
+    const day = captureDayOffset === 0 ? "오늘" : captureDayOffset === -1 ? "어제" : captureDayOffset === 1 ? "내일"
+      : (captureDayOffset > 0 ? "+" + captureDayOffset + "일" : captureDayOffset + "일");
+    return day + " " + (d.getMonth()+1) + "/" + d.getDate() + " " + captureTimeStr();
+  }
+  function setCaptureDayOffset(n){ captureDayOffset = Math.max(-3, Math.min(3, n)); renderToday(); }
+  function onCaptureTime(v){ captureTime = v || ""; renderToday(); }
+  function resetCaptureWhen(){ captureDayOffset = 0; captureTime = ""; renderToday(); }
   function validTheme(t){ return getThemeNames().includes(t) ? t : ""; }
   function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
   function toast(msg){ const el=document.getElementById("toast"); el.textContent=msg; el.style.display="block"; clearTimeout(el._t); el._t=setTimeout(()=>{el.style.display="none";},3200); }
@@ -393,7 +410,7 @@
   }
   function submitCapture(){
     const original = document.getElementById("cap-input").value;
-    sendCaptureWithDuration(original, "PWA", { theme: selectedTheme, goalId: selectedGoalId, moodAfter: moodAfterString(), satisfaction: selectedSat });
+    sendCaptureWithDuration(original, "PWA", { theme: selectedTheme, goalId: selectedGoalId, moodAfter: moodAfterString(), satisfaction: selectedSat, ...captureDateTimeMeta() });
   }
   function toggleMenu(){ document.getElementById("main-tabs").classList.toggle("open"); }
   function todayDailyLog(){
@@ -617,7 +634,7 @@
           <div style="display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;">
             <span style="font-size:.76rem;opacity:.9;font-weight:700;">만족도:</span>
             ${[1,2,3,4,5].map(n => `<button class="t-chip ${selectedSat===n?"on":""}" style="padding:4px 8px;" onclick="selectedSat=${n};renderToday()">★${n}</button>`).join("")}
-            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ' + moodAfterString(),'QuickMood',{theme:selectedTheme,moodAfter:moodAfterString(),satisfaction:selectedSat,thought:'기분 체크인'})">+ 기분만 체크인</button>
+            <button class="t-chip" style="background:rgba(16,185,129,.3);border-color:#34d399;margin-left:auto;" onclick="sendCapture('지금 기분: ' + moodAfterString(),'QuickMood',{theme:selectedTheme,moodAfter:moodAfterString(),satisfaction:selectedSat,thought:'기분 체크인',...captureDateTimeMeta()})">+ 기분만 체크인</button>
           </div>
         </div>
 
@@ -631,6 +648,21 @@
             ${themeNames.map(t => `<button class="t-chip ${selectedTheme===t?"on":""}" onclick="selectedTheme='${esc(t)}';selectedGoalId='';renderToday()">${esc(t)}</button>`).join("")}
           </div>
           <textarea id="cap-input" rows="2" placeholder="무엇을 했고 어떤 생각이 들었나요? (테마만 고르면 세부 목표는 자동 탐색·보관됩니다)" oninput="captureText=this.value">${esc(captureText)}</textarea>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <span style="font-size:.76rem;opacity:.9;font-weight:700;">🗓 기록 날짜·시간</span>
+            ${[-3,-2,-1,0,1,2,3].map(n => { const d = captureDateObj(n);
+              const lbl = n === 0 ? "오늘" : n === -1 ? "어제" : n === 1 ? "내일" : (n > 0 ? "+" + n : "" + n);
+              return `<button class="t-chip ${captureDayOffset===n?"on":""}" style="padding:4px 8px;" onclick="setCaptureDayOffset(${n})">${lbl} ${d.getMonth()+1}/${d.getDate()}</button>`; }).join("")}
+            <input id="cap-time" type="time" value="${esc(captureTimeStr())}" onchange="onCaptureTime(this.value)" style="padding:4px 8px;font-size:.76rem;">
+            ${(captureDayOffset !== 0 || captureTime) ? `<button class="t-chip" style="padding:4px 8px;" onclick="resetCaptureWhen()">지금으로</button>` : ""}
+          </div>
+          <div style="font-size:.68rem;opacity:.85;margin-top:4px;">
+            ${captureIsFuture()
+              ? `📌 <strong>${esc(captureWhenLabel())}</strong> 예정 기록으로 저장돼요.`
+              : (captureDayOffset !== 0 || captureTime)
+                ? `🕒 <strong>${esc(captureWhenLabel())}</strong> 기록으로 저장돼요. 1터치 빠른 기록은 현재 시각으로 저장돼요.`
+                : "지나간 일은 날짜를 골라 그때 시간으로 남길 수 있어요."}
+          </div>
           <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;">
             <span style="font-size:.76rem;opacity:.9;font-weight:700;">⏱ 소요시간</span>
             ${[0,15,30,60,90,120].map(n => `<button class="t-chip dur-chip ${selectedDurationMin===n && !customDurationMin ? "on" : ""}" style="padding:4px 8px;" onclick="setDurationChip(${n})">${n===0 ? "미입력" : n+"분"}</button>`).join("")}
@@ -1173,7 +1205,7 @@
       const r = await apiPost({mode:"yearbook", year:yearbookYear});
       await readSheet("Yearbook"); renderYearbook();
       toast("📖 Yearbook " + (r.year || yearbookYear) + " 갱신 완료!");
-    } catch (e) { toast("❌ " + e.message + " (백엔드 v2.9 적용이 필요할 수 있어요)"); }
+    } catch (e) { toast("❌ " + e.message + " (백엔드 v3.0 적용이 필요할 수 있어요)"); }
   }
 
   /* ==================== 회고 (Reflection) ==================== */
