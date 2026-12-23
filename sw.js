@@ -1,5 +1,5 @@
-const CACHE_NAME = "lifeboard-pwa-v17";
-const CORE_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "lifeboard-pwa-v18";
+const CORE_SHELL = ["./", "./index.html", "./widget.html", "./manifest.webmanifest", "./widget.webmanifest", "./icon.svg"];
 const OPTIONAL_ASSETS = ["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (event) => {
       try {
         const fresh = await fetch(event.request);
         const cache = await caches.open(CACHE_NAME);
-        cache.put("./index.html", fresh.clone());
+        cache.put(event.request, fresh.clone());
         return fresh;
       } catch {
         return (await caches.match(event.request)) || (await caches.match("./index.html"));
