@@ -837,6 +837,9 @@
     if (rewardRow) meSave("lifeboard_me_reward",String(rewardRow.Reward));
     meSheetState="sheet";
   }
+  window.meToggleDetail = function(kind){
+    window.__meDetail = window.__meDetail===kind ? "" : kind; renderMe();
+  };
   window.meSetPlan = async function(){
     const items=[...document.querySelectorAll(".me-plan-item")].map(i=>i.value.trim()).filter(Boolean);
     meSave("lifeboard_me_plan",{week:window.__meWeek||2,items,savedAt:new Date().toISOString()});
@@ -915,6 +918,23 @@
       : execRate<50?`실행률 ${execRate}% — 다음 주는 계획 개수를 ${Math.max(1,planItems.length-1)}개로 줄이는 자동 하향을 제안해요.`
       : execRate>=80?`실행률 ${execRate}% — 잘 지키고 있어요. 보상: ${reward||"보상을 정해보세요"}`:`실행률 ${execRate}% — 기준선 그대로 유지하면 돼요.`;
     const stat=(k,v)=>`<div class="stat"><div class="stat-k">${k}</div><div class="stat-v">${v}</div></div>`;
+    // STEP2 카드 클릭 → 실제 입력 목록 펼침/접힘
+    const detailKind = window.__meDetail || "";
+    const emoLine = e=>`<div class="item-row"><div style="flex:1;font-size:.85rem;line-height:1.5"><span style="color:var(--muted)">${esc(normDate(e.Date))} ${esc(String(e.Time||"").slice(0,5))}</span> ${esc(e.Thought||e.ActivityAction||"")} <span class="pill">${esc(String(e.MoodAfter||e.MoodBefore||"").replace(/\(.*?\)/g,"").trim())}</span>${Number(e.Satisfaction)>0?` <span style="color:var(--warn)">★${esc(e.Satisfaction)}</span>`:""}</div></div>`;
+    const actLine = a=>`<div class="item-row"><div style="flex:1;font-size:.85rem;line-height:1.5"><span style="color:var(--muted)">${esc(normDate(a.Date))}</span> ${esc(a.Action||"")} ${a.Theme?`<span class="pill p-pri">${esc(a.Theme)}</span>`:""} <span class="pill">${esc(String(a.MoodAfter||"").replace(/\(.*?\)/g,"").trim())}</span>${Number(a.Satisfaction)>0?` <span style="color:var(--warn)">★${esc(a.Satisfaction)}</span>`:""}</div></div>`;
+    const byNewest = arr=>[...arr].sort((x,y)=>(normDate(y.Date)+" "+String(y.Time||"")).localeCompare(normDate(x.Date)+" "+String(x.Time||"")));
+    const detailLists = {
+      records: byNewest(baseEmos).map(emoLine),
+      todo: byNewest(baseEmos.filter(e=>String(e.Thought||"").includes("[해야 했던 일]"))).map(emoLine),
+      done: byNewest(acts.filter(a=>String(a.Status||"completed")==="completed")).map(actLine),
+      sat: byNewest(baseEmos.filter(e=>Number(e.Satisfaction)>0)).map(emoLine)
+    };
+    const detailTitles = { records:"📝 기록 전체", todo:"📌 해야 했던 일로 표시한 기록", done:"✅ 해낸 활동", sat:"★ 별점 있는 기록" };
+    const detailHtml = detailKind && detailLists[detailKind] ? `<div style="margin-top:10px;border-top:1px dashed var(--border,#ddd);padding-top:8px;">
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px;">${detailTitles[detailKind]} ${detailLists[detailKind].length}건${detailLists[detailKind].length>50?" (최근 50건 표시)":""} · 카드를 다시 누르면 접혀요</div>
+        ${detailLists[detailKind].slice(0,50).join("") || '<div style="font-size:.85rem;color:var(--muted)">해당 기록이 없어요.</div>'}
+      </div>` : "";
+    const statBtn=(kind,k,v)=>`<div class="stat" style="cursor:pointer;${detailKind===kind?"outline:2px solid var(--pri);":""}" onclick="meToggleDetail('${kind}')" title="누르면 실제 입력 목록이 펼쳐져요"><div class="stat-k">${k} ${detailKind===kind?"▲":"▼"}</div><div class="stat-v">${v}</div></div>`;
     return `<div class="g2">
       <div class="card"><div class="card-hd"><span>💓 STEP 1 · 관찰 — 감정 분포</span><span style="font-size:.75rem;color:var(--muted)">${esc(first)} ~ ${esc(today)} · ${emos.length}건</span></div>${bars(byMood)}</div>
       <div class="card"><div class="card-hd"><span>⏰ 시간대별 기록</span></div>${bars(bySlot)}</div>
@@ -924,11 +944,12 @@
     </div>
     <div class="card"><div class="card-hd"><span>🧭 STEP 2 · 파악 — 현실 기준선</span><span style="font-size:.75rem;color:var(--muted)">${prevEmos.length?"지난주":"전체 기간"} 기준</span></div>
       <div class="g4" style="margin-bottom:10px;">
-        ${stat("기록",baseEmos.length+"건 · 하루 "+perDay+"건")}
-        ${stat("해야 했던 일 표시",todoMarked+"건")}
-        ${stat("해낸 활동",doneActs+"건")}
-        ${stat("만족도 평균","★"+satAvg)}
+        ${statBtn("records","기록",baseEmos.length+"건 · 하루 "+perDay+"건")}
+        ${statBtn("todo","해야 했던 일 표시",todoMarked+"건")}
+        ${statBtn("done","해낸 활동",doneActs+"건")}
+        ${statBtn("sat","만족도 평균","★"+satAvg)}
       </div>
+      ${detailHtml}
       <div style="font-size:.85rem;line-height:1.7">
         가장 잦은 감정은 <b>${esc(topMood[0])}</b>(${topMood[1]}건), 기록이 몰리는 시간대는 <b>${esc(topSlot[0])}</b>(${topSlot[1]}건)이에요.<br>
         테마별로는 ${topThemes.map(t=>`<b>${esc(t[0])}</b> ${t[1]}건`).join(" · ")||"아직 테마 연결이 적어요"}.<br>
