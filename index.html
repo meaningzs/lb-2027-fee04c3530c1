@@ -154,7 +154,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">v3.1 병합본</span>
+      <span class="badge">v3.2 병합본</span>
     </div>
 
     <button class="btn btn-sm menu-btn" id="menu-btn" aria-label="메뉴 열기/닫기" onclick="toggleMenu()">☰ 메뉴</button>
@@ -214,7 +214,7 @@
   const LS_CACHE = "lifeboard_v21_cache";
   const LS_QUEUE = "lifeboard_v21_pending_queue";
   const THEME_COLORS = ["#8b5cf6","#ec4899","#10b981","#06b6d4","#4f46e5","#f59e0b","#ef4444","#64748b"];
-  const ALL_SHEETS = ["Goals","Activities","Emotions","Interests","Projects","Evidence","Insights","Yearbook","Inbox","Routing","Sync Log","Reflection","VisionBoard","VisionPhotos"];
+  const ALL_SHEETS = ["Goals","Activities","Emotions","Interests","Projects","Evidence","Insights","Yearbook","Inbox","Routing","Sync Log","Reflection","VisionBoard","VisionPhotos","MeTracking"];
   const MOODS = ["😊 뿌듯·행복","😌 잔잔·평온","⚡ 에너지 뿜뿜","🔥 몰입·도파민","🌀 살짝 지침","🙏 감사한 마음"];
   const LS_MOODS = "lifeboard_v27_moods", LS_QUICK = "lifeboard_v27_quick_default";
   const MOOD_THEMES = {
@@ -241,7 +241,7 @@
   const LS_QUAD = "lifeboard_v27_quad";
 
   let cfg = loadJson(LS_CFG, { apiUrl: "", token: "", lastSync: "" });
-  let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[], Reflection:[], VisionBoard:[], VisionPhotos:[] });
+  let cache = loadJson(LS_CACHE, { Goals:[], Activities:[], Emotions:[], Interests:[], Projects:[], Evidence:[], Insights:[], Yearbook:[], Inbox:[], Routing:[], "Sync Log":[], Reflection:[], VisionBoard:[], VisionPhotos:[], MeTracking:[] });
   ALL_SHEETS.forEach(n => { if (!Array.isArray(cache[n])) cache[n] = []; });
   let pendingQueue = loadJson(LS_QUEUE, []);
 
@@ -458,6 +458,7 @@
     const btn = document.getElementById("sync-all-btn"); btn.disabled = true; btn.textContent = "⏳...";
     try {
       const results = await Promise.allSettled(ALL_SHEETS.map(s => readSheet(s)));
+      await meMergeFromSheet().catch(()=>{});
       await loadMandalartYears().catch(()=>{});
       const coreFailed = results[0].status === "rejected";
       cfg.lastSync = new Date().toLocaleString("ko-KR"); saveCfg(); render();
@@ -805,20 +806,55 @@
   function meDateStr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function meLoad(k,def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch(e){ return def; } }
   function meSave(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
-  window.meSetPlan = function(){
+  // 계획·체크·보상 시트 동기화 (v3.2): 로컬 먼저 저장, 시트 전송 실패 시 pending 표시 후 다음 동기화에 재시도
+  let meSheetState = ""; // "", "sheet", "local"
+  async function mePushToSheet(){
+    if (!cfg.apiUrl || !cfg.token) { meSheetState="local"; return false; }
+    const plan = meLoad("lifeboard_me_plan",null);
+    try{
+      await apiPost({ mode:"save_me_tracking", week:(plan&&plan.week)||window.__meWeek||1,
+        plan:(plan&&plan.items)||[], checks:meLoad("lifeboard_me_checks",{}),
+        reward:meLoad("lifeboard_me_reward","") });
+      localStorage.removeItem("lifeboard_me_pending"); meSheetState="sheet"; return true;
+    }catch(e){ localStorage.setItem("lifeboard_me_pending","1"); meSheetState="local"; return false; }
+  }
+  async function meMergeFromSheet(){
+    const rows = (cache.MeTracking||[]).filter(r=>r.Week!==""&&r.Week!=null);
+    const hasLocal = !!(meLoad("lifeboard_me_plan",null) || Object.keys(meLoad("lifeboard_me_checks",{})).length || meLoad("lifeboard_me_reward",""));
+    if (localStorage.getItem("lifeboard_me_pending")) { await mePushToSheet(); return; }
+    if (!rows.length) { if (hasLocal) await mePushToSheet(); return; } // 기존 로컬 기록을 시트로 첫 이전
+    const sorted=[...rows].sort((a,b)=>String(a.UpdatedAt).localeCompare(String(b.UpdatedAt)));
+    const checks=meLoad("lifeboard_me_checks",{});
+    sorted.forEach(r=>{ try{ const c=JSON.parse(r.ChecksJSON||"{}");
+      Object.keys(c).forEach(d=>{ checks[d]={...(checks[d]||{}),...c[d]}; }); }catch(e){} });
+    meSave("lifeboard_me_checks",checks);
+    const latest=sorted[sorted.length-1];
+    try{ const items=JSON.parse(latest.PlanJSON||"[]");
+      if (Array.isArray(items)&&items.length)
+        meSave("lifeboard_me_plan",{week:Number(latest.Week),items,savedAt:String(latest.UpdatedAt||"")});
+    }catch(e){}
+    const rewardRow=[...sorted].reverse().find(r=>String(r.Reward||"").trim());
+    if (rewardRow) meSave("lifeboard_me_reward",String(rewardRow.Reward));
+    meSheetState="sheet";
+  }
+  window.meSetPlan = async function(){
     const items=[...document.querySelectorAll(".me-plan-item")].map(i=>i.value.trim()).filter(Boolean);
     meSave("lifeboard_me_plan",{week:window.__meWeek||2,items,savedAt:new Date().toISOString()});
-    toast("✅ 이번 주 계획 저장 (기준선 그대로 "+items.length+"개)"); renderMe();
+    const ok = await mePushToSheet();
+    toast(ok ? "✅ 이번 주 계획 저장 (시트에도 기록, "+items.length+"개)" : "✅ 계획 저장 (이 기기에만 — 시트 동기화는 백엔드 v3.2 적용 후)"); renderMe();
   };
-  window.meCheck = function(idx,val){
+  window.meCheck = async function(idx,val){
     const checks=meLoad("lifeboard_me_checks",{});
     const today=meDateStr(new Date());
     checks[today]=checks[today]||{}; checks[today][idx]=val;
     meSave("lifeboard_me_checks",checks); renderMe();
+    if (await mePushToSheet()) renderMe();
   };
-  window.meReward = function(){
+  window.meReward = async function(){
     const v=document.getElementById("me-reward").value.trim();
-    meSave("lifeboard_me_reward",v); toast("🎁 보상 저장"); renderMe();
+    meSave("lifeboard_me_reward",v);
+    const ok = await mePushToSheet();
+    toast(ok ? "🎁 보상 저장 (시트에도 기록)" : "🎁 보상 저장 (이 기기에만)"); renderMe();
   };
 
   function renderMeAnalysis() {
@@ -883,7 +919,7 @@
       <div class="card"><div class="card-hd"><span>💓 STEP 1 · 관찰 — 감정 분포</span><span style="font-size:.75rem;color:var(--muted)">${esc(first)} ~ ${esc(today)} · ${emos.length}건</span></div>${bars(byMood)}</div>
       <div class="card"><div class="card-hd"><span>⏰ 시간대별 기록</span></div>${bars(bySlot)}</div>
     </div>
-    <div class="card"><div class="card-hd"><span>🔭 Me-tracking 단계</span><span class="pill p-pri">현재 ${week}주차 (${esc(meDateStr(weekStart))}~) · STEP ${week===1?"1 관찰":week===2?"2 파악 → 3 계획 · 4 실행":"N 반복·적응"}</span></div>
+    <div class="card"><div class="card-hd"><span>🔭 Me-tracking 단계</span>${meSheetState==="sheet"?'<span class="pill p-pri">📊 시트 저장됨</span>':meSheetState==="local"?'<span class="pill p-warn">📱 이 기기에만 저장</span>':''}<span class="pill p-pri">현재 ${week}주차 (${esc(meDateStr(weekStart))}~) · STEP ${week===1?"1 관찰":week===2?"2 파악 → 3 계획 · 4 실행":"N 반복·적응"}</span></div>
       <div style="font-size:.8rem;color:var(--muted)">기록 시작 ${esc(first)} 기준, 오늘까지 ${elapsedDays}일째예요.</div>
     </div>
     <div class="card"><div class="card-hd"><span>🧭 STEP 2 · 파악 — 현실 기준선</span><span style="font-size:.75rem;color:var(--muted)">${prevEmos.length?"지난주":"전체 기간"} 기준</span></div>
@@ -1529,7 +1565,7 @@
   function clearLocal() {
     if (confirm("이 기기의 URL·토큰·캐시를 모두 삭제할까요?")) {
       localStorage.removeItem(LS_CFG); localStorage.removeItem(LS_CACHE); localStorage.removeItem(LS_QUEUE);
-      cfg={apiUrl:"",token:"",lastSync:""}; cache={Goals:[],Activities:[],Emotions:[],Interests:[],Projects:[],Evidence:[],Insights:[],Yearbook:[],Inbox:[],Routing:[],"Sync Log":[],Reflection:[],VisionBoard:[],VisionPhotos:[]}; pendingQueue=[];
+      cfg={apiUrl:"",token:"",lastSync:""}; cache={Goals:[],Activities:[],Emotions:[],Interests:[],Projects:[],Evidence:[],Insights:[],Yearbook:[],Inbox:[],Routing:[],"Sync Log":[],Reflection:[],VisionBoard:[],VisionPhotos:[],MeTracking:[]}; pendingQueue=[];
       closeModal(); render(); toast("🧹 초기화되었습니다.");
     }
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "lifeboard-pwa-v19";
+const CACHE_NAME = "lifeboard-pwa-v20";
 const CORE_SHELL = ["./", "./index.html", "./widget.html", "./manifest.webmanifest", "./widget.webmanifest", "./icon.svg"];
 const OPTIONAL_ASSETS = ["./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
