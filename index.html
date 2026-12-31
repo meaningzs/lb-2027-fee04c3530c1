@@ -179,6 +179,8 @@
         <option value="serif" style="font-family:'Noto Serif KR',serif">Aa Noto 세리프</option>
         <option value="jua" style="font-family:'Jua',sans-serif">Aa 주아체</option>
       </select>
+      <a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1rlqntrsVrAjmiFTZcmG8yag0cZ9bnPWVv2A8hVzhlsc/edit" target="_blank" rel="noopener" style="text-decoration:none;">📊 습관 시트 열기</a>
+      <a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1rNUZdeVRyNe1I43DX6mS3T6N5Q9S8kgfrvgKWq8O9WA/edit" target="_blank" rel="noopener" style="text-decoration:none;">📋 Life Board 시트</a>
       <button class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()">🔄 동기화</button>
       <button class="btn btn-sm" id="import-btn" onclick="importScorecard()">📥 채점표 가져오기</button>
       <button class="conn-pill need" id="conn-pill" onclick="openSettingsModal()">🔑 연결 설정</button>
@@ -629,7 +631,7 @@
       </div>`;
     }).join("");
     return `<div class="card">
-      <div class="card-hd"><span>🌱 오늘 건강 습관 체크</span><span style="font-size:.75rem;color:var(--muted);">${habitState.loaded ? "오늘 달성 " + doneCount + "/" + active.length : "건강 되찾기 습관 트래커 연동"}</span></div>
+      <div class="card-hd"><span>🌱 오늘 건강 습관 체크</span><a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1rlqntrsVrAjmiFTZcmG8yag0cZ9bnPWVv2A8hVzhlsc/edit" target="_blank" rel="noopener" style="text-decoration:none;">📊 습관 시트 열기</a><span style="font-size:.75rem;color:var(--muted);">${habitState.loaded ? "오늘 달성 " + doneCount + "/" + active.length : "건강 되찾기 습관 트래커 연동"}</span></div>
       ${inner}
     </div>`;
   }
