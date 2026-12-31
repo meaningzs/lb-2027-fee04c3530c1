@@ -154,7 +154,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">v3.3 병합본</span>
+      <span class="badge">v3.4 병합본</span>
     </div>
 
     <button class="btn btn-sm menu-btn" id="menu-btn" aria-label="메뉴 열기/닫기" onclick="toggleMenu()">☰ 메뉴</button>
@@ -254,6 +254,7 @@
   let quadState = loadJson(LS_QUAD, { point:null, autoWords:[] });
   if (!quadState || typeof quadState !== "object") quadState = { point:null, autoWords:[] };
   if (!Array.isArray(quadState.autoWords)) quadState.autoWords = [];
+  let habitState = { habits:[], history:[], loaded:false, error:"", busyId:"" }; // v3.4 건강 습관 트래커 연동
   let showRecentLog = false, gratitude = { date:"", l1:"", l2:"", dirty:false };
   let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let selectedDurationMin = 0, customDurationMin = ""; // 0/빈값 = 소요시간 미입력
@@ -459,6 +460,7 @@
     try {
       const results = await Promise.allSettled(ALL_SHEETS.map(s => readSheet(s)));
       await meMergeFromSheet().catch(()=>{});
+      await loadHabits().catch(()=>{});
       await loadMandalartYears().catch(()=>{});
       const coreFailed = results[0].status === "rejected";
       cfg.lastSync = new Date().toLocaleString("ko-KR"); saveCfg(); render();
@@ -582,6 +584,56 @@
     if (currentTab === "vision") renderVision();
   }
 
+
+  /* 건강 습관 트래커 (v3.4): 외부 시트 읽기 + 체크인 기록 행 추가/갱신만. 템플릿 구조·수식·서식은 건드리지 않음 */
+  async function loadHabits() {
+    if (!cfg.apiUrl || !cfg.token) return;
+    try {
+      const [l, h] = await Promise.all([apiPost({ mode:"habit_list" }), apiPost({ mode:"habit_history", limit:200 })]);
+      habitState.habits = l.habits || []; habitState.history = h.history || [];
+      habitState.loaded = true; habitState.error = "";
+    } catch (e) { habitState.error = e.message; }
+  }
+  async function habitCheckin(habitId, status) {
+    if (habitState.busyId) return;
+    habitState.busyId = habitId; renderToday();
+    try {
+      const r = await apiPost({ mode:"habit_checkin", habitId, date:localDateStr(), status });
+      await loadHabits();
+      toast((status === "달성" ? "✅ " : "⏭️ ") + r.habit + " " + status + " 기록 (습관 트래커 시트)");
+    } catch (e) { toast("❌ 습관 체크 실패: " + e.message + " (백엔드 v3.4 적용이 필요할 수 있어요)"); }
+    finally { habitState.busyId = ""; renderToday(); }
+  }
+  function habitCardHtml() {
+    const today = localDateStr();
+    const todayMap = {};
+    habitState.history.filter(h => h.date === today).forEach(h => { todayMap[h.habit] = h.status; });
+    const active = habitState.habits.filter(h => !h.status || h.status === "진행 중");
+    const doneCount = active.filter(h => todayMap[h.name] === "달성").length;
+    let inner;
+    if (!habitState.loaded && habitState.error) inner = `<div style="font-size:.82rem;color:var(--muted);">습관 목록을 불러오지 못했어요 (${esc(habitState.error)}). 백엔드 v3.4 적용 후 동기화하면 표시돼요.</div>`;
+    else if (!habitState.loaded) inner = `<div style="font-size:.82rem;color:var(--muted);">동기화하면 건강 습관 목록이 표시돼요.</div>`;
+    else if (!active.length) inner = `<div style="font-size:.82rem;color:var(--muted);">진행 중인 습관이 없어요.</div>`;
+    else inner = active.map(h => {
+      const st = todayMap[h.name] || "";
+      const busy = habitState.busyId === h.id;
+      return `<div class="item-row" style="align-items:center;">
+        <div style="flex:1;min-width:0;">
+          <div><strong>${esc(h.name)}</strong> ${h.streak ? `<span class="pill p-ok">🔥 연속 ${h.streak}</span>` : ""} ${st ? `<span class="pill ${st==="달성"?"p-ok":"p-gray"}">오늘 ${esc(st)}</span>` : ""}</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px;">${esc(h.cycle)}${h.target ? " · 목표 " + h.target + "회" : ""}${h.anchor ? " · " + esc(h.anchor) : ""} · 누적 ${h.total}회</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-sm ${st==="달성"?"btn-pri":""}" ${busy?"disabled":""} onclick="habitCheckin('${esc(h.id)}','달성')">✅ 달성</button>
+          <button class="btn btn-sm" ${busy?"disabled":""} onclick="habitCheckin('${esc(h.id)}','건너뜀')">건너뜀</button>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="card">
+      <div class="card-hd"><span>🌱 오늘 건강 습관 체크</span><span style="font-size:.75rem;color:var(--muted);">${habitState.loaded ? "오늘 달성 " + doneCount + "/" + active.length : "건강 되찾기 습관 트래커 연동"}</span></div>
+      ${inner}
+    </div>`;
+  }
+
   /* ==================== 1. TODAY ==================== */
   function renderToday() {
     const el = document.getElementById("tab-today");
@@ -685,6 +737,8 @@
           </div>
         </div>
       </div>
+
+      ${habitCardHtml()}
 
       ${pendingQueue.length ? `<div class="card" style="border-color:#f59e0b;background:#fffbeb;">
         <div class="card-hd"><span>⏳ 재시도 대기열 (${pendingQueue.length}건)</span></div>
