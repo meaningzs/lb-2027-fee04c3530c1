@@ -154,7 +154,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div style="font-size:.69rem;color:var(--muted)">Me(45%) · Mandalart(40%) · Manage(15%)</div>
       </div>
-      <span class="badge">v3.4 병합본</span>
+      <span class="badge">v3.5 병합본</span>
     </div>
 
     <button class="btn btn-sm menu-btn" id="menu-btn" aria-label="메뉴 열기/닫기" onclick="toggleMenu()">☰ 메뉴</button>
@@ -167,6 +167,7 @@
       <button class="tab-btn" data-tab="yearbook">📖 Yearbook</button>
       <button class="tab-btn" data-tab="reflection">📝 회고</button>
       <button class="tab-btn" data-tab="vision">🌈 비전보드</button>
+      <button class="tab-btn" data-tab="planner">👗 Planner</button>
     </nav>
 
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -197,6 +198,7 @@
   <section id="tab-yearbook" class="panel"></section>
   <section id="tab-reflection" class="panel"></section>
   <section id="tab-vision" class="panel"></section>
+  <section id="tab-planner" class="panel"></section>
 </main>
 
 <div id="modal-bg" class="modal-bg">
@@ -257,6 +259,7 @@
   if (!quadState || typeof quadState !== "object") quadState = { point:null, autoWords:[] };
   if (!Array.isArray(quadState.autoWords)) quadState.autoWords = [];
   let habitState = { habits:[], history:[], loaded:false, error:"", busyId:"" }; // v3.4 건강 습관 트래커 연동
+  let plannerState = { data:null, loaded:false, error:"", loading:false }; // v3.5 의상 플래너 연동
   let showRecentLog = false, gratitude = { date:"", l1:"", l2:"", dirty:false };
   let selectedSat = 4, selectedTheme = "", selectedGoalId = "", captureText = "", lastCaptureResult = null, isBusy = false;
   let selectedDurationMin = 0, customDurationMin = ""; // 0/빈값 = 소요시간 미입력
@@ -463,6 +466,7 @@
       const results = await Promise.allSettled(ALL_SHEETS.map(s => readSheet(s)));
       await meMergeFromSheet().catch(()=>{});
       await loadHabits().catch(()=>{});
+      await loadPlanner().catch(()=>{});
       await loadMandalartYears().catch(()=>{});
       const coreFailed = results[0].status === "rejected";
       cfg.lastSync = new Date().toLocaleString("ko-KR"); saveCfg(); render();
@@ -584,6 +588,7 @@
     if (currentTab === "yearbook") renderYearbook();
     if (currentTab === "reflection") renderReflection();
     if (currentTab === "vision") renderVision();
+    if (currentTab === "planner") renderPlanner();
   }
 
 
@@ -632,6 +637,47 @@
     }).join("");
     return `<div class="card">
       <div class="card-hd"><span>🌱 오늘 건강 습관 체크</span><a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1rlqntrsVrAjmiFTZcmG8yag0cZ9bnPWVv2A8hVzhlsc/edit" target="_blank" rel="noopener" style="text-decoration:none;">📊 습관 시트 열기</a><span style="font-size:.75rem;color:var(--muted);">${habitState.loaded ? "오늘 달성 " + doneCount + "/" + active.length : "건강 되찾기 습관 트래커 연동"}</span></div>
+      ${inner}
+    </div>`;
+  }
+
+  /* 의상 플래너 (v3.5): 외부 시트 '7일 코디 플래너' 표를 서식 그대로 읽기 전용 표시. 원본 무수정 */
+  async function loadPlanner() {
+    if (!cfg.apiUrl || !cfg.token || plannerState.loading) return;
+    plannerState.loading = true;
+    try {
+      plannerState.data = await apiPost({ mode:"planner_read" });
+      plannerState.loaded = true; plannerState.error = "";
+    } catch (e) { plannerState.error = e.message; }
+    finally { plannerState.loading = false; if (currentTab === "planner") renderPlanner(); }
+  }
+  function renderPlanner() {
+    const el = document.getElementById("tab-planner");
+    const link = "https://docs.google.com/spreadsheets/d/1qtZoKXlJhVeIzj8_-1mTpBBSh10-KzO4Dgud8S2bZVU/edit?gid=911359789";
+    let inner;
+    if (!plannerState.loaded && plannerState.error) inner = `<div style="font-size:.85rem;color:var(--muted);">플래너를 불러오지 못했어요 (${esc(plannerState.error)}). 백엔드 v3.5 적용 후 동기화하면 표시돼요.</div>`;
+    else if (!plannerState.loaded) inner = `<div style="font-size:.85rem;color:var(--muted);">동기화하면 7일 코디 플래너 표가 그대로 표시돼요.</div>`;
+    else {
+      const d = plannerState.data, vals = d.values || [];
+      const skip = {};
+      (d.merges || []).forEach(m => { for (let r=0;r<m.numRows;r++) for (let c=0;c<m.numCols;c++) if (r||c) skip[(m.row+r)+":"+(m.col+c)] = true; });
+      const mergeAt = {}; (d.merges || []).forEach(m => mergeAt[m.row+":"+m.col] = m);
+      const cols = (d.columnWidths || []).map(w => `<col style="width:${Math.max(40, Number(w)||100)}px">`).join("");
+      const rows = vals.map((row, r) => "<tr>" + row.map((v, c) => {
+        if (skip[r+":"+c]) return "";
+        const m = mergeAt[r+":"+c];
+        const bg = (d.backgrounds[r]||[])[c] || "", fc = (d.fontColors[r]||[])[c] || "";
+        const fw = (d.fontWeights[r]||[])[c] || "", al = ((d.alignments[r]||[])[c] || "").toLowerCase();
+        const style = `padding:6px 8px;border:1px solid #e5e7eb;vertical-align:middle;white-space:pre-wrap;word-break:break-word;font-size:.8rem;${bg&&bg!=="#ffffff"?"background:"+esc(bg)+";":""}${fc?"color:"+esc(fc)+";":""}${fw==="bold"?"font-weight:700;":""}${al?"text-align:"+esc(al)+";":""}`;
+        const tag = r === 0 ? "th" : "td";
+        return `<${tag} style="${style}"${m?` rowspan="${m.numRows}" colspan="${m.numCols}"`:""}>${esc(v)}</${tag}>`;
+      }).join("") + "</tr>").join("");
+      inner = `<div style="overflow-x:auto;"><table style="border-collapse:collapse;table-layout:fixed;min-width:100%;"><colgroup>${cols}</colgroup>${rows}</table></div>`;
+    }
+    el.innerHTML = `<div class="card">
+      <div class="card-hd"><span>👗 ${esc(plannerState.data ? plannerState.data.title : "의상 플래너")} · ${esc(plannerState.data ? plannerState.data.tab : "7일 코디 플래너")}</span>
+      <a class="btn btn-sm" href="${link}" target="_blank" rel="noopener" style="text-decoration:none;">📊 플래너 시트 열기</a>
+      <button class="btn btn-sm" onclick="loadPlanner()">🔄 새로고침</button></div>
       ${inner}
     </div>`;
   }
