@@ -262,7 +262,7 @@
       .item-row>*{min-width:0!important;max-width:100%}
     }
 
-    /* ===== v3.6.2 상단 메뉴 제거(모바일)·하단 더보기·헤더 한 줄 ===== */
+    /* ===== v3.6.3 상단 메뉴 제거(모바일)·하단 더보기·헤더 한 줄 ===== */
     .hdr-icons{display:flex;gap:4px;align-items:center}
     .hdr-icons .btn{padding:5px 8px}
     #sync-at{font-size:.62rem;color:var(--muted)}
@@ -279,6 +279,25 @@
       .more-menu button.active{color:var(--pri);border-color:var(--pri)}
       .more-menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     }
+
+    /* ===== v3.6.3 다크/라이트 대비 고정 ===== */
+    .modal{background:var(--card);color:var(--text)}
+    .modal h3,.modal label{color:var(--text)}
+    .heat9{grid-template-columns:repeat(9,minmax(0,1fr));width:100%}
+    .heat9 button{min-width:0;word-break:break-all;line-height:1.15;background:var(--soft)}
+    .m-cell{color:#0f172a}
+    .m-cell.p75,.m-cell.p100,.m-cell.core,.m-cell.hub{color:#fff}
+    html[data-theme="dark"] .tab-btn.active,html[data-theme="dark"] .sub-btn.active,
+    html[data-theme="dark"] .conn-pill,html[data-theme="dark"] .photo-card,
+    html[data-theme="dark"] .modal{background:var(--card);color:var(--text)}
+    html[data-theme="dark"] .tab-btn.active,html[data-theme="dark"] .sub-btn.active{color:#a5b4fc}
+    html[data-theme="dark"] .ev-box{background:#243044!important;color:var(--text);border-color:var(--border)!important}
+    html[data-theme="dark"] div[style*="background:#fffbeb"],html[data-theme="dark"] div[style*="background:#fff"]{background:var(--card)!important;color:var(--text)}
+    html[data-theme="dark"] .m-cell.p0{background:#243044;color:var(--text)}
+    html[data-theme="dark"] .m-cell.p25{background:#1e3a5f;color:#dbeafe}
+    html[data-theme="dark"] .m-cell.p50{background:#3b4a8f;color:#fff}
+    html[data-theme="dark"] .skel{background:linear-gradient(100deg,var(--soft) 40%,#334155 50%,var(--soft) 60%);background-size:200% 100%}
+    @media(max-width:640px){.heat9{gap:3px}.heat9 button{font-size:.5rem;padding:1px;border-radius:5px}}
   </style>
 </head>
 <body>
@@ -292,7 +311,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div class="stacked" title="Me 45% · Mandalart 40% · Manage 15%"><i style="width:45%;background:var(--me)"></i><i style="width:40%;background:var(--manda)"></i><i style="width:15%;background:var(--manage)"></i></div><div style="font-size:.65rem;color:var(--muted)">Me 45 · Mandalart 40 · Manage 15</div>
       </div>
-      <span class="badge" title="v3.6.2 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6.2</span>
+      <span class="badge" title="v3.6.3 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6.3</span>
       <span class="hdr-icons">
         <button class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()" title="동기화" aria-label="동기화"><span id="sync-ic">↻</span></button>
         <span id="sync-at"></span>
@@ -1928,7 +1947,7 @@
           if(r===1&&c===1){label=th;p=gs.length?gs.reduce((s,g)=>s+pctOf(g),0)/gs.length:0;}
           else { const idx=(r*3+c); const gi=idx<4?idx:idx-1; const g=gs[gi]; label=g?String(g.InitialGoal_2027||"").slice(0,10):""; p=g?pctOf(g):0; } }
         const alpha=.08+p/100*.85;
-        cells+=`<button style="grid-row:${br*3+r+1};grid-column:${bc*3+c+1};background:rgba(79,70,229,${alpha});${p>55?"color:#fff":""}" class="${heatZoom===bi?"inblock":""}" title="${esc(label)} ${Math.round(p)}%" onclick="heatZoom=heatZoom===${bi}?-1:${bi};render()">${esc(label)}</button>`;
+        cells+=`<button style="grid-row:${br*3+r+1};grid-column:${bc*3+c+1};background:linear-gradient(rgba(79,70,229,${alpha}),rgba(79,70,229,${alpha})),var(--soft);color:${p>55?"#fff":"var(--text)"}" class="${heatZoom===bi?"inblock":""}" title="${esc(label)} ${Math.round(p)}%" onclick="heatZoom=heatZoom===${bi}?-1:${bi};render()">${esc(label)}</button>`;
       }
     }
     // reorder row-major across blocks: build via grid positions instead (simple: keep block order visual grouping)
@@ -1937,7 +1956,7 @@
   }
   function enhanceVisuals(){
     // status dot + dock + indicator
-    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6.2 · "+(navigator.onLine?"온라인":"오프라인"); }
+    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6.3 · "+(navigator.onLine?"온라인":"오프라인"); }
     document.querySelectorAll(".bottom-dock button").forEach(b=>b.classList.toggle("active",b.dataset.tab===currentTab));
     const tabs=document.getElementById("main-tabs");
     if(tabs && !document.getElementById("tab-indicator")){ const ind=document.createElement("span"); ind.id="tab-indicator"; tabs.appendChild(ind); }
