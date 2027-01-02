@@ -1,43 +1,47 @@
-# Handoff — Life Board OS (STEP 04 → STEP 05)
+# Handoff — Life Board OS (STEP 05 → STEP 06)
 
 - **최종 갱신:** 2027-01-02
 - **작업 브랜치:** `dev/life-board-os` (프로덕션 `main` @ `9bb3b22e1a00c26c639cc02064bc19ac8fe839c4` 및 `v3.7`/`backup/v3.7` 무변경)
-- **STEP 04 착수 전 Git 번들 백업 (Git 외부):** `/home/antigravity/backups/life-board-os-step04-pre/lb-2027-step04-pre.bundle`
+- **STEP 05 착수 전 Git 번들 백업 (Git 외부):** `/home/antigravity/backups/life-board-os-step05-pre/lb-2027-step05-pre.bundle`
 
 ---
 
-## 1. 직전 단계 완료 요약 (STEP 04)
+## 1. 직전 단계 완료 요약 (STEP 05)
 
-1. **v3.7 고정 테마 기반 디자인 시스템 구축 (`css/{tokens,base,themes,layout,components,responsive}.css`, `docs/DESIGN_SYSTEM.md`):**
-   - `#FFC6AC`, `#FFF6DC`, `#C4C1A4`, `#9E9FA5` 4색 팔레트를 기본 테마로 고정하고 라이트(`5.27:1+`)·다크(`7.27:1+`) WCAG AA 이상 대비 확보.
-2. **PC 3단 · 태블릿 · 모바일 5슬롯 반응형 레이아웃 (`index.html`, `components/navigation.js`, `components/right-panel.js`, `js/app.js`):**
-   - PC 좌측 사이드바(도또 프로필, 통합 검색 `⌘K`, Quick Add, 즐겨찾기, 활성 11모듈, 정직한 `준비 중` 7모듈) + 중앙 메인 + 접이식 우측 요약 패널(미니 캘린더, 진행률, 오늘의 습관, 예정 일정, 관련 요약 카드).
-   - 모바일 5슬롯 하단 도크(`Today`, `Plan`, `＋`, `Life`, `Me`)와 하위 바텀 시트로 기존 11개 전 기능 접근, 44px+ 터치 영역, 안전 영역, `visualViewport` 키보드 대응.
-3. **18종 공통 UI 컴포넌트 & 사용자 편의 12종 (`components/{cards,calendar,charts,kanban,modal,overlay,quick-add,search-overlay,right-panel,toast}.js`):**
-   - KPI Card, Progress Card, Habit Grid, Calendar, Weekly Timeline, Kanban, Chart Card, Quick Add Sheet, Search Overlay, Filter Chips, Modal, Bottom Sheet, Confirmation Dialog, Toast, Undo Banner, Empty State, Error State, Skeleton Loader.
-   - Today 카드 순서 변경·숨기기(Undo Banner), 즐겨찾기, 최근 입력값, 다크 모드, 글자 크기 4단계, 개인정보 가리기(`Alt+P`), 긴 표 모바일 카드 전환, 키보드 단축키, 애니메이션 감소 설정 적용 및 `sw.js` (`lifeboard-pwa-v33`) 갱신.
-4. **6개 해상도 자동·시각 검수 완료 (`tests/e2e/step04_ui_audit.mjs`, `docs/screenshots/step04/`):**
-   - 시각 검수로 모바일 상단 브랜드-아이콘 겹침, PC 불필요 햄버거 버튼, 태블릿 제목 줄임표, 모바일 KPI 카드 밀도 4건을 발견·수정하고 재캡처 완료.
-   - `node --test tests/unit/*.test.mjs` (**40/40 PASS**), `browser_regression.mjs` (**PASS**), `step04_ui_audit.mjs` (**PASS**).
+1. **Today Dashboard 전면 구축 (`js/today-engine.js`, `modules/today/index.js`, `docs/TODAY_WIDGETS_SPEC.md`):**
+   - **상단 헤더:** 시간대별 인사말, `도또` 프로필, 날짜·요일 + 날짜 변경기(`◀/달력/▶/오늘로`), 올해/이번 달/이번 주 진행률, 9단계 동기화 상태, 오늘의 컨디션(`health.body_condition` + `Emotions` 폴백, `미기록` 구분).
+   - **핵심 지표 8종:** 완료/전체 업무, 완료/예정 습관, 집중 시간, 운동 여부, 이번 달 예산 사용률, 오늘 지출, 다음 일정, 현재 목표 진행률 — `0`과 `미기록`을 엄격 구분하고 타 화면 수치와 일치.
+   - **핵심 업무 TOP 3:** 최대 3개 직접 고정(새로고침 유지), 기한·역할·프로젝트·우선순위·예상 소요 시간 표시, 실제 `activities` 원본 완료 체크(Undo)/내일 연기(Undo)/상세 모달.
+   - **주요 카드 11종 + 기존 STEP 04 카드 5종:** 오늘의 일정, 오늘의 습관, 오늘 운동(+요일별 분할 루틴), 식사 요약(정직한 `준비 중`), 오늘의 코디, 최근 지출, 진행 중인 프로젝트, 연구 및 독서 목록, 빠른 메모(`inbox` 인라인+Undo), 감사 기록, 하루 회고(`reflection` 인라인+Undo) + 기존 감정 사분면/Hero Focus/1터치/로그/잔디 100% 보존.
+2. **Universal Quick Add 21종 (`js/quick-add-catalog.js`, `components/quick-add.js`):**
+   - 모바일 중앙 `＋` 버튼 2터치 입력: 17개 구현 카테고리는 실제 지정 Data Source Registry 원본에 직접 저장 + `operationId` 중복 방지 + Undo Banner 실행 취소.
+   - 4개 미구현 카테고리(`식사`, `이체`, `논문`, `책`)는 `준비 중` 상태 명시 및 저장 비활성화(가짜 저장 차단).
+3. **Universal Search 10종 (`components/search-overlay.js`, `index.html`):**
+   - 목표, 프로젝트, 할 일, 메모, 논문, 책, 운동 종목, 의류, 지출처, 태그(`#`) 통합 검색 및 카테고리 필터 칩.
+   - 구현된 상세 화면(`Goals` → 만다라트 모달 등)으로 직접 이동하며, 미구현 도메인 상세 화면은 실제 원본 레코드 필드와 함께 `전용 상세 화면 준비 중`을 정직 표시.
+4. **상황별 모드 6종 (`js/config.js`, `js/state.js`):**
+   - `기본`, `출근`, `연구`, `운동`, `개인사업`, `휴식` 모드별 위젯 순서·숨김·즐겨찾기 저장 및 새로고침 유지.
+5. **통합 캐시 미러링 & PWA 갱신 (`js/unified-client.js`, `js/sync.js`, `sw.js`):**
+   - `syncAllSheets()`가 `TODAY_UNIFIED_SOURCES` 15개 원본을 단일 `batchRead`로 동기화하고 레거시 `cache`/`habitState`와 자동 일치시켜 화면 간 숫자 불일치 차단. `sw.js` (`lifeboard-pwa-v34`) 갱신.
 
 ---
 
 ## 2. BLOCKED / NOT TESTED 항목
 
 1. **[BLOCKED] 운영 Apps Script 최신 소스(v3.4/v3.5) 확보 및 운영 배포:** 컨테이너 바인딩 제한 유지. 운영 배포 미실행.
-2. **[NOT TESTED] 실제 운영 토큰·실제 Google Sheets/Drive 라이브 검증:** 운영 원본 무변경 원칙 유지.
-3. **[NOT TESTED] 실물 모바일 기기 물리 키보드·제스처 수동 확인:** 헤드리스 Chrome 모바일 에뮬레이션으로 검증 완료; 실제 기기 확인은 최종 검수 단계에서 수행.
-4. **[미구현 모듈]:** `Tasks`, `Projects`, `Health`, `Finance`, `Style`, `Academic`, `Knowledge`, `RPG`는 현재 사이드바·모바일 시트에 `준비 중` 상태로 정직 표시 중.
+2. **[NOT TESTED] 실제 운영 토큰·실제 Google Sheets/Drive 라이브 검증:** 운영 원본 무변경 원칙 유지(격리된 모의 `.gs` VM으로 대체 검증).
+3. **[NOT TESTED] 실물 모바일 기기 물리 키보드·한 손 실측 수동 확인:** 헤드리스 Chrome `360×800`·`390×844`·`412×915` 에뮬레이션 검증 완료.
+4. **[미구현 모듈·카테고리 — 정직한 `준비 중` 표시]:** `식사(Nutrition Tracker)`, `이체(Finance 계좌·이체)`, `논문(Academic OS)`, `책(Reading/Knowledge OS)` 및 전용 도메인 상세 화면(`Tasks`, `Projects`, `Health`, `Finance`, `Style`, `Academic`, `Knowledge`, `RPG`).
 
 ---
 
-## 3. 다음 단계 (STEP 05) 착수 가이드
+## 3. 다음 단계 (STEP 06) 착수 가이드
 
 - 기준 브랜치: `dev/life-board-os` 최신 커밋
 - 착수 전 확인 명령:
   ```bash
-  node --test tests/unit/*.test.mjs && node tests/e2e/browser_regression.mjs && node tests/e2e/step04_ui_audit.mjs
+  node --test tests/unit/*.test.mjs && node tests/e2e/step05_today_e2e.mjs && node tests/e2e/browser_regression.mjs && node tests/e2e/step04_ui_audit.mjs
   ```
 - 우선 과제:
-  1. `docs/DESIGN_SYSTEM.md`와 18종 공통 UI 컴포넌트, STEP 03 통합 데이터 계층(`js/unified-client.js`, `js/data-registry.js`)을 사용하여 핵심 신규 OS 모듈(`Today Dashboard 고도화`, `Task & Project Manager`, `Fitness OS & Nutrition`, `Finance OS`, `Style OS` 등)을 단계적으로 구현하고 사이드바 `준비 중` 슬롯을 실제 활성 모듈로 승격.
-  2. 모든 신규 모듈도 v3.7 고정 4색 팔레트, 44px 터치 영역, `data-sensitive` 개인정보 가리기, 모바일 카드 테이블 규칙을 준수.
+  1. `Productivity Vault` / `Task & Project Manager` 등 STEP 06 지정 도메인 모듈을 구현하고, `PLANNED_SIDEBAR_MODULES`의 `준비 중` 슬롯과 `components/search-overlay.js`의 상세 이동 경로를 실제 화면으로 승격.
+  2. v3.7 4색 고정 테마(`#FFC6AC`, `#FFF6DC`, `#C4C1A4`, `#9E9FA5`), 수식 열 보호, `operationId` 중복 방지, Undo Banner, `docs/TODAY_WIDGETS_SPEC.md` 수치 일치 원칙을 지속 준수.

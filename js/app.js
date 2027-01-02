@@ -41,7 +41,9 @@ import {
 } from "../components/overlay.js";
 import {
   applyQuickAddRecent,
+  configureQuickAddHooks,
   openQuickAddSheet,
+  setQuickAddCategory,
   setQuickAddTheme,
   submitQuickAddSheet,
 } from "../components/quick-add.js";
@@ -55,6 +57,7 @@ import {
   initSearchOverlay,
   isSearchOverlayOpen,
   openSearchOverlay,
+  setSearchOverlayFilter,
 } from "../components/search-overlay.js";
 import { openSyncStatusModal, renderHeaderSyncStatus } from "../components/sync-status.js";
 import { toast } from "../components/toast.js";
@@ -460,11 +463,14 @@ function exposeCompatibilityGlobals() {
   w.showUndoBanner = showUndoBanner;
   w.dismissUndoBanner = dismissUndoBanner;
   w.openQuickAddSheet = openQuickAddSheet;
+  w.setQuickAddCategory = setQuickAddCategory;
   w.setQuickAddTheme = setQuickAddTheme;
   w.applyQuickAddRecent = applyQuickAddRecent;
   w.submitQuickAddSheet = submitQuickAddSheet;
   w.openSearchOverlay = openSearchOverlay;
   w.closeSearchOverlay = closeSearchOverlay;
+  w.setSearchOverlayFilter = setSearchOverlayFilter;
+  w.refreshNavigation = () => renderNavigation((tab, opts) => switchTab(tab, opts));
   w.openPlannedNotice = openPlannedNotice;
   w.openMobileGroupSheet = openMobileGroupSheet;
   w.toast = toast;
@@ -478,7 +484,8 @@ export function bootApp() {
   applyAccessibilityPrefs();
   initModal();
   initOverlays();
-  initSearchOverlay((tab, opts) => switchTab(tab, opts));
+  initSearchOverlay((tab, opts) => switchTab(tab, opts), { onOpenGoal: openGoalModal });
+  configureQuickAddHooks({ onSaved: () => renderCurrent() });
 
   configureApiHooks({
     onMissingConfig: () => openSettingsModal(),

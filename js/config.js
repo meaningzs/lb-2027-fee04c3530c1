@@ -4,7 +4,7 @@
  * Fixed v3.7 Brand Palette Priority: #FFC6AC, #FFF6DC, #C4C1A4, #9E9FA5.
  */
 
-export const APP_VERSION = "v3.10";
+export const APP_VERSION = "v3.11";
 export const STORAGE_SCHEMA_VERSION = 2;
 
 // Legacy localStorage keys (preserved 100% for backward compatibility & widget.html sync)
@@ -133,25 +133,130 @@ export const EXTERNAL_LINKS = {
 
 export const TODAY_DEFAULT_CARD_ORDER = [
   "kpiSummary",
-  "heroFocus",
-  "captureHero",
+  "top3",
+  "schedule",
   "habits",
-  "quickAndGratitude",
+  "workout",
+  "meals",
+  "outfit",
+  "expenses",
+  "projects",
+  "researchReading",
+  "quickMemo",
+  "gratitude",
+  "dailyReflection",
+  "captureHero",
+  "heroFocus",
+  "quickActions",
   "recentLog",
   "grass",
 ];
 
 export const TODAY_CARD_META = {
-  kpiSummary: { label: "핵심 KPI 요약", description: "오늘 기록, 습관 달성, 만다라트 평균, 동기화 상태" },
-  heroFocus: { label: "Hero Focus · 3축 링", description: "연간 진행률, 핵심 목표 3개, 3축 달성 링" },
+  kpiSummary: { label: "오늘의 핵심 지표 (8종)", description: "업무·습관·집중시간·운동·예산·지출·다음일정·목표진행률 (0 vs 미기록 구분)" },
+  top3: { label: "오늘의 핵심 업무 TOP 3", description: "직접 고정·기한·역할·프로젝트·우선순위·예상시간·완료·연기·상세" },
+  schedule: { label: "오늘의 일정", description: "선택 날짜 예정 일정 및 활동 타임라인" },
+  habits: { label: "오늘의 습관", description: "건강 되찾기 습관 트래커 7일 스트릭 체크인" },
+  workout: { label: "오늘 운동", description: "오늘 운동 세트 기록 및 요일별 분할 루틴" },
+  meals: { label: "식사 요약", description: "Nutrition Tracker 식단 원본 연동 예정 (준비 중)" },
+  outfit: { label: "오늘의 코디", description: "7일 코디 플래너 기반 오늘 착장·날씨·코디 포인트" },
+  expenses: { label: "최근 지출", description: "재정 플래너 지출 내역 및 이번 달 예산 집행 요약" },
+  projects: { label: "진행 중인 프로젝트", description: "Projects 시트 활성 프로젝트 및 마감일" },
+  researchReading: { label: "연구 및 독서 목록", description: "Interests/Activities 기반 논문·독서 기록 (전용 Academic OS 준비 중)" },
+  quickMemo: { label: "빠른 메모", description: "Inbox 원본 즉시 메모 저장 및 최근 메모 목록" },
+  gratitude: { label: "감사 기록", description: "매일 두 줄 감사일기 (VisionPhotos DAILY_LOG 연동)" },
+  dailyReflection: { label: "하루 회고", description: "오늘 키워드·감정·한 문장 회고 (Reflection DAILY 연동)" },
   captureHero: { label: "감정 사분면 · 통합 캡처", description: "각성-쾌감 사분면과 활동·생각 동시 기록" },
-  habits: { label: "오늘 건강 습관 체크", description: "건강 되찾기 습관 트래커 7일 스트릭 체크인" },
-  quickAndGratitude: { label: "1터치 빠른 기록 · 감사일기", description: "자주 쓰는 루틴 버튼과 매일 두 줄 감사일기" },
+  heroFocus: { label: "Hero Focus · 3축 링", description: "연간 진행률, 핵심 목표 3개, 3축 달성 링" },
+  quickActions: { label: "1터치 빠른 기록", description: "자주 쓰는 루틴 1터치 기록 버튼" },
   recentLog: { label: "최근 활동 & 감정 로그", description: "최근 기록 타임라인 접기/펼치기" },
   grass: { label: "연간 기록 잔디", description: "365일 활동·감정 누적 잔디" },
 };
 
+export const TODAY_CONTEXT_MODES = [
+  {
+    id: "default",
+    label: "기본",
+    icon: "🧭",
+    description: "하루 전체 흐름을 균형 있게 확인하는 기본 대시보드",
+    cardOrder: [...TODAY_DEFAULT_CARD_ORDER],
+    hiddenCards: [],
+    favorites: ["today", "mandalart", "me"],
+  },
+  {
+    id: "commute",
+    label: "출근",
+    icon: "🚇",
+    description: "일정·오늘의 코디·핵심 업무·지출을 최상단에 배치",
+    cardOrder: [
+      "kpiSummary", "top3", "schedule", "outfit", "expenses",
+      "quickMemo", "habits", "projects", "gratitude", "dailyReflection",
+      "captureHero", "quickActions", "workout", "meals", "researchReading",
+      "heroFocus", "recentLog", "grass",
+    ],
+    hiddenCards: ["meals", "researchReading", "grass", "heroFocus"],
+    favorites: ["today", "planner", "office", "manage"],
+  },
+  {
+    id: "research",
+    label: "연구",
+    icon: "🔬",
+    description: "핵심 업무·연구 및 독서·프로젝트·빠른 메모 중심 집중 배치",
+    cardOrder: [
+      "kpiSummary", "top3", "researchReading", "projects", "quickMemo",
+      "schedule", "dailyReflection", "captureHero", "habits", "gratitude",
+      "heroFocus", "recentLog", "quickActions", "expenses", "workout",
+      "outfit", "meals", "grass",
+    ],
+    hiddenCards: ["outfit", "meals", "workout"],
+    favorites: ["today", "mandalart", "insights", "me"],
+  },
+  {
+    id: "workout",
+    label: "운동",
+    icon: "🏋️",
+    description: "오늘 운동·습관·컨디션·식사 요약(준비 중) 중심 건강 배치",
+    cardOrder: [
+      "kpiSummary", "workout", "habits", "meals", "top3",
+      "captureHero", "quickActions", "gratitude", "dailyReflection", "schedule",
+      "expenses", "quickMemo", "recentLog", "grass", "heroFocus",
+      "projects", "researchReading", "outfit",
+    ],
+    hiddenCards: ["projects", "researchReading", "outfit"],
+    favorites: ["today", "me", "insights"],
+  },
+  {
+    id: "business",
+    label: "개인사업",
+    icon: "💼",
+    description: "핵심 업무 TOP 3·프로젝트·최근 지출·일정·메모 실행 중심",
+    cardOrder: [
+      "kpiSummary", "top3", "projects", "expenses", "schedule",
+      "quickMemo", "heroFocus", "dailyReflection", "habits", "captureHero",
+      "gratitude", "recentLog", "quickActions", "researchReading", "workout",
+      "outfit", "meals", "grass",
+    ],
+    hiddenCards: ["outfit", "meals", "workout"],
+    favorites: ["today", "office", "manage", "mandalart"],
+  },
+  {
+    id: "rest",
+    label: "휴식",
+    icon: "🌿",
+    description: "감사 기록·하루 회고·감정 사분면·습관·잔디 중심 회복 배치",
+    cardOrder: [
+      "gratitude", "dailyReflection", "captureHero", "habits", "outfit",
+      "grass", "recentLog", "kpiSummary", "quickMemo", "quickActions",
+      "heroFocus", "schedule", "workout", "meals", "expenses",
+      "projects", "researchReading", "top3",
+    ],
+    hiddenCards: ["projects", "expenses", "researchReading", "top3", "meals"],
+    favorites: ["today", "vision", "reflection", "me"],
+  },
+];
+
 export const DEFAULT_PREFS = {
+  userName: "도또",
   timezone: "Asia/Seoul",
   currency: "KRW",
   locale: "ko-KR",
@@ -161,6 +266,9 @@ export const DEFAULT_PREFS = {
   fontSize: "md",
   privacyMode: false,
   reducedMotion: false,
+  activeMode: "default",
+  modeProfiles: {},
+  pinnedTop3Ids: [],
   favorites: ["today", "mandalart", "me"],
   hiddenTodayCards: [],
   todayCardOrder: [...TODAY_DEFAULT_CARD_ORDER],

@@ -13,7 +13,26 @@ import { apiPost, normalizeError, readSheet } from "./api.js";
 import { resolveLegacySheetToSourceKey } from "./data-registry.js";
 import { loadJson, removeKey, saveJson, setRaw, getRaw } from "./storage.js";
 import { store } from "./state.js";
+import { unifiedBatchRead } from "./unified-client.js";
 import { formatDateTime, genUUID, localDateStr, nowTimeStr } from "./utils.js";
+
+export const TODAY_UNIFIED_SOURCES = [
+  "activities",
+  "projects",
+  "inbox",
+  "reflection",
+  "health.habits",
+  "health.checkins",
+  "health.workouts",
+  "health.split_routines",
+  "health.body_condition",
+  "finance.salary_settings",
+  "finance.budgets",
+  "finance.savings_goals",
+  "finance.expenses",
+  "style.wardrobe",
+  "style.outfit_7day",
+];
 
 let uiHooks = {
   render: () => {},
@@ -138,8 +157,9 @@ export async function habitCheckin(habitId, status, opts = {}) {
   state.habitState.busyId = habitId;
   uiHooks.renderTab("today");
   try {
+    const targetDate = opts.date || (typeof storeInstance.getTodayDate === "function" ? storeInstance.getTodayDate() : localDateStr());
     const r = await apiPost(
-      { mode: "habit_checkin", habitId, date: localDateStr(), status },
+      { mode: "habit_checkin", habitId, date: targetDate, status },
       opts
     );
     await loadHabits(opts);
@@ -149,6 +169,20 @@ export async function habitCheckin(habitId, status, opts = {}) {
   } finally {
     state.habitState.busyId = "";
     uiHooks.renderTab("today");
+  }
+}
+
+export async function syncUnifiedTodaySources(opts = {}) {
+  const storeInstance = opts.storeInstance || store;
+  if (!storeInstance.isConfigured()) return null;
+  try {
+    return await unifiedBatchRead(
+      TODAY_UNIFIED_SOURCES.map((sourceKey) => ({ sourceKey })),
+      { ...opts, openModalOnMissing: false, preserveFailedSheets: true }
+    );
+  } catch {
+    // Graceful fallback when connected to legacy v3.5 backend without v4.0 batchRead
+    return null;
   }
 }
 
@@ -257,6 +291,7 @@ export async function syncAllSheets(silent = false, opts = {}) {
     await loadHabits(opts).catch(() => {});
     await loadPlanner(opts).catch(() => {});
     await loadMandalartYears(opts).catch(() => {});
+    await syncUnifiedTodaySources(opts).catch(() => {});
 
     const coreFailed = results[0].status === "rejected";
     if (succeededCount > 0 && !coreFailed) {

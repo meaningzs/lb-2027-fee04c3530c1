@@ -1,8 +1,8 @@
-# Life Board OS — Test Matrix (STEP 01 ~ STEP 04)
+# Life Board OS — Test Matrix (STEP 01 ~ STEP 05)
 
-- **최종 갱신:** 2027-01-02 (STEP 04 `dev/life-board-os`)
+- **최종 갱신:** 2027-01-02 (STEP 05 `dev/life-board-os`)
 
-| ID | 영역 | 테스트 시나리오 | STEP 03 결과 | STEP 04 결과 | 검증 근거 |
+| ID | 영역 | 테스트 시나리오 | STEP 04 결과 | STEP 05 결과 | 검증 근거 |
 |---|---|---|---|---|---|
 | TM-01 | 초기 로드 | `/lb-2027-fee04c3530c1/` 하위 경로 HTTP 200, 콘솔 에러 및 미처리 예외 0건 | PASS | **PASS** | `browser_regression.mjs`, `step04_ui_audit.mjs` |
 | TM-02 | 미연결 안내 & 설정 검증 | 토큰 미설정 상태(`인증 필요`)·설정 모달·잘못된 URL/토큰 유효성 거부 | PASS | **PASS** | `validation.test.mjs`, `browser_regression.mjs` |
@@ -30,6 +30,14 @@
 | TM-24 | 2027 마스터플랜 파서 | 66개 목표 후보 추출 + 템플릿 표식 감지 시 전원 `PENDING_REVIEW` 유지 | PASS | **PASS** | `dedup_and_masterplan.test.mjs`, `apps_script_unified_api.test.mjs` |
 | TM-25 | 고정 팔레트 & 명암비 | v3.7 4색(`#FFC6AC`, `#FFF6DC`, `#C4C1A4`, `#9E9FA5`) 유지 + 라이트 `5.27:1+` / 다크 `7.27:1+` | 신규(STEP 04) | **PASS** | `design_system_components.test.mjs`, `step04_ui_audit.mjs` |
 | TM-26 | 18종 공통 UI 컴포넌트 | KPI·Progress·HabitGrid·Calendar·WeeklyTimeline·Kanban·ChartCard·QuickAdd·Search·FilterChips·Modal·BottomSheet·Confirm·Toast·Undo·Empty·Error·Skeleton | 신규(STEP 04) | **PASS** | `design_system_components.test.mjs`, `step04_ui_audit.mjs` |
-| TM-27 | 6개 해상도 화면·겹침·가림·터치 검증 | `360×800`, `390×844`, `412×915`, `768×1024`, `1366×768`, `1920×1080` 가로 넘침 0px, 버튼/브랜드 겹침 0건, 하단 도크 가림 0건, 모달 스크롤, `>= 44px` 터치 영역, 10종 화면 캡처 | 신규(STEP 04) | **PASS** | `step04_ui_audit.mjs`, `docs/screenshots/step04/*.png` |
-| TM-28 | 사용자 편의 기능 | 카드 순서/숨기기+Undo, 즐겨찾기, 최근 입력값, 다크 모드, 글자 크기, 개인정보 가리기, 모바일 카드 테이블, 키보드 탐색, 애니메이션 감소 | 신규(STEP 04) | **PASS** | `design_system_components.test.mjs`, `step04_ui_audit.mjs` |
-| TM-29 | 실물 모바일 기기 물리 키보드 수동 검수 | 실제 iOS/Android 단말 소프트 키보드 팝업 및 제스처 수동 확인 | 신규(STEP 04) | **NOT TESTED** | 원격 헤드리스 환경 제약(에뮬레이션·`visualViewport` 코드 검증 완료) |
+| TM-27 | 6개 해상도 화면·겹침·가림·터치 검증 | `360×800`, `390×844`, `412×915`, `768×1024`, `1366×768`, `1920×1080` 가로 넘침 0px, 버튼/브랜드 겹침 0건, 하단 도크 가림 0건, 모달 스크롤, `>= 44px` 터치 영역 | PASS | **PASS** | `step04_ui_audit.mjs`, `step05_today_e2e.mjs` |
+| TM-28 | 사용자 편의 기능 | 카드 순서/숨기기+Undo, 즐겨찾기, 최근 입력값, 다크 모드, 글자 크기, 개인정보 가리기, 모바일 카드 테이블, 키보드 탐색, 애니메이션 감소 | PASS | **PASS** | `design_system_components.test.mjs`, `step04_ui_audit.mjs` |
+| TM-29 | 실물 모바일 기기 물리 키보드 수동 검수 | 실제 iOS/Android 단말 소프트 키보드 팝업 및 실물 한 손 터치 수동 확인 | NOT TESTED | **NOT TESTED** | 원격 헤드리스 환경 제약(에뮬레이션·`visualViewport` 검증 완료) |
+| TM-30 | Today 상단·날짜 변경·진행률 | 시간대별 인사말, 도또 프로필, 날짜·요일, 올해/이번 달/이번 주 진행률, 동기화 상태, 컨디션(`미기록` 구분), 날짜 변경기 | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-31 | 오늘의 핵심 지표 8종 (`0` vs `미기록`) | 업무·습관·집중시간·운동·예산사용률·오늘지출·다음일정·목표진행률 빈 데이터(`미기록`) vs 실제 `0` 구분 및 타 화면 수치 일치 | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-32 | 핵심 업무 TOP 3 | 최대 3개 고정(새로고침 유지), 기한·역할·프로젝트·우선순위·예상시간, 실제 `activities` 완료/연기 + Undo + 상세 모달 | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-33 | Today 주요 카드 11종 + 커스터마이징 | 일정·습관·운동·식사(준비 중)·코디·최근지출·프로젝트·연구/독서·빠른메모·감사·하루회고 표시/숨기기/순서 변경 | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-34 | Universal Quick Add 21종 | 17종 실제 지정 원본 쓰기·재조회·새로고침 유지·`operationId` 중복 방지·Undo 보관 + 4종(`식사`,`이체`,`논문`,`책`) 준비 중 차단(가짜 저장 0건) | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-35 | Universal Search 10종 | 목표·프로젝트·할 일·메모·논문·책·운동 종목·의류·지출처·태그 검색, 실제 상세 이동 및 미구현 상세 화면 정직 안내 | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-36 | 상황별 모드 6종 | 기본·출근·연구·운동·개인사업·휴식 모드별 카드 순서·숨김·즐겨찾기 저장 및 새로고침 유지 | 신규(STEP 05) | **PASS** | `step05_today_dashboard.test.mjs`, `step05_today_e2e.mjs` |
+| TM-37 | 모바일 한 손 조작 (2터치) | `390×844`·`360×800` 중앙 `＋` 썸존(>=44px) → 2터치 Quick Add 진입, Search/Quick Add 가로 넘침 0px | 신규(STEP 05) | **PASS** | `step05_today_e2e.mjs`, `step04_ui_audit.mjs` |

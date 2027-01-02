@@ -15,9 +15,77 @@
  */
 
 import { AppError, apiPost, normalizeError } from "./api.js";
-import { assertAllowedSource, validateWritePayload } from "./data-registry.js";
+import { assertAllowedSource, getDataSource, validateWritePayload } from "./data-registry.js";
 import { store } from "./state.js";
 import { formatDateTime, genUUID } from "./utils.js";
+
+function syncLegacyMirrors(storeInstance, sourceKey, { fullReplace = false, upsertRecord = null, removedRecord = null } = {}) {
+  const state = storeInstance.getState();
+  const src = getDataSource(sourceKey);
+  const recs = state.unifiedCache[sourceKey];
+  if (!src || !Array.isArray(recs)) return;
+
+  if (src.legacySheetName && Array.isArray(state.cache[src.legacySheetName])) {
+    const pkField = src.primaryKey;
+    if (fullReplace) {
+      state.cache[src.legacySheetName] = recs.map((r) => ({ ...(r.data || {}) }));
+    } else if (upsertRecord && upsertRecord.data) {
+      const list = [...state.cache[src.legacySheetName]];
+      const pkVal = pkField && upsertRecord.data[pkField] ? String(upsertRecord.data[pkField]) : "";
+      const idx = pkVal ? list.findIndex((row) => String(row[pkField] || "") === pkVal) : -1;
+      if (idx >= 0) list[idx] = { ...list[idx], ...upsertRecord.data };
+      else list.push({ ...upsertRecord.data });
+      state.cache[src.legacySheetName] = list;
+    } else if (removedRecord && removedRecord.data) {
+      const pkVal = pkField && removedRecord.data[pkField] ? String(removedRecord.data[pkField]) : "";
+      if (pkVal) {
+        state.cache[src.legacySheetName] = state.cache[src.legacySheetName].filter(
+          (row) => String(row[pkField] || "") !== pkVal
+        );
+      } else {
+        state.cache[src.legacySheetName] = recs.map((r) => ({ ...(r.data || {}) }));
+      }
+    }
+    storeInstance.saveCache();
+  }
+
+  if (sourceKey === "health.habits") {
+    state.habitState.habits = recs.map((r) => {
+      const d = r.data || {};
+      return {
+        recordId: r.recordId,
+        id: d.habitId || r.recordId,
+        name: d.habitName || "",
+        type: d.habitType || "",
+        cycle: d.cycle || "매일",
+        target: d.targetCount || 0,
+        identity: d.identity || "",
+        anchor: d.anchorRoutine || "",
+        status: d.status || "진행 중",
+        total: d.cumulativeCount || 0,
+        streak: d.streakCount || 0,
+        resilience: d.resilienceRate || 0,
+      };
+    });
+    state.habitState.loaded = true;
+    state.habitState.error = "";
+  }
+
+  if (sourceKey === "health.checkins") {
+    state.habitState.history = recs.map((r) => {
+      const d = r.data || {};
+      return {
+        recordId: r.recordId,
+        id: d.checkinId || r.recordId,
+        date: String(d.date || "").slice(0, 10),
+        habit: d.habitName || "",
+        status: d.status || "",
+        memo: d.memo || "",
+      };
+    });
+    state.habitState.loaded = true;
+  }
+}
 
 function markSuccess(storeInstance, sourceKeys = [], serverTime = null) {
   const state = storeInstance.getState();
@@ -156,6 +224,7 @@ export async function unifiedListRecords(sourceKey, params = {}, opts = {}) {
     if (!params.filters && !params.includeArchived) {
       state.unifiedCache[sourceKey] = [...(res.records || [])];
       storeInstance.saveUnifiedCache();
+      syncLegacyMirrors(storeInstance, sourceKey, { fullReplace: true });
     }
     state.sourceSyncMap[sourceKey] = {
       lastSyncAt: res.lastSyncAt || new Date().toISOString(),
@@ -198,6 +267,7 @@ export async function unifiedCreateRecord(sourceKey, data, opts = {}) {
       else list.push(res.record);
       state.unifiedCache[sourceKey] = list;
       storeInstance.saveUnifiedCache();
+      syncLegacyMirrors(storeInstance, sourceKey, { upsertRecord: res.record });
     }
     markSuccess(storeInstance, [sourceKey], res.record && res.record.updatedAt);
     return res;
@@ -235,6 +305,7 @@ export async function unifiedUpdateRecord(sourceKey, recordId, data, { expectedV
       else list.push(res.record);
       state.unifiedCache[sourceKey] = list;
       storeInstance.saveUnifiedCache();
+      syncLegacyMirrors(storeInstance, sourceKey, { upsertRecord: res.record });
     }
     // Clear any resolved conflict for this record
     state.conflicts = state.conflicts.filter((c) => !(c.sourceKey === sourceKey && c.recordId === recordId));
@@ -259,8 +330,10 @@ export async function unifiedArchiveRecord(sourceKey, recordId, { expectedVersio
   try {
     const res = await apiPost(payload, opts);
     const state = storeInstance.getState();
+    const prevRec = (state.unifiedCache[sourceKey] || []).find((r) => r.recordId === recordId) || res.record || null;
     state.unifiedCache[sourceKey] = (state.unifiedCache[sourceKey] || []).filter((r) => r.recordId !== recordId);
     storeInstance.saveUnifiedCache();
+    syncLegacyMirrors(storeInstance, sourceKey, { removedRecord: prevRec });
     markSuccess(storeInstance, [sourceKey], res.record && res.record.updatedAt);
     return res;
   } catch (err) {
@@ -288,6 +361,7 @@ export async function unifiedRestoreRecord(sourceKey, recordId, { expectedVersio
         state.unifiedCache[sourceKey] = list;
         storeInstance.saveUnifiedCache();
       }
+      syncLegacyMirrors(storeInstance, sourceKey, { upsertRecord: res.record });
     }
     markSuccess(storeInstance, [sourceKey], res.record && res.record.updatedAt);
     return res;
@@ -344,12 +418,15 @@ export async function unifiedBatchRead(requests = [], opts = {}) {
           count: (item.result.records || []).length,
           error: "",
         };
+        syncLegacyMirrors(storeInstance, item.sourceKey, { fullReplace: true });
       } else {
         failed.push({ sheet: item.sourceKey, error: item.error || "읽기 실패" });
       }
     }
-    state.syncState.failedSheets = failed;
-    state.syncState.partialSuccess = failed.length > 0 && okKeys.length > 0;
+    if (!opts.preserveFailedSheets) {
+      state.syncState.failedSheets = failed;
+      state.syncState.partialSuccess = failed.length > 0 && okKeys.length > 0;
+    }
     storeInstance.saveUnifiedCache();
     if (okKeys.length > 0) markSuccess(storeInstance, okKeys);
     return res;

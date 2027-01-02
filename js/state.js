@@ -22,6 +22,7 @@ import {
   LS_UNIFIED_CACHE,
   LS_UNIFIED_QUEUE,
   MODULE_DEFINITIONS,
+  TODAY_CONTEXT_MODES,
   TODAY_DEFAULT_CARD_ORDER,
   createEmptyCache,
 } from "./config.js";
@@ -61,13 +62,43 @@ function normalizeCardOrder(order) {
   return cleaned;
 }
 
+function getModeDefinition(modeId) {
+  return TODAY_CONTEXT_MODES.find((m) => m.id === modeId) || TODAY_CONTEXT_MODES[0];
+}
+
+function normalizeModeProfiles(rawProfiles) {
+  const out = {};
+  const src = rawProfiles && typeof rawProfiles === "object" ? rawProfiles : {};
+  for (const def of TODAY_CONTEXT_MODES) {
+    const saved = src[def.id];
+    if (saved && typeof saved === "object") {
+      out[def.id] = {
+        cardOrder: normalizeCardOrder(saved.cardOrder || def.cardOrder),
+        hiddenCards: Array.isArray(saved.hiddenCards)
+          ? [...new Set(saved.hiddenCards.filter((id) => TODAY_DEFAULT_CARD_ORDER.includes(id)))]
+          : [...def.hiddenCards],
+        favorites: Array.isArray(saved.favorites) ? [...new Set(saved.favorites)] : [...def.favorites],
+      };
+    }
+  }
+  return out;
+}
+
 function createInitialState(storage) {
   const migrationReport = runStorageMigrations(storage);
 
   const prefs = normalizePrefs(loadJson(LS_PREFS, null, storage));
+  prefs.activeMode = TODAY_CONTEXT_MODES.some((m) => m.id === prefs.activeMode) ? prefs.activeMode : "default";
+  prefs.modeProfiles = normalizeModeProfiles(prefs.modeProfiles);
   prefs.todayCardOrder = normalizeCardOrder(prefs.todayCardOrder);
-  prefs.hiddenTodayCards = Array.isArray(prefs.hiddenTodayCards) ? prefs.hiddenTodayCards : [];
+  prefs.hiddenTodayCards = Array.isArray(prefs.hiddenTodayCards)
+    ? [...new Set(prefs.hiddenTodayCards.filter((id) => TODAY_DEFAULT_CARD_ORDER.includes(id)))]
+    : [];
   prefs.favorites = Array.isArray(prefs.favorites) ? prefs.favorites : ["today", "mandalart", "me"];
+  prefs.pinnedTop3Ids = Array.isArray(prefs.pinnedTop3Ids)
+    ? [...new Set(prefs.pinnedTop3Ids.map(String).filter(Boolean))].slice(0, 3)
+    : [];
+  prefs.userName = String(prefs.userName || "도또").trim() || "도또";
 
   const moduleFlags = normalizeModuleFlags(loadJson(LS_MODULES, null, storage));
   const uiState = loadJson(LS_UI_STATE, {}, storage) || {};
@@ -119,6 +150,7 @@ function createInitialState(storage) {
     scrollByTab: uiState.scrollByTab && typeof uiState.scrollByTab === "object" ? { ...uiState.scrollByTab } : {},
     rightCalendarMonth: uiState.rightCalendarMonth || today.slice(0, 7),
     rightSelectedDate: uiState.rightSelectedDate || today,
+    todaySelectedDate: "",
 
     // Mood & Capture input state
     selectedMoods,
@@ -257,15 +289,67 @@ export function createStore(customStorage) {
     saveJson(LS_QUICK, state.quickDefault, customStorage);
   }
 
+  function syncActiveModeProfile(prefsObj) {
+    const modeId = TODAY_CONTEXT_MODES.some((m) => m.id === prefsObj.activeMode) ? prefsObj.activeMode : "default";
+    const profiles = normalizeModeProfiles(prefsObj.modeProfiles);
+    profiles[modeId] = {
+      cardOrder: normalizeCardOrder(prefsObj.todayCardOrder),
+      hiddenCards: [...new Set((prefsObj.hiddenTodayCards || []).filter((id) => TODAY_DEFAULT_CARD_ORDER.includes(id)))],
+      favorites: [...new Set(prefsObj.favorites || [])],
+    };
+    prefsObj.activeMode = modeId;
+    prefsObj.modeProfiles = profiles;
+    return prefsObj;
+  }
+
   function savePrefs(nextPrefs) {
     const merged = normalizePrefs({ ...state.prefs, ...nextPrefs });
     merged.todayCardOrder = normalizeCardOrder(merged.todayCardOrder);
-    merged.hiddenTodayCards = Array.isArray(merged.hiddenTodayCards) ? [...new Set(merged.hiddenTodayCards)] : [];
+    merged.hiddenTodayCards = Array.isArray(merged.hiddenTodayCards)
+      ? [...new Set(merged.hiddenTodayCards.filter((id) => TODAY_DEFAULT_CARD_ORDER.includes(id)))]
+      : [];
     merged.favorites = Array.isArray(merged.favorites) ? [...new Set(merged.favorites)] : [];
+    merged.pinnedTop3Ids = Array.isArray(merged.pinnedTop3Ids)
+      ? [...new Set(merged.pinnedTop3Ids.map(String).filter(Boolean))].slice(0, 3)
+      : [];
+    merged.userName = String(merged.userName || "도또").trim() || "도또";
+    syncActiveModeProfile(merged);
     state.prefs = merged;
     saveJson(LS_PREFS, state.prefs, customStorage);
     notify(["prefs"]);
     return state.prefs;
+  }
+
+  function getActiveMode() {
+    const modeId = state.prefs.activeMode || "default";
+    return getModeDefinition(modeId);
+  }
+
+  function setActiveMode(modeId) {
+    const targetDef = getModeDefinition(modeId);
+    const prevModeId = state.prefs.activeMode || "default";
+    const profiles = normalizeModeProfiles(state.prefs.modeProfiles);
+
+    // Save current mode's customized layout & favorites before switching
+    profiles[prevModeId] = {
+      cardOrder: normalizeCardOrder(state.prefs.todayCardOrder),
+      hiddenCards: [...new Set((state.prefs.hiddenTodayCards || []).filter((id) => TODAY_DEFAULT_CARD_ORDER.includes(id)))],
+      favorites: [...new Set(state.prefs.favorites || [])],
+    };
+
+    const nextProfile = profiles[targetDef.id] || {
+      cardOrder: normalizeCardOrder(targetDef.cardOrder),
+      hiddenCards: [...targetDef.hiddenCards],
+      favorites: [...targetDef.favorites],
+    };
+
+    return savePrefs({
+      activeMode: targetDef.id,
+      modeProfiles: profiles,
+      todayCardOrder: normalizeCardOrder(nextProfile.cardOrder),
+      hiddenTodayCards: [...nextProfile.hiddenCards],
+      favorites: [...nextProfile.favorites],
+    });
   }
 
   function addRecentInput(text, theme = "") {
@@ -298,6 +382,41 @@ export function createStore(customStorage) {
     return savePrefs({ favorites: [...cur] });
   }
 
+  function togglePinTop3(itemId) {
+    const cleanId = String(itemId || "").trim();
+    if (!cleanId) return { pinned: false, list: state.prefs.pinnedTop3Ids || [] };
+    const cur = [...(state.prefs.pinnedTop3Ids || [])];
+    const idx = cur.indexOf(cleanId);
+    if (idx >= 0) {
+      cur.splice(idx, 1);
+      savePrefs({ pinnedTop3Ids: cur });
+      return { pinned: false, list: cur };
+    }
+    if (cur.length >= 3) {
+      return { pinned: false, full: true, list: cur };
+    }
+    cur.push(cleanId);
+    savePrefs({ pinnedTop3Ids: cur });
+    return { pinned: true, list: cur };
+  }
+
+  function setPinnedTop3(ids = []) {
+    const cleaned = [...new Set((Array.isArray(ids) ? ids : []).map(String).filter(Boolean))].slice(0, 3);
+    savePrefs({ pinnedTop3Ids: cleaned });
+    return cleaned;
+  }
+
+  function getTodayDate() {
+    return state.todaySelectedDate || localDateStr(new Date(), state.prefs.timezone);
+  }
+
+  function setTodayDate(dateStr) {
+    const clean = String(dateStr || "").trim().slice(0, 10);
+    state.todaySelectedDate = /^\d{4}-\d{2}-\d{2}$/.test(clean) ? clean : "";
+    notify(["todaySelectedDate"]);
+    return getTodayDate();
+  }
+
   function moveTodayCard(cardId, direction) {
     const order = normalizeCardOrder(state.prefs.todayCardOrder);
     const idx = order.indexOf(cardId);
@@ -320,9 +439,11 @@ export function createStore(customStorage) {
   }
 
   function resetTodayLayout() {
+    const def = getActiveMode();
     return savePrefs({
-      todayCardOrder: [...TODAY_DEFAULT_CARD_ORDER],
-      hiddenTodayCards: [],
+      todayCardOrder: normalizeCardOrder(def.cardOrder),
+      hiddenTodayCards: [...def.hiddenCards],
+      favorites: [...def.favorites],
     });
   }
 
@@ -456,10 +577,16 @@ export function createStore(customStorage) {
     saveMoodState,
     saveQuickDefault,
     savePrefs,
+    getActiveMode,
+    setActiveMode,
     addRecentInput,
     clearRecentInputs,
     isFavorite,
     toggleFavorite,
+    togglePinTop3,
+    setPinnedTop3,
+    getTodayDate,
+    setTodayDate,
     moveTodayCard,
     setTodayCardHidden,
     resetTodayLayout,

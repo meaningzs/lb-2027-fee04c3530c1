@@ -76,6 +76,10 @@
   .weekly-tl {
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   }
+
+  .kpi-grid-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* === Mobile (<= 640px): 5-Slot Bottom Dock, 44px Touch Targets, Mobile Table Cards === */
@@ -367,6 +371,51 @@
   .habit-grid-row {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .today-header-card {
+    padding: 12px 13px;
+  }
+
+  .today-progress-trio {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .kpi-grid-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kpi-grid-8 .kpi-card {
+    padding: 11px 12px;
+  }
+
+  .kpi-grid-8 .kpi-value {
+    font-size: 1.06rem;
+  }
+
+  .today-date-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .today-date-switcher input[type="date"] {
+    flex: 1 1 120px;
+    max-width: none;
+    min-height: 44px;
+  }
+
+  .today-date-switcher .btn,
+  .today-header-actions .btn,
+  .top3-actions .btn,
+  .mode-pill,
+  .qa-cat-chip {
+    min-height: 44px;
+  }
+
+  .top3-actions {
+    width: 100%;
   }
 
   .item-row > * {
