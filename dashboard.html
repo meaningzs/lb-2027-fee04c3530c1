@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Life Board · Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:#f4f1ea;color:#1c1917}
+header{display:flex;align-items:center;gap:14px;padding:16px 22px;flex-wrap:wrap}
+.logo{font-weight:800}.nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.nav button{border:0;background:transparent;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.nav button.on{background:#1c1917;color:#fff}
+main{padding:6px 22px 30px;max-width:1280px;margin:auto}
+h1{font-size:clamp(28px,4vw,44px);margin:10px 0 4px}.sub{color:#78716c;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{border-radius:20px;padding:18px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.06);min-height:120px}
+.card h3{margin:0 0 10px;font-size:15px}.big{font-size:38px;font-weight:800}
+.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c3{grid-column:span 3}.c12{grid-column:span 12}
+@media(max-width:820px){.card{grid-column:span 12!important}}
+.lav{background:#e9e4fb}.pink{background:#fbd9e8}.dark{background:#221133;color:#fff}.mint{background:#dff2e4}.cream{background:#fbf3df}.sky{background:#ddeffb}.peach{background:#fde8d7}.navy{background:#173a4d;color:#fff}
+ul{margin:0;padding-left:18px;line-height:1.9}input,textarea{width:100%;border:1px solid #e7e5e4;border-radius:12px;padding:10px;font:inherit}
+button.act{background:#1c1917;color:#fff;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;margin-top:8px}
+.chip{display:inline-block;background:#fff;border-radius:999px;padding:5px 11px;margin:3px;cursor:pointer;border:1px solid #e7e5e4}
+.chip.on{background:#1c1917;color:#fff}.bar{height:8px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#7c3aed}
+.mut{color:#78716c;font-size:13px}.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.panel{display:none}.panel.on{display:block}
+</style></head><body>
+<header><div class="logo">◐ Life Board</div><nav class="nav" id="nav"></nav></header>
+<main>
+<section class="panel" id="p-today"></section>
+<section class="panel" id="p-mandalart"></section>
+<section class="panel" id="p-me"></section>
+<section class="panel" id="p-planner"></section>
+<section class="panel" id="p-reflect"></section>
+<section class="panel" id="p-vision"></section>
+</main>
+<script>
+const LS_CFG="lifeboard_v21_config";
+let cfg={}; try{cfg=JSON.parse(localStorage.getItem(LS_CFG)||"{}")}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function todayStr(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+async function api(body){
+  if(!cfg.apiUrl||!cfg.token) throw new Error("먼저 기존 Life Board 앱에서 연결 설정을 저장해 주세요.");
+  const r=await fetch(cfg.apiUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg.token,...body})});
+  const d=await r.json(); if(!d.ok) throw new Error(d.error||"요청 거부"); return d;
+}
+function rowsToObjects(rows){if(!rows||rows.length<1)return[];const h=rows[0].map(x=>String(x||"").trim());
+  return rows.slice(1).filter(r=>r.some(c=>String(c??"").trim()!=="")).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]??"");return o})}
+async function read(name){return rowsToObjects((await api({mode:"read",sheet:name})).rows||[])}
+const MENUS=[["today","Today"],["mandalart","Mandalart"],["me","Me"],["planner","Planner"],["reflect","회고"],["vision","비전보드"]];
+$("nav").innerHTML=MENUS.map(([k,l])=>`<button data-m="${k}">${l}</button>`).join("");
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.m));
+function show(k){MENUS.forEach(([m])=>$("p-"+m).classList.toggle("on",m===k));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.m===k));}
+const greet=()=>{const h=new Date().getHours();return h<12?"좋은 아침이에요":h<18?"좋은 오후예요":"좋은 저녁이에요"};
+let data={goals:[],habits:[],history:[],events:[],calErr:"",planner:null,vision:[],reflection:[],activities:[]};
+let timerSec=25*60,timerInt=null,mood="";
+
+function renderToday(){
+  const t=todayStr(), done=data.history.filter(h=>h.date===t&&h.status==="달성").length;
+  const top3=data.goals.filter(g=>Number(g.Progress)<100).slice(0,3);
+  $("p-today").innerHTML=`<h1>${greet()}, 무민님</h1><div class="sub">${t} · 오늘 중요한 것부터, 나머지는 기다려도 돼요.</div>
+  <div class="grid">
+   <div class="card lav c4"><h3>오늘의 3가지</h3><ul>${top3.map(g=>`<li>${esc(g.InitialGoal_2027||g.Theme)} <span class="mut">${esc(g.Theme)}</span></li>`).join("")||"<li>목표를 불러오는 중</li>"}</ul></div>
+   <div class="card c4"><h3>Brain dump</h3><textarea id="dump" rows="3" placeholder="머릿속을 비워보세요"></textarea><button class="act" onclick="capture()">기록하기</button><div class="mut" id="dumpMsg"></div></div>
+   <div class="card dark c4"><h3>Focus timer</h3><div class="big" id="timer">25:00</div><button class="act" onclick="toggleTimer()" id="timerBtn">Start</button> <button class="act" onclick="resetTimer()">Reset</button></div>
+   <div class="card cream c6"><h3>Coming up · Google Calendar</h3>${data.calErr?`<div class="mut">캘린더 연동 대기 중 (${esc(data.calErr)})</div>`:
+     data.events.length?data.events.slice(0,8).map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="mut">${esc(e.startLabel||e.start)}</span></div>`).join(""):'<div class="mut">오늘·이번 주 일정이 없어요.</div>'}</div>
+   <div class="card pink c3"><h3>Take a breath</h3><div class="big">○</div><div class="mut">들이쉬고, 내쉬고. 1분만요.</div></div>
+   <div class="card mint c3"><h3>오늘 습관</h3><div class="big">${done} <span style="font-size:18px">/ ${data.habits.length}</span></div><div class="mut">달성한 습관</div></div>
+   <div class="card c6"><h3>습관 체크</h3>${data.habits.map(h=>{const st=(data.history.find(x=>x.date===t&&x.habit===h.name)||{}).status;
+     return `<div class="row"><span>${st==="달성"?"✅":st==="건너뜀"?"⏭️":"⬜"} ${esc(h.name)} <span class="mut">🔥${h.streak||0}</span></span><span><button onclick="checkin('${esc(h.id)}','달성')">달성</button> <button onclick="checkin('${esc(h.id)}','건너뜀')">건너뜀</button></span></div>`}).join("")||'<div class="mut">습관 불러오는 중</div>'}</div>
+   <div class="card sky c6"><h3>하루 한 줄 · 기분</h3><div>${["😊 뿌듯·행복","😌 잔잔·평온","⚡ 에너지 뿜뿜","🔥 몰입·도파민","🌀 살짝 지침","🙏 감사한 마음"].map(m=>`<span class="chip ${mood===m?"on":""}" onclick="mood='${m}';renderToday()">${m}</span>`).join("")}</div>
+     <input id="oneline" placeholder="오늘 한 줄" style="margin-top:8px"><button class="act" onclick="saveLine()">저장</button><div class="mut" id="lineMsg"></div></div>
+  </div>`;
+}
+function renderMandalart(){
+  const themes=[...new Set(data.goals.map(g=>g.Theme).filter(Boolean))];
+  $("p-mandalart").innerHTML=`<h1>Mandalart</h1><div class="sub">테마별 진행을 한눈에.</div><div class="grid">
+  ${themes.map((th,i)=>{const gs=data.goals.filter(g=>g.Theme===th);const avg=gs.length?Math.round(gs.reduce((s,g)=>s+(Number(g.Progress)||0),0)/gs.length):0;
+    return `<div class="card c3 ${["lav","mint","peach","sky"][i%4]}"><h3>${esc(th)}</h3><div class="big">${avg}%</div><div class="bar"><i style="width:${avg}%"></i></div><ul>${gs.slice(0,4).map(g=>`<li>${esc(g.InitialGoal_2027)} ${Number(g.Progress)||0}%</li>`).join("")}</ul></div>`}).join("")}
+  </div>`;
+}
+function renderMe(){
+  const acts=data.activities.slice(-8).reverse();
+  $("p-me").innerHTML=`<h1>Me</h1><div class="sub">관찰 → 파악 → 계획 → 실행 → 반복.</div><div class="grid">
+   <div class="card navy c4"><h3>Showing up</h3><div class="big">${data.activities.length}</div><div>쌓인 활동 기록</div></div>
+   <div class="card cream c8"><h3>최근 기록</h3>${acts.map(a=>`<div class="row"><span>${esc(a.Action)}</span><span class="mut">${esc(a.MoodAfter||"")}</span></div>`).join("")||'<div class="mut">기록 없음</div>'}</div>
+   <div class="card pink c6"><h3>이번 주 습관</h3><div class="big">${data.history.filter(h=>h.status==="달성").length}</div><div class="mut">누적 달성 체크인</div></div>
+   <div class="card mint c6"><h3>기준선</h3><div class="mut">계획은 지난주 그대로 복제, 늘리지 않기. 10초만 해도 완료예요.</div></div>
+  </div>`;
+}
+function renderPlanner(){
+  const v=data.planner&&data.planner.values;
+  $("p-planner").innerHTML=`<h1>Planner</h1><div class="sub">7일 코디 플래너 요약.</div><div class="grid">
+   <div class="card sky c12"><h3>👗 7일 코디</h3>${v?`<div style="overflow:auto"><table>${v.slice(0,9).map((r,i)=>`<tr>${r.slice(0,6).map(c=>`<${i?"td":"th"} style="padding:6px;border-bottom:1px solid #eee;text-align:left">${esc(c)}</${i?"td":"th"}>`).join("")}</tr>`).join("")}</table></div>`:'<div class="mut">플래너 불러오는 중</div>'}
+   <div class="mut" style="margin-top:8px"><a href="https://docs.google.com/spreadsheets/d/1qtZoKXlJhVeIzj8_-1mTpBBSh10-KzO4Dgud8S2bZVU/edit?gid=911359789" target="_blank">📊 플래너 시트 열기</a></div></div>
+  </div>`;
+}
+function renderReflect(){
+  $("p-reflect").innerHTML=`<h1>회고</h1><div class="sub">월별 키워드와 이야기로 잇기.</div><div class="grid">
+   ${data.reflection.slice(-6).reverse().map(r=>`<div class="card cream c4"><h3>${esc(r.EntryType||"")} ${esc(r.Key||"")}</h3><div>${esc(r.Keyword1||r.Story||r.Text||"")}</div><div class="mut">${esc(r.Event||"")}</div></div>`).join("")||'<div class="card c12">아직 회고 기록이 없어요.</div>'}
+  </div>`;
+}
+function renderVision(){
+  $("p-vision").innerHTML=`<h1>비전보드</h1><div class="sub">되고 싶은 나를 한 화면에.</div><div class="grid">
+   <div class="card pink c6"><h3>Keep me</h3><div>${esc((data.vision[data.vision.length-1]||{}).KeepMe||"—")}</div></div>
+   <div class="card lav c6"><h3>New me</h3><div>${esc((data.vision[data.vision.length-1]||{}).NewMe||"—")}</div></div>
+   <div class="card mint c12"><h3>매일 한 줄</h3><div class="mut">Today 메뉴에서 오늘 한 줄을 남겨보세요.</div></div>
+  </div>`;
+}
+function renderAll(){renderToday();renderMandalart();renderMe();renderPlanner();renderReflect();renderVision()}
+async function capture(){const txt=$("dump").value.trim();if(!txt)return;
+  try{await api({mode:"capture",rawText:txt,source:"Dashboard",requestId:crypto.randomUUID()});$("dumpMsg").textContent="기록했어요 ✓";$("dump").value=""}
+  catch(e){$("dumpMsg").textContent=e.message}}
+async function checkin(id,status){try{await api({mode:"habit_checkin",habitId:id,date:todayStr(),status});
+  data.history=(await api({mode:"habit_history",limit:200})).history||[];renderAll()}catch(e){alert(e.message)}}
+async function saveLine(){const v=$("oneline").value.trim();if(!v)return;const now=new Date();
+  const year=String(now.getFullYear()+(now.getMonth()>=10?1:0));
+  try{await api({mode:"save_daily_log",year,date:todayStr(),oneLine:v,mood});$("lineMsg").textContent="저장했어요 ✓"}
+  catch(e){$("lineMsg").textContent=e.message}}
+function fmtT(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function toggleTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;$("timerBtn").textContent="Start";return}
+  $("timerBtn").textContent="Pause";timerInt=setInterval(()=>{timerSec=Math.max(0,timerSec-1);const el=$("timer");if(el)el.textContent=fmtT(timerSec);
+  if(!timerSec){clearInterval(timerInt);timerInt=null}},1000)}
+function resetTimer(){clearInterval(timerInt);timerInt=null;timerSec=25*60;renderToday()}
+async function load(){
+  renderAll();show("today");
+  const jobs=[read("Goals").then(v=>data.goals=v),read("Activities").then(v=>data.activities=v),
+    read("Reflection").then(v=>data.reflection=v),read("VisionBoard").then(v=>data.vision=v),
+    api({mode:"habit_list"}).then(v=>data.habits=v.habits||[]),
+    api({mode:"habit_history",limit:200}).then(v=>data.history=v.history||[]),
+    api({mode:"planner_read"}).then(v=>data.planner=v),
+    api({mode:"calendar_events",days:7}).then(v=>data.events=v.events||[]).catch(e=>data.calErr=e.message)];
+  await Promise.allSettled(jobs);renderAll();show(document.querySelector("#nav button.on")?.dataset.m||"today");
+}
+load();
+</script></body></html>
