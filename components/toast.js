@@ -1,5 +1,6 @@
 /**
- * Life Board OS — Toast Notifications & Celebration Effects
+ * Life Board OS — Toast Notifications & Celebration Effects (STEP 04)
+ * Respects reduced-motion setting & harmonized v3.7 palette.
  */
 
 export function toast(msg, kind = "info") {
@@ -17,16 +18,20 @@ export function toast(msg, kind = "info") {
 
 export function confetti() {
   if (typeof document === "undefined") return;
+  if (document.documentElement.dataset.reducedMotion === "true") return;
+  if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
   const c = document.createElement("div");
   c.className = "confetti";
-  const cols = ["#7d9b76", "#4f46e5", "#d97706", "#ec4899"];
-  for (let i = 0; i < 60; i++) {
+  const cols = ["#FFC6AC", "#C4C1A4", "#9E4726", "#9E9FA5"];
+  for (let i = 0; i < 48; i++) {
     const x = document.createElement("i");
     x.style.left = Math.random() * 100 + "%";
     x.style.background = cols[i % 4];
-    x.style.animationDelay = Math.random() * 0.4 + "s";
+    x.style.animationDelay = Math.random() * 0.35 + "s";
     c.appendChild(x);
   }
   document.body.appendChild(c);
-  setTimeout(() => c.remove(), 2400);
+  setTimeout(() => c.remove(), 2200);
 }

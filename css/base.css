@@ -1,9 +1,15 @@
-/* Life Board OS — Base & Reset Styles */
+/* Life Board OS — Base, Typography, Accessibility & Motion Rules (STEP 04) */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: calc(16px * var(--font-scale));
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 html,
@@ -14,20 +20,44 @@ body {
 
 body {
   margin: 0;
-  background: var(--cream);
-  background-image: radial-gradient(rgba(120, 110, 90, .05) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background: var(--bg);
+  background-image: radial-gradient(rgba(94, 84, 70, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
   color: var(--text);
-  line-height: 1.5;
+  font-size: 0.92rem;
+  line-height: var(--lh-base);
   font-family: var(--app-font);
   font-variant-numeric: tabular-nums;
+  word-break: keep-all;
   overflow-wrap: break-word;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Skip to Content Link (Keyboard Accessibility) */
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 12px;
+  z-index: 4000;
+  background: var(--pri);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transition: top var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
 :focus-visible {
-  outline: 3px solid rgba(79, 70, 229, .45);
+  outline: 2.5px solid var(--pri);
   outline-offset: 2px;
+  box-shadow: var(--focus-ring);
 }
 
 img,
@@ -39,6 +69,7 @@ canvas {
 
 pre,
 code {
+  font-family: var(--font-mono);
   overflow-x: auto;
   max-width: 100%;
 }
@@ -47,36 +78,109 @@ input,
 select,
 textarea {
   font-family: inherit;
-  font-size: .82rem;
-  padding: 6px 9px;
+  font-size: 0.875rem;
+  padding: 8px 11px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--r-sm);
+  background: var(--card-elevated);
   color: var(--text);
   max-width: 100%;
   min-width: 0;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--border-strong);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--pri);
+  box-shadow: var(--focus-ring);
+}
+
+button {
+  font-family: inherit;
 }
 
 .stat-v,
 .stat,
+.kpi-value,
 .pill,
 td,
 th {
   font-variant-numeric: tabular-nums;
 }
 
+/* Privacy Mode (Mask sensitive text & values cleanly) */
+html[data-privacy="true"] [data-sensitive="true"],
+html[data-privacy="true"] .privacy-blur,
+html[data-privacy="true"] .north-star input,
+html[data-privacy="true"] .ev-box,
+html[data-privacy="true"] .tl-row strong,
+html[data-privacy="true"] .recent-chip-text,
+html[data-privacy="true"] #grat-1,
+html[data-privacy="true"] #grat-2 {
+  filter: blur(6px);
+  transition: filter var(--dur-fast);
+  user-select: none;
+}
+
+html[data-privacy="true"] [data-sensitive="true"]:hover,
+html[data-privacy="true"] [data-sensitive="true"]:focus-within,
+html[data-privacy="true"] .privacy-blur:hover,
+html[data-privacy="true"] .privacy-blur:focus-within,
+html[data-privacy="true"] #grat-1:focus,
+html[data-privacy="true"] #grat-2:focus {
+  filter: none;
+}
+
+/* Reduced Motion (OS preference + explicit user setting) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 @media print {
   header,
+  .app-sidebar,
+  .right-panel,
   .no-print,
   .offline-bar,
   .bottom-dock,
-  .more-menu {
+  .more-menu,
+  .sheet-bg,
+  .search-overlay-bg,
+  .undo-banner {
     display: none !important;
   }
 
   body {
     background: #fff;
     padding-bottom: 0;
+  }
+
+  .app-shell {
+    display: block !important;
   }
 
   .card {

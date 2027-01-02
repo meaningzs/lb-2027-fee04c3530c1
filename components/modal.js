@@ -1,8 +1,10 @@
 /**
- * Life Board OS — Shared Drawer Modal Component
+ * Life Board OS — Shared Drawer Modal Component (STEP 04)
+ * Accessible focus return, ESC close, backdrop click close, internal scroll.
  */
 
 let modalBound = false;
+let lastFocusedEl = null;
 
 export function initModal() {
   if (typeof document === "undefined" || modalBound) return;
@@ -24,6 +26,7 @@ export function initModal() {
 export function openModal({ title = "상세", bodyHtml = "", onOpen = null } = {}) {
   if (typeof document === "undefined") return;
   initModal();
+  lastFocusedEl = document.activeElement;
   const titleEl = document.getElementById("modal-title");
   const bodyEl = document.getElementById("modal-body");
   const bgEl = document.getElementById("modal-bg");
@@ -32,6 +35,8 @@ export function openModal({ title = "상세", bodyHtml = "", onOpen = null } = {
   if (bgEl) {
     bgEl.classList.add("open");
     bgEl.setAttribute("aria-hidden", "false");
+    const closeBtn = bgEl.querySelector("button");
+    if (closeBtn) closeBtn.focus();
   }
   if (typeof onOpen === "function" && bodyEl) {
     onOpen(bodyEl);
@@ -44,5 +49,9 @@ export function closeModal() {
   if (bgEl) {
     bgEl.classList.remove("open");
     bgEl.setAttribute("aria-hidden", "true");
+  }
+  if (lastFocusedEl && typeof lastFocusedEl.focus === "function" && document.contains(lastFocusedEl)) {
+    lastFocusedEl.focus();
+    lastFocusedEl = null;
   }
 }

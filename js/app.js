@@ -1,9 +1,10 @@
 /**
- * Life Board OS — Main Application Entry Point (ES Module)
- * Orchestrates state, routing, API/sync, shared UI components, and all screen modules.
+ * Life Board OS — Main Application Entry Point (ES Module, STEP 04)
+ * Orchestrates state, routing, API/sync, 18 shared UI components, PC 3-column layout,
+ * 5-slot mobile dock, keyboard shortcuts, accessibility & personalization preferences.
  */
 
-import { APP_FONTS, APP_VERSION, LS_FONT, LS_THEME } from "./config.js";
+import { APP_FONTS, APP_VERSION, FONT_SIZE_OPTIONS, LS_FONT, LS_THEME } from "./config.js";
 import { configureApiHooks, normalizeError } from "./api.js";
 import { getRaw, setRaw } from "./storage.js";
 import { store } from "./state.js";
@@ -23,7 +24,38 @@ import {
 import { createRouter } from "./router.js";
 import { showSkeleton } from "../components/cards.js";
 import { closeModal, initModal } from "../components/modal.js";
-import { bindMobileSwipe, renderNavigation, updateActiveNav } from "../components/navigation.js";
+import {
+  bindMobileSwipe,
+  openMobileGroupSheet,
+  openPlannedNotice,
+  renderNavigation,
+  updateActiveNav,
+} from "../components/navigation.js";
+import {
+  closeBottomSheet,
+  dismissUndoBanner,
+  initOverlays,
+  openBottomSheet,
+  openConfirmDialog,
+  showUndoBanner,
+} from "../components/overlay.js";
+import {
+  applyQuickAddRecent,
+  openQuickAddSheet,
+  setQuickAddTheme,
+  submitQuickAddSheet,
+} from "../components/quick-add.js";
+import {
+  renderRightPanel,
+  selectRightCalendarDate,
+  shiftRightCalendarMonth,
+} from "../components/right-panel.js";
+import {
+  closeSearchOverlay,
+  initSearchOverlay,
+  isSearchOverlayOpen,
+  openSearchOverlay,
+} from "../components/search-overlay.js";
 import { openSyncStatusModal, renderHeaderSyncStatus } from "../components/sync-status.js";
 import { toast } from "../components/toast.js";
 import {
@@ -58,10 +90,7 @@ function ensureExternalFontStylesheet() {
   link.id = "lb-google-fonts";
   link.rel = "stylesheet";
   link.href = GOOGLE_FONTS_HREF;
-  link.onerror = () => {
-    // Graceful fallback to local/system fonts without breaking UI
-    link.remove();
-  };
+  link.onerror = () => link.remove();
   document.head.appendChild(link);
 }
 
@@ -79,10 +108,7 @@ export function setAppFont(key) {
 export function initTheme() {
   if (typeof document === "undefined") return;
   let t = getRaw(LS_THEME);
-  if (!t) {
-    const h = new Date().getHours();
-    t = h >= 19 || h < 6 ? "dark" : "light";
-  }
+  if (!t) t = "light"; // Fixed v3.7 warm cream default unless user chose dark
   document.documentElement.dataset.theme = t;
 }
 
@@ -91,6 +117,109 @@ export function toggleTheme() {
   const cur = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = cur;
   setRaw(LS_THEME, cur);
+  toast(cur === "dark" ? "🌙 다크 모드로 전환했습니다." : "☀️ 라이트 모드로 전환했습니다.", "info");
+}
+
+export function applyAccessibilityPrefs(prefs = store.getState().prefs) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.dataset.fontSize = FONT_SIZE_OPTIONS.some((o) => o.value === prefs.fontSize) ? prefs.fontSize : "md";
+  root.dataset.privacy = prefs.privacyMode ? "true" : "false";
+  root.dataset.reducedMotion = prefs.reducedMotion ? "true" : "false";
+
+  const isWide = typeof window === "undefined" || window.innerWidth >= 1280;
+  if (isWide) {
+    root.classList.toggle("right-panel-collapsed", prefs.rightPanelOpen === false);
+    root.classList.remove("right-panel-drawer-open");
+  }
+
+  const privBtn = document.getElementById("privacy-toggle-btn");
+  if (privBtn) {
+    privBtn.setAttribute("aria-pressed", prefs.privacyMode ? "true" : "false");
+    privBtn.classList.toggle("btn-pri", Boolean(prefs.privacyMode));
+  }
+  const sidePrivBtn = document.getElementById("sidebar-privacy-btn");
+  if (sidePrivBtn) {
+    sidePrivBtn.classList.toggle("btn-pri", Boolean(prefs.privacyMode));
+  }
+  const rpBtn = document.getElementById("right-panel-toggle-btn");
+  if (rpBtn) {
+    const openNow = isWide ? prefs.rightPanelOpen !== false : root.classList.contains("right-panel-drawer-open");
+    rpBtn.setAttribute("aria-expanded", openNow ? "true" : "false");
+  }
+}
+
+export function setFontSizePref(size) {
+  if (!FONT_SIZE_OPTIONS.some((o) => o.value === size)) return;
+  store.savePrefs({ fontSize: size });
+  applyAccessibilityPrefs();
+  const opt = FONT_SIZE_OPTIONS.find((o) => o.value === size);
+  toast(`🔠 글자 크기: ${opt ? opt.label : size}`, "info");
+}
+
+export function cycleFontSize() {
+  const cur = store.getState().prefs.fontSize || "md";
+  const idx = FONT_SIZE_OPTIONS.findIndex((o) => o.value === cur);
+  const next = FONT_SIZE_OPTIONS[(idx + 1) % FONT_SIZE_OPTIONS.length];
+  setFontSizePref(next.value);
+}
+
+export function togglePrivacyMode() {
+  const next = !store.getState().prefs.privacyMode;
+  store.savePrefs({ privacyMode: next });
+  applyAccessibilityPrefs();
+  toast(next ? "👁️ 개인정보 가리기를 켰습니다." : "👁️ 개인정보 가리기를 껐습니다.", "info");
+}
+
+export function toggleReducedMotion() {
+  const next = !store.getState().prefs.reducedMotion;
+  store.savePrefs({ reducedMotion: next });
+  applyAccessibilityPrefs();
+  toast(next ? "🧘 애니메이션 감소를 켰습니다." : "✨ 기본 애니메이션을 켰습니다.", "info");
+}
+
+export function toggleFavoriteModule(moduleId) {
+  store.toggleFavorite(moduleId);
+  renderNavigation((tab, opts) => switchTab(tab, opts));
+}
+
+function setDrawerBackdrop(open) {
+  const bd = document.getElementById("drawer-backdrop");
+  if (!bd) return;
+  bd.classList.toggle("open", open);
+  bd.setAttribute("aria-hidden", open ? "false" : "true");
+}
+
+export function closeSideDrawers() {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.remove("sidebar-drawer-open", "right-panel-drawer-open");
+  setDrawerBackdrop(false);
+}
+
+export function toggleMenu() {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  const willOpen = !root.classList.contains("sidebar-drawer-open");
+  root.classList.remove("right-panel-drawer-open");
+  root.classList.toggle("sidebar-drawer-open", willOpen);
+  setDrawerBackdrop(willOpen);
+}
+
+export function toggleRightPanel() {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  const isWide = typeof window !== "undefined" && window.innerWidth >= 1280;
+  if (isWide) {
+    const nextOpen = store.getState().prefs.rightPanelOpen === false;
+    store.savePrefs({ rightPanelOpen: nextOpen });
+    applyAccessibilityPrefs();
+  } else {
+    const willOpen = !root.classList.contains("right-panel-drawer-open");
+    root.classList.remove("sidebar-drawer-open");
+    root.classList.toggle("right-panel-drawer-open", willOpen);
+    setDrawerBackdrop(willOpen);
+    applyAccessibilityPrefs();
+  }
 }
 
 export function updateOnlineBar() {
@@ -98,17 +227,14 @@ export function updateOnlineBar() {
   const bar = document.getElementById("offline-bar");
   const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
   if (bar) bar.classList.toggle("show", isOffline);
-  const dot = document.getElementById("status-dot");
-  if (dot) {
-    dot.className = "status-dot" + (isOffline ? " off" : "");
-    if (dot.parentElement) dot.parentElement.title = `${APP_VERSION} · ${isOffline ? "오프라인" : "온라인"}`;
-  }
+  ["status-dot", "sidebar-status-dot"].forEach((id) => {
+    const dot = document.getElementById(id);
+    if (dot) {
+      dot.className = "status-dot" + (isOffline ? " off" : "");
+      if (dot.parentElement) dot.parentElement.title = `${APP_VERSION} · ${isOffline ? "오프라인" : "온라인"}`;
+    }
+  });
   renderHeaderSyncStatus(store);
-}
-
-export function toggleMenu() {
-  const el = document.getElementById("main-tabs");
-  if (el) el.classList.toggle("open");
 }
 
 export async function promptInstall() {
@@ -125,14 +251,17 @@ function renderCurrent() {
   const state = store.getState();
   updateActiveNav(state.currentTab);
   renderScreen(state.currentTab);
+  renderRightPanel();
   updateOnlineBar();
 }
 
 const router = createRouter({
   storeInstance: store,
   onRouteChange: (tab, { silentSync }) => {
+    closeSideDrawers();
     updateActiveNav(tab);
     renderScreen(tab);
+    renderRightPanel();
     if (!silentSync) triggerBackgroundSync();
   },
 });
@@ -158,6 +287,65 @@ function initGlobalErrorHandling() {
     }
     toast(`⚠️ 처리되지 않은 요청 오류: ${err.message}`, "error");
   });
+}
+
+function bindKeyboardShortcuts() {
+  if (typeof document === "undefined") return;
+  document.addEventListener("keydown", (e) => {
+    const key = String(e.key || "").toLowerCase();
+    const isMeta = e.metaKey || e.ctrlKey;
+    if (isMeta && key === "k") {
+      e.preventDefault();
+      if (isSearchOverlayOpen()) closeSearchOverlay();
+      else openSearchOverlay();
+      return;
+    }
+    if (e.altKey && !isMeta && key === "n") {
+      e.preventDefault();
+      openQuickAddSheet();
+      return;
+    }
+    if (e.altKey && !isMeta && key === "p") {
+      e.preventDefault();
+      togglePrivacyMode();
+      return;
+    }
+    if (e.altKey && !isMeta && key === "d") {
+      e.preventDefault();
+      toggleTheme();
+      return;
+    }
+    if (e.key === "Escape") {
+      if (isSearchOverlayOpen()) closeSearchOverlay();
+      const g = document.getElementById("gear-menu");
+      if (g && g.classList.contains("open")) g.classList.remove("open");
+      closeSideDrawers();
+    }
+  });
+}
+
+function bindViewportAndKeyboardSafety() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const updateViewport = () => {
+    const vv = window.visualViewport;
+    if (vv) {
+      document.documentElement.style.setProperty("--vvh", `${Math.round(vv.height)}px`);
+      const isKb = window.innerWidth <= 640 && vv.height < window.innerHeight * 0.75;
+      document.documentElement.classList.toggle("kb-open", isKb);
+    } else {
+      document.documentElement.style.setProperty("--vvh", "100dvh");
+      document.documentElement.classList.remove("kb-open");
+    }
+    applyAccessibilityPrefs();
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateViewport);
+  }
+  window.addEventListener("resize", () => {
+    updateViewport();
+    updateActiveNav(store.getState().currentTab);
+  });
+  updateViewport();
 }
 
 function bindPwaAndConnectivity() {
@@ -188,6 +376,7 @@ function bindPwaAndConnectivity() {
     await flushPendingQueue();
     await flushUnifiedQueue();
     renderHeaderSyncStatus(store);
+    renderRightPanel();
   });
 
   window.addEventListener("offline", () => {
@@ -201,9 +390,10 @@ function bindPwaAndConnectivity() {
     }
   });
 
-  window.addEventListener("resize", () => {
-    updateActiveNav(store.getState().currentTab);
-  });
+  const bd = document.getElementById("drawer-backdrop");
+  if (bd) {
+    bd.addEventListener("click", closeSideDrawers);
+  }
 }
 
 function exposeCompatibilityGlobals() {
@@ -228,6 +418,9 @@ function exposeCompatibilityGlobals() {
   };
   w.switchTab = switchTab;
   w.render = renderCurrent;
+  w.renderRightPanel = renderRightPanel;
+  w.shiftRightCalendarMonth = shiftRightCalendarMonth;
+  w.selectRightCalendarDate = selectRightCalendarDate;
   w.renderHeaderSyncStatus = () => renderHeaderSyncStatus(store);
   w.openSyncStatusModal = () => openSyncStatusModal(store);
   w.acceptServerConflict = (sourceKey, recordId) => {
@@ -252,9 +445,28 @@ function exposeCompatibilityGlobals() {
   w.setManualProgress = setManualProgress;
   w.toggleTheme = toggleTheme;
   w.setAppFont = setAppFont;
+  w.setFontSizePref = setFontSizePref;
+  w.cycleFontSize = cycleFontSize;
+  w.togglePrivacyMode = togglePrivacyMode;
+  w.toggleReducedMotion = toggleReducedMotion;
+  w.toggleFavoriteModule = toggleFavoriteModule;
+  w.toggleRightPanel = toggleRightPanel;
   w.promptInstall = promptInstall;
   w.toggleMenu = toggleMenu;
   w.closeModal = closeModal;
+  w.openBottomSheet = openBottomSheet;
+  w.closeBottomSheet = closeBottomSheet;
+  w.openConfirmDialog = openConfirmDialog;
+  w.showUndoBanner = showUndoBanner;
+  w.dismissUndoBanner = dismissUndoBanner;
+  w.openQuickAddSheet = openQuickAddSheet;
+  w.setQuickAddTheme = setQuickAddTheme;
+  w.applyQuickAddRecent = applyQuickAddRecent;
+  w.submitQuickAddSheet = submitQuickAddSheet;
+  w.openSearchOverlay = openSearchOverlay;
+  w.closeSearchOverlay = closeSearchOverlay;
+  w.openPlannedNotice = openPlannedNotice;
+  w.openMobileGroupSheet = openMobileGroupSheet;
   w.toast = toast;
   bindAllModuleGlobals(w);
 }
@@ -263,7 +475,10 @@ export function bootApp() {
   initGlobalErrorHandling();
   initTheme();
   setAppFont(getRaw(LS_FONT) || "default");
+  applyAccessibilityPrefs();
   initModal();
+  initOverlays();
+  initSearchOverlay((tab, opts) => switchTab(tab, opts));
 
   configureApiHooks({
     onMissingConfig: () => openSettingsModal(),
@@ -273,6 +488,7 @@ export function bootApp() {
     render: renderCurrent,
     renderTab: (tabId) => {
       if (store.getState().currentTab === tabId) renderScreen(tabId);
+      renderRightPanel();
     },
     toast,
     openSettingsModal,
@@ -282,13 +498,15 @@ export function bootApp() {
   });
 
   configureSettingsHooks({
-    onNavRefresh: () => renderNavigation((tab) => switchTab(tab)),
+    onNavRefresh: () => renderNavigation((tab, opts) => switchTab(tab, opts)),
     onAppRender: renderCurrent,
   });
 
   exposeCompatibilityGlobals();
-  renderNavigation((tab) => switchTab(tab));
-  bindMobileSwipe((tab) => switchTab(tab));
+  renderNavigation((tab, opts) => switchTab(tab, opts));
+  bindMobileSwipe((tab, opts) => switchTab(tab, opts));
+  bindKeyboardShortcuts();
+  bindViewportAndKeyboardSafety();
   bindPwaAndConnectivity();
 
   applyMoodTheme(store.getState());

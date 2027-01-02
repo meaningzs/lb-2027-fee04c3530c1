@@ -1,14 +1,15 @@
 /**
- * Life Board OS — Shared SVG Charts & Visualizers
- * Fixes STEP 01 Insights 3-axis radar SVG text clipping ("Mandalart" -> "Man").
+ * Life Board OS — Shared SVG Charts & Visualizers (STEP 04)
+ * Harmonized with fixed v3.7 Peach/Cream/Sage/Gray palette.
+ * Preserves STEP 01/02 non-clipping 3-axis radar SVG viewBox.
  */
 
 import { esc, localDateStr, pctOf } from "../js/utils.js";
 
-export function sparkSvg(vals, color) {
+export function sparkSvg(vals, color = "var(--me)") {
   const mx = Math.max(1, ...vals);
   const pts = vals.map((v, i) => `${i * 9},${18 - (v / mx) * 16}`).join(" ");
-  return `<svg class="spark" width="58" height="20" viewBox="0 0 58 20" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
+  return `<svg class="spark" width="58" height="20" viewBox="0 0 58 20" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 
 export function ringsHtml(state) {
@@ -29,12 +30,12 @@ export function ringsHtml(state) {
     return `<circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--soft)" stroke-width="9"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(100, p) / 100)}" transform="rotate(-90 55 55)"/>`;
   };
 
-  return `<div class="rings"><svg width="110" height="110" viewBox="0 0 110 110" aria-label="3축 달성 링">${ring(48, meP, "#7d9b76")}${ring(36, manP, "#4f46e5")}${ring(24, mgP, "#d97706")}</svg>
+  return `<div class="rings"><svg width="110" height="110" viewBox="0 0 110 110" aria-label="3축 달성 링">${ring(48, meP, "var(--me)")}${ring(36, manP, "var(--manda)")}${ring(24, mgP, "var(--manage)")}</svg>
     <div style="font-size:.8rem;line-height:1.9"><div><b style="color:var(--me)">● Me</b> 오늘 기록 ${Math.round(meP)}%</div><div><b style="color:var(--manda)">● Mandalart</b> 평균 ${manP.toFixed(0)}%</div><div><b style="color:var(--manage)">● Manage</b> 습관 ${done}/${act.length}</div></div></div>`;
 }
 
 /**
- * 3-Axis Balance Radar SVG (STEP 02 fix: expanded viewBox 240x168 with safe anchors so no label clips).
+ * 3-Axis Balance Radar SVG (non-clipping viewBox 240x168, warm palette harmonized).
  */
 export function radarHtml(state) {
   const cache = state.cache || {};
@@ -56,7 +57,7 @@ export function radarHtml(state) {
     <svg viewBox="0 0 240 168" style="max-width:280px;width:100%;display:block;margin:auto" role="img" aria-label="Me ${Math.round(me)}, Mandalart ${man.toFixed(0)}, Manage ${Math.round(mg)}">
       <polygon points="${angs.map((a) => pt(100, a)).join(" ")}" fill="none" stroke="var(--border)" />
       <polygon points="${angs.map((a) => pt(50, a)).join(" ")}" fill="none" stroke="var(--border)" stroke-dasharray="2 2" opacity="0.6" />
-      <polygon points="${[pt(me, angs[0]), pt(man, angs[1]), pt(mg, angs[2])].join(" ")}" fill="rgba(79,70,229,.25)" stroke="#4f46e5" stroke-width="2" />
+      <polygon points="${[pt(me, angs[0]), pt(man, angs[1]), pt(mg, angs[2])].join(" ")}" fill="rgba(184,92,56,.22)" stroke="var(--manda)" stroke-width="2" />
       <text x="120" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="var(--me)">Me ${Math.round(me)}</text>
       <text x="232" y="154" text-anchor="end" font-size="11" font-weight="700" fill="var(--manda)">Mandalart ${man.toFixed(0)}</text>
       <text x="8" y="154" text-anchor="start" font-size="11" font-weight="700" fill="var(--manage)">Manage ${Math.round(mg)}</text>
@@ -65,14 +66,14 @@ export function radarHtml(state) {
 
 export function spectrumHtml(emotions = []) {
   const emos = [...emotions].slice(-60);
-  const cols = ["#7d9b76", "#f59e0b", "#ec4899", "#4f46e5", "#0891b2", "#94a3b8"];
+  const cols = ["#7D855A", "#C48A3B", "#B86642", "#8D5836", "#5E7484", "#8A8B92"];
   const spec = emos
     .map(
       (e, i) =>
         `<i title="${esc(String(e.Date).slice(0, 10))} ${esc(e.MoodAfter || "")}" style="background:${cols[i % 6]};opacity:${0.45 + Number(e.Satisfaction || 3) / 10}"></i>`
     )
     .join("");
-  return `<div class="card"><div class="card-hd"><span>감정·에너지 스펙트럼</span></div><div class="spectrum">${spec || '<i style="background:var(--soft)"></i>'}</div><div style="font-size:.72rem;color:var(--muted)">최근 기록의 기분 흐름이에요. 칸에 올리면 날짜·기분이 보여요.</div></div>`;
+  return `<div class="card"><div class="card-hd"><span>감정·에너지 스펙트럼</span></div><div class="spectrum">${spec || '<i style="background:var(--soft)"></i>'}</div><div style="font-size:.73rem;color:var(--muted)">최근 기록의 기분 흐름이에요. 칸에 올리면 날짜·기분이 보여요.</div></div>`;
 }
 
 export function heat9Html(state, themeNames = []) {
@@ -108,11 +109,11 @@ export function heat9Html(state, themeNames = []) {
             }
           }
           const alpha = 0.08 + (p / 100) * 0.85;
-          cells += `<button type="button" style="grid-row:${br * 3 + r + 1};grid-column:${bc * 3 + c + 1};background:linear-gradient(rgba(232,139,95,${alpha}),rgba(232,139,95,${alpha})),var(--soft);color:${p > 55 ? "#fff" : "var(--text)"}" class="${heatZoom === bi ? "inblock" : ""}" title="${esc(label)} ${Math.round(p)}%" onclick="toggleHeatZoom(${bi})">${esc(label)}</button>`;
+          cells += `<button type="button" style="grid-row:${br * 3 + r + 1};grid-column:${bc * 3 + c + 1};background:linear-gradient(rgba(223,130,86,${alpha}),rgba(223,130,86,${alpha})),var(--soft);color:${p > 55 ? "#FFFDF6" : "var(--text)"}" class="${heatZoom === bi ? "inblock" : ""}" title="${esc(label)} ${Math.round(p)}%" onclick="toggleHeatZoom(${bi})">${esc(label)}</button>`;
         }
       }
     }
   }
-  return `<div class="card"><div class="card-hd"><span>Mandalart 9×9 히트맵</span><span style="font-size:.72rem;color:var(--muted)">칸 클릭 = 블록 포커스 줌</span></div>
+  return `<div class="card"><div class="card-hd"><span>Mandalart 9×9 히트맵</span><span style="font-size:.73rem;color:var(--muted)">칸 클릭 = 블록 포커스 줌</span></div>
     <div class="heat9 ${heatZoom >= 0 ? "zoom" : ""}">${cells}</div></div>`;
 }

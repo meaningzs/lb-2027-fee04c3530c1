@@ -1,11 +1,11 @@
 /**
- * Life Board OS — Centralized Application State Management
- * Replaces ad-hoc global variables from monolithic index.html while keeping
- * full compatibility with existing storage keys and screen state persistence.
+ * Life Board OS — Centralized Application State Management (STEP 04)
+ * Preserves full compatibility with existing storage keys while adding
+ * STEP 04 personalization (card order/hide, favorites, recent inputs,
+ * font size, privacy mode, reduced motion, right panel state).
  */
 
 import {
-  ALL_SHEETS,
   DEFAULT_THEMES,
   LS_CACHE,
   LS_CFG,
@@ -16,11 +16,13 @@ import {
   LS_QUAD,
   LS_QUEUE,
   LS_QUICK,
+  LS_RECENT_INPUTS,
   LS_SYNC_META,
   LS_UI_STATE,
   LS_UNIFIED_CACHE,
   LS_UNIFIED_QUEUE,
   MODULE_DEFINITIONS,
+  TODAY_DEFAULT_CARD_ORDER,
   createEmptyCache,
 } from "./config.js";
 import {
@@ -38,10 +40,35 @@ import {
 } from "./storage.js";
 import { bindPrefsProvider, getDateParts, localDateStr, planYearFor } from "./utils.js";
 
+function normalizeRecentInputs(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item) => item && typeof item === "object" && String(item.text || "").trim())
+    .slice(0, 8)
+    .map((item) => ({
+      text: String(item.text).trim().slice(0, 120),
+      theme: String(item.theme || "").trim(),
+      at: String(item.at || ""),
+    }));
+}
+
+function normalizeCardOrder(order) {
+  const valid = new Set(TODAY_DEFAULT_CARD_ORDER);
+  const cleaned = Array.isArray(order) ? order.filter((id) => valid.has(id)) : [];
+  for (const id of TODAY_DEFAULT_CARD_ORDER) {
+    if (!cleaned.includes(id)) cleaned.push(id);
+  }
+  return cleaned;
+}
+
 function createInitialState(storage) {
   const migrationReport = runStorageMigrations(storage);
 
   const prefs = normalizePrefs(loadJson(LS_PREFS, null, storage));
+  prefs.todayCardOrder = normalizeCardOrder(prefs.todayCardOrder);
+  prefs.hiddenTodayCards = Array.isArray(prefs.hiddenTodayCards) ? prefs.hiddenTodayCards : [];
+  prefs.favorites = Array.isArray(prefs.favorites) ? prefs.favorites : ["today", "mandalart", "me"];
+
   const moduleFlags = normalizeModuleFlags(loadJson(LS_MODULES, null, storage));
   const uiState = loadJson(LS_UI_STATE, {}, storage) || {};
 
@@ -61,6 +88,7 @@ function createInitialState(storage) {
   const unifiedCacheRaw = loadJson(LS_UNIFIED_CACHE, {}, storage);
   const unifiedQueueRaw = loadJson(LS_UNIFIED_QUEUE, [], storage);
   const conflictsRaw = loadJson(LS_CONFLICTS, [], storage);
+  const recentInputs = normalizeRecentInputs(loadJson(LS_RECENT_INPUTS, [], storage));
 
   const today = localDateStr(new Date(), prefs.timezone);
   const nowParts = getDateParts(new Date(), prefs.timezone);
@@ -79,6 +107,7 @@ function createInitialState(storage) {
     unifiedPendingOps: Array.isArray(unifiedQueueRaw) ? unifiedQueueRaw : [],
     conflicts: Array.isArray(conflictsRaw) ? conflictsRaw : [],
     sourceSyncMap: syncMetaRaw.sourceSyncMap && typeof syncMetaRaw.sourceSyncMap === "object" ? syncMetaRaw.sourceSyncMap : {},
+    recentInputs,
 
     // Navigation & mobile/PC screen state
     currentTab: savedTab,
@@ -88,6 +117,8 @@ function createInitialState(storage) {
     showRecentLog: Boolean(uiState.showRecentLog),
     heatZoom: Number.isInteger(uiState.heatZoom) ? uiState.heatZoom : -1,
     scrollByTab: uiState.scrollByTab && typeof uiState.scrollByTab === "object" ? { ...uiState.scrollByTab } : {},
+    rightCalendarMonth: uiState.rightCalendarMonth || today.slice(0, 7),
+    rightSelectedDate: uiState.rightSelectedDate || today,
 
     // Mood & Capture input state
     selectedMoods,
@@ -227,10 +258,72 @@ export function createStore(customStorage) {
   }
 
   function savePrefs(nextPrefs) {
-    state.prefs = normalizePrefs({ ...state.prefs, ...nextPrefs });
+    const merged = normalizePrefs({ ...state.prefs, ...nextPrefs });
+    merged.todayCardOrder = normalizeCardOrder(merged.todayCardOrder);
+    merged.hiddenTodayCards = Array.isArray(merged.hiddenTodayCards) ? [...new Set(merged.hiddenTodayCards)] : [];
+    merged.favorites = Array.isArray(merged.favorites) ? [...new Set(merged.favorites)] : [];
+    state.prefs = merged;
     saveJson(LS_PREFS, state.prefs, customStorage);
     notify(["prefs"]);
     return state.prefs;
+  }
+
+  function addRecentInput(text, theme = "") {
+    const clean = String(text || "").trim().slice(0, 120);
+    if (!clean) return state.recentInputs;
+    const next = [
+      { text: clean, theme: String(theme || "").trim(), at: new Date().toISOString() },
+      ...(state.recentInputs || []).filter((x) => x.text !== clean),
+    ].slice(0, 8);
+    state.recentInputs = next;
+    saveJson(LS_RECENT_INPUTS, next, customStorage);
+    notify(["recentInputs"]);
+    return next;
+  }
+
+  function clearRecentInputs() {
+    state.recentInputs = [];
+    removeKey(LS_RECENT_INPUTS, customStorage);
+    notify(["recentInputs"]);
+  }
+
+  function isFavorite(moduleId) {
+    return (state.prefs.favorites || []).includes(moduleId);
+  }
+
+  function toggleFavorite(moduleId) {
+    const cur = new Set(state.prefs.favorites || []);
+    if (cur.has(moduleId)) cur.delete(moduleId);
+    else cur.add(moduleId);
+    return savePrefs({ favorites: [...cur] });
+  }
+
+  function moveTodayCard(cardId, direction) {
+    const order = normalizeCardOrder(state.prefs.todayCardOrder);
+    const idx = order.indexOf(cardId);
+    if (idx < 0) return order;
+    const nextIdx = Math.max(0, Math.min(order.length - 1, idx + (direction < 0 ? -1 : 1)));
+    if (nextIdx === idx) return order;
+    const copy = [...order];
+    const [item] = copy.splice(idx, 1);
+    copy.splice(nextIdx, 0, item);
+    savePrefs({ todayCardOrder: copy });
+    return copy;
+  }
+
+  function setTodayCardHidden(cardId, hidden) {
+    const cur = new Set(state.prefs.hiddenTodayCards || []);
+    if (hidden) cur.add(cardId);
+    else cur.delete(cardId);
+    savePrefs({ hiddenTodayCards: [...cur] });
+    return [...cur];
+  }
+
+  function resetTodayLayout() {
+    return savePrefs({
+      todayCardOrder: [...TODAY_DEFAULT_CARD_ORDER],
+      hiddenTodayCards: [],
+    });
   }
 
   function setModuleEnabled(moduleId, enabled) {
@@ -258,6 +351,8 @@ export function createStore(customStorage) {
         showRecentLog: state.showRecentLog,
         heatZoom: state.heatZoom,
         scrollByTab: state.scrollByTab,
+        rightCalendarMonth: state.rightCalendarMonth,
+        rightSelectedDate: state.rightSelectedDate,
       },
       customStorage
     );
@@ -271,6 +366,7 @@ export function createStore(customStorage) {
     removeKey(LS_UNIFIED_CACHE, customStorage);
     removeKey(LS_UNIFIED_QUEUE, customStorage);
     removeKey(LS_CONFLICTS, customStorage);
+    removeKey(LS_RECENT_INPUTS, customStorage);
     state.cfg = { apiUrl: "", token: "", lastSync: "" };
     state.cache = createEmptyCache();
     state.pendingQueue = [];
@@ -278,10 +374,11 @@ export function createStore(customStorage) {
     state.unifiedPendingOps = [];
     state.conflicts = [];
     state.sourceSyncMap = {};
+    state.recentInputs = [];
     state.habitState = { habits: [], history: [], loaded: false, loading: false, error: "", busyId: "" };
     state.plannerState = { data: null, loaded: false, error: "", loading: false };
     state.syncState = { syncing: false, lastError: "", failedSheets: [], lastSuccessAt: null, authRequired: false, partialSuccess: false };
-    notify(["cfg", "cache", "pendingQueue", "habitState", "plannerState", "syncState"]);
+    notify(["cfg", "cache", "pendingQueue", "recentInputs", "habitState", "plannerState", "syncState"]);
   }
 
   // Domain selectors
@@ -359,6 +456,13 @@ export function createStore(customStorage) {
     saveMoodState,
     saveQuickDefault,
     savePrefs,
+    addRecentInput,
+    clearRecentInputs,
+    isFavorite,
+    toggleFavorite,
+    moveTodayCard,
+    setTodayCardHidden,
+    resetTodayLayout,
     setModuleEnabled,
     persistUiState,
     resetLocalData,

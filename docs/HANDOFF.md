@@ -1,47 +1,43 @@
-# Handoff — Life Board OS (STEP 03 → STEP 04)
+# Handoff — Life Board OS (STEP 04 → STEP 05)
 
 - **최종 갱신:** 2027-01-02
-- **작업 브랜치:** `dev/life-board-os` (프로덕션 `main` @ `9bb3b22e1a00c26c639cc02064bc19ac8fe839c4` 무변경)
-- **STEP 03 착수 전 Git 번들 백업 (Git 외부):** `/home/antigravity/backups/life-board-os-step03-pre/lb-2027-step03-pre.bundle`
+- **작업 브랜치:** `dev/life-board-os` (프로덕션 `main` @ `9bb3b22e1a00c26c639cc02064bc19ac8fe839c4` 및 `v3.7`/`backup/v3.7` 무변경)
+- **STEP 04 착수 전 Git 번들 백업 (Git 외부):** `/home/antigravity/backups/life-board-os-step04-pre/lb-2027-step04-pre.bundle`
 
 ---
 
-## 1. 직전 단계 완료 요약 (STEP 03)
+## 1. 직전 단계 완료 요약 (STEP 04)
 
-1. **Data Source Registry 구축 (`js/data-registry.js`, `apps-script/DataSourceRegistry.gs`):**
-   - 총 35개 원본(기존 Life Board 15탭 + 채점표 2탭 + 건강 트래커 7탭 + 재정 플래너 5탭 + 의상 플래너 2탭 + 2026 만다라트 3탭 + 2027 마스터플랜 Docs 1건 + 비활성 중복 참고 1건)을 필수 15개 메타 필드로 통합 관리.
-   - 실제 Google Sheets API(읽기 전용)로 모든 `sheetId`, `headerRow`/`dataStartRow`(예: 2026 채점표 Row 3 헤더), 수식 열(`formulaFields`)을 검증하여 반영.
-2. **Apps Script v4.0 통합 API & 무결성 엔진 구현 (`apps-script/*.gs`):**
-   - 12개 표준 액션(`bootstrap`, `listRecords`, `getRecord`, `createRecord`, `updateRecord`, `archiveRecord`, `restoreRecord`, `getChanges`, `getDashboardSummary`, `batchRead`, `batchWrite`, `getSyncStatus`) + 기존 v2.1–v3.5 호환 계층(`LegacyCompat.gs`) 구현.
-   - 임의 시트명/스프레드시트 ID/범위 차단 보안 게이트, 비공개 Script Properties, UUID `recordId`, `operationId` 중복 방지, `version` 409 동시 수정 충돌 감지, `LockService`, 숨김 메타 탭(`_LB_RECORD_META`, `_LB_OP_LOG`), 수식 열/셀 보호, 날짜·숫자 서식 보존, 부분 실패 복구 및 원자 롤백 구현.
-3. **중복 데이터 대조 & 2027 마스터플랜 파서 (`js/dedup-reconciler.js`, `js/masterplan-parser.js`):**
-   - 운동 기록 9열 복합키 dry-run 대조기(멀티세트 보존·불확실 행 충돌 격리·격리 사본 시험 병합) 구현.
-   - `2027 갓생 마스터플랜` 10개 섹션 66개 목표 후보 추출 + 템플릿 샘플 감지 시 전원 `PENDING_REVIEW` 보류 규칙 구현.
-4. **프론트엔드 통합 클라이언트 & 9단계 동기화 상태 UI (`js/unified-client.js`, `js/sync-state.js`, `components/sync-status.js`):**
-   - 정상, 동기화 중, 부분 성공, 오프라인, 저장 대기, 인증 필요, 충돌 발생, 동기화 실패, 마지막 성공 시각 구분 표시 + 헤더 상태 배지 + 원본 레지스트리/충돌/대기열 상세 모달 + Settings 연동 + PWA `sw.js` (`lifeboard-pwa-v32`) 갱신.
-5. **격리 자동화 검증 완료:**
-   - `node --test tests/unit/*.test.mjs`: **35 / 35 PASS** (실제 `.gs` 코드 VM 실행 + 전 5개 스프레드시트 도메인 CRUD/보관/복원 + 수식 셀 100% 무손상 확인)
-   - `node tests/e2e/browser_regression.mjs`: **PASS** (Desktop `1280×800` + Mobile `390×844`, 콘솔 에러 0건, 가로 넘침 0px)
+1. **v3.7 고정 테마 기반 디자인 시스템 구축 (`css/{tokens,base,themes,layout,components,responsive}.css`, `docs/DESIGN_SYSTEM.md`):**
+   - `#FFC6AC`, `#FFF6DC`, `#C4C1A4`, `#9E9FA5` 4색 팔레트를 기본 테마로 고정하고 라이트(`5.27:1+`)·다크(`7.27:1+`) WCAG AA 이상 대비 확보.
+2. **PC 3단 · 태블릿 · 모바일 5슬롯 반응형 레이아웃 (`index.html`, `components/navigation.js`, `components/right-panel.js`, `js/app.js`):**
+   - PC 좌측 사이드바(도또 프로필, 통합 검색 `⌘K`, Quick Add, 즐겨찾기, 활성 11모듈, 정직한 `준비 중` 7모듈) + 중앙 메인 + 접이식 우측 요약 패널(미니 캘린더, 진행률, 오늘의 습관, 예정 일정, 관련 요약 카드).
+   - 모바일 5슬롯 하단 도크(`Today`, `Plan`, `＋`, `Life`, `Me`)와 하위 바텀 시트로 기존 11개 전 기능 접근, 44px+ 터치 영역, 안전 영역, `visualViewport` 키보드 대응.
+3. **18종 공통 UI 컴포넌트 & 사용자 편의 12종 (`components/{cards,calendar,charts,kanban,modal,overlay,quick-add,search-overlay,right-panel,toast}.js`):**
+   - KPI Card, Progress Card, Habit Grid, Calendar, Weekly Timeline, Kanban, Chart Card, Quick Add Sheet, Search Overlay, Filter Chips, Modal, Bottom Sheet, Confirmation Dialog, Toast, Undo Banner, Empty State, Error State, Skeleton Loader.
+   - Today 카드 순서 변경·숨기기(Undo Banner), 즐겨찾기, 최근 입력값, 다크 모드, 글자 크기 4단계, 개인정보 가리기(`Alt+P`), 긴 표 모바일 카드 전환, 키보드 단축키, 애니메이션 감소 설정 적용 및 `sw.js` (`lifeboard-pwa-v33`) 갱신.
+4. **6개 해상도 자동·시각 검수 완료 (`tests/e2e/step04_ui_audit.mjs`, `docs/screenshots/step04/`):**
+   - 시각 검수로 모바일 상단 브랜드-아이콘 겹침, PC 불필요 햄버거 버튼, 태블릿 제목 줄임표, 모바일 KPI 카드 밀도 4건을 발견·수정하고 재캡처 완료.
+   - `node --test tests/unit/*.test.mjs` (**40/40 PASS**), `browser_regression.mjs` (**PASS**), `step04_ui_audit.mjs` (**PASS**).
 
 ---
 
 ## 2. BLOCKED / NOT TESTED 항목
 
-1. **[BLOCKED] 운영 Apps Script 최신 소스(v3.4/v3.5) 확보 및 운영 배포:**
-   - 컨테이너 바인딩 Apps Script는 API로 소스 추출 불가. 기존 운영 스크립트를 교체·배포하지 않았으며, 사용자가 수동 백업/추출 후 v3.5 전용 모드(`save_reflection`, `save_vision`, `save_photo`, `get_photo_data`, `switch_mandalart_year`, `sync_goals`, `import_goals`, `link_goal`, `set_goal_progress`, `insights`, `yearbook`)를 병합 검증한 뒤 테스트 배포 → 운영 배포 순으로 전환해야 함.
-2. **[NOT TESTED] 실제 운영 토큰 및 격리된 실제 Google Sheets 사본 대상 라이브 배포 테스트:**
-   - 운영 토큰 미보유 및 운영 원본 보호 원칙에 따라 실제 Google 서버 실행은 미실행.
-3. **[사용자 결정 필요]:**
-   - 운동 기록 SSOT(`건강 되찾기 습관 트래커`) 확정 및 `근력·유산소 운동 기록` 보관/격리 방식 선택.
-   - 운영 스프레드시트 6종 타임존(`Asia/Seoul`) 통일 시점 결정.
-   - `2027 갓생 마스터플랜` 템플릿 샘플 내용 개인화 여부 및 목표 후보 확정.
+1. **[BLOCKED] 운영 Apps Script 최신 소스(v3.4/v3.5) 확보 및 운영 배포:** 컨테이너 바인딩 제한 유지. 운영 배포 미실행.
+2. **[NOT TESTED] 실제 운영 토큰·실제 Google Sheets/Drive 라이브 검증:** 운영 원본 무변경 원칙 유지.
+3. **[NOT TESTED] 실물 모바일 기기 물리 키보드·제스처 수동 확인:** 헤드리스 Chrome 모바일 에뮬레이션으로 검증 완료; 실제 기기 확인은 최종 검수 단계에서 수행.
+4. **[미구현 모듈]:** `Tasks`, `Projects`, `Health`, `Finance`, `Style`, `Academic`, `Knowledge`, `RPG`는 현재 사이드바·모바일 시트에 `준비 중` 상태로 정직 표시 중.
 
 ---
 
-## 3. 다음 단계 (STEP 04) 착수 가이드
+## 3. 다음 단계 (STEP 05) 착수 가이드
 
 - 기준 브랜치: `dev/life-board-os` 최신 커밋
-- 착수 전 확인 명령: `node --test tests/unit/*.test.mjs && node tests/e2e/browser_regression.mjs`
+- 착수 전 확인 명령:
+  ```bash
+  node --test tests/unit/*.test.mjs && node tests/e2e/browser_regression.mjs && node tests/e2e/step04_ui_audit.mjs
+  ```
 - 우선 과제:
-  1. 통합 데이터 계층(`js/unified-client.js`, `js/data-registry.js`)을 활용하는 핵심 도메인 UI 모듈 순차 구현 (`Fitness OS`, `Finance OS`, `Style OS`, `Tasks & Projects`, `Today Dashboard` 공유 요약 위젯 등).
-  2. 사용자가 운영 Apps Script v3.5 소스 또는 격리 테스트 배포 URL/토큰을 제공하는 경우, `LegacyCompat.gs` 잔여 모드 병합 및 라이브 사본 통합 테스트 수행.
+  1. `docs/DESIGN_SYSTEM.md`와 18종 공통 UI 컴포넌트, STEP 03 통합 데이터 계층(`js/unified-client.js`, `js/data-registry.js`)을 사용하여 핵심 신규 OS 모듈(`Today Dashboard 고도화`, `Task & Project Manager`, `Fitness OS & Nutrition`, `Finance OS`, `Style OS` 등)을 단계적으로 구현하고 사이드바 `준비 중` 슬롯을 실제 활성 모듈로 승격.
+  2. 모든 신규 모듈도 v3.7 고정 4색 팔레트, 44px 터치 영역, `data-sensitive` 개인정보 가리기, 모바일 카드 테이블 규칙을 준수.

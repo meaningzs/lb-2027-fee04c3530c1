@@ -1,14 +1,14 @@
 /**
- * Life Board OS — Insights Module
- * Includes recent 7-day time report, Insights generator, activity time slots,
- * sheet Insights list, fixed 3-axis balance radar, and timezone-safe grass heatmap.
+ * Life Board OS — Insights Module (STEP 04)
+ * Includes recent 7-day time report, Weekly Timeline, Insights generator,
+ * activity time slots, sheet Insights list, fixed 3-axis balance radar, and grass heatmap.
  */
 
 import { apiPost, normalizeError, readSheet } from "../../js/api.js";
 import { store } from "../../js/state.js";
 import { addDaysToDateStr, esc, formatDate, formatMinutes, localDateStr } from "../../js/utils.js";
-import { renderEmptyState } from "../../components/cards.js";
-import { grassHtml } from "../../components/calendar.js";
+import { renderChartCard, renderEmptyState } from "../../components/cards.js";
+import { grassHtml, renderWeeklyTimeline } from "../../components/calendar.js";
 import { radarHtml } from "../../components/charts.js";
 import { toast } from "../../components/toast.js";
 
@@ -69,7 +69,7 @@ function renderWeeklyTimeCard(state) {
             )
             .join("")}`
     }
-    <div style="font-size:.72rem;color:var(--muted);margin-top:8px;">과거 기록은 기본값으로 채워진 소요시간이 섞여 있을 수 있어요. 칩으로 기록한 것부터 정확해져요.</div>
+    <div style="font-size:.73rem;color:var(--muted);margin-top:8px;">과거 기록은 기본값으로 채워진 소요시간이 섞여 있을 수 있어요. 칩으로 기록한 것부터 정확해져요.</div>
   </div>`;
 }
 
@@ -100,6 +100,18 @@ export function renderInsights() {
   const maxS = Math.max(1, ...Object.values(slots));
   const avgSat = emos.length ? (emos.reduce((s, e) => s + Number(e.Satisfaction || 0), 0) / emos.length).toFixed(2) : "-";
 
+  const timelineItems = acts.map((a) => ({
+    date: String(a.Date || "").slice(0, 10),
+    time: String(a.Time || "").slice(0, 5),
+    title: a.Action || a.Category || "활동",
+  }));
+
+  const weeklyTimelineCard = `<div class="full-span">${renderChartCard({
+    title: "🗓 최근 7일 주간 타임라인",
+    period: "최근 7일",
+    chartHtml: renderWeeklyTimeline({ items: timelineItems, timeZone: state.prefs.timezone }),
+  })}</div>`;
+
   el.innerHTML = `
     ${renderWeeklyTimeCard(state)}
     <div class="card">
@@ -110,6 +122,7 @@ export function renderInsights() {
         <div class="stat"><div class="stat-k">리포트</div><div class="stat-v" style="color:var(--pri)">${(state.cache.Insights || []).length}건</div></div>
       </div>
     </div>
+    ${weeklyTimelineCard}
     <div class="g2 full-span">
       <div class="card"><div class="card-hd"><span>⏰ 활동 시간대</span></div>
         ${
@@ -128,7 +141,7 @@ export function renderInsights() {
             .slice(0, 5)
             .map(
               (r) =>
-                `<div class="item-row"><div><span class="pill p-pri">${esc(r.PeriodType)}</span> <strong>${esc(r.PeriodLabel)}</strong><div style="font-size:.76rem;color:var(--muted)">${esc(r.Summary)}</div></div></div>`
+                `<div class="item-row"><div><span class="pill p-pri">${esc(r.PeriodType)}</span> <strong>${esc(r.PeriodLabel)}</strong><div style="font-size:.76rem;color:var(--muted)" data-sensitive="true">${esc(r.Summary)}</div></div></div>`
             )
             .join("") || renderEmptyState({ title: "생성된 리포트가 없어요." })
         }

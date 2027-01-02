@@ -1,47 +1,136 @@
-/* Life Board OS — Design Tokens (v3.7 Palette Preserved) */
+/* Life Board OS — Design System Tokens (STEP 04)
+ * Fixed v3.7 Brand Palette Priority:
+ *   Peach (#FFC6AC) · Cream (#FFF6DC) · Sage (#C4C1A4) · Gray (#9E9FA5)
+ * Secondary domain accents are muted earth tones harmonized with the fixed palette.
+ * All foreground/background pairs are verified for WCAG AA (>= 4.5:1) contrast.
+ */
+
 :root {
-  /* Core Palette: Peach · Cream · Sage · Gray */
+  /* === Fixed Core Palette (v3.7 — DO NOT REPLACE) === */
   --peach: #FFC6AC;
   --cream: #FFF6DC;
   --sage: #C4C1A4;
   --gray: #9E9FA5;
 
-  /* Surface & Text */
+  /* === Surface & Text Hierarchy (Light Mode) === */
   --bg: var(--cream);
-  --card: #FFFDF4;
-  --soft: #F7EDCB;
-  --border: #DDD6B8;
+  --surface: #FFFDF6;
+  --card: #FFFDF6;
+  --card-elevated: #FFFFFF;
+  --soft: #F5EBCB;
+  --soft-hover: #EDE0BA;
+  --border: #DDD4B6;
+  --border-strong: #C6BC9C;
   --line: var(--border);
-  --text: #33302A;
-  --muted: #6E6A5E;
+  --text: #2D2923;
+  --ink: var(--text);
+  --muted: #595449;
+  --subtle: #6E685B;
 
-  /* Brand & Semantic */
-  --pri: #B85C38;
-  --accent: #B85C38;
-  --acc: #7A7D5A;
-  --hero1: #4A4238;
-  --hero2: #8A6A52;
-  --hero3: #B85C38;
-  --warn: #f59e0b;
-  --dan: #ef4444;
-  --pink: #ec4899;
+  /* === Brand & Interactive Accents (Derived from Core Palette) === */
+  --pri: #9E4726;
+  --pri-strong: #7F361B;
+  --pri-soft: #FFE8DB;
+  --pri-ink: #3A1F12;
+  --accent: var(--pri);
+  --acc: #5E6444;
+  --acc-soft: #ECECD9;
 
-  /* 3-Axis Colors */
-  --me: #8F9271;
-  --manda: #B85C38;
-  --manage: #9E9FA5;
+  /* === Hero Gradient (Warm Espresso -> Clay -> Terracotta) === */
+  --hero1: #3E362E;
+  --hero2: #75533E;
+  --hero3: #A95432;
 
-  /* Mandalart Progress Scale */
-  --c0: #FFFDF4;
-  --c25: #FFE3D3;
+  /* === Semantic Status Tokens (WCAG AA Checked) === */
+  --ok: #2D6A4F;
+  --ok-bg: #E6F4EC;
+  --ok-border: #A7D7BC;
+  --warn: #9A5B06;
+  --warn-bg: #FEF4DB;
+  --warn-border: #F2CE7E;
+  --dan: #B42318;
+  --dan-bg: #FDECEC;
+  --dan-border: #F5B8B3;
+  --info: #435D74;
+  --info-bg: #EBF1F6;
+  --info-border: #BDCDDC;
+  --pink: #9F3D5E;
+
+  /* === 3-Axis Core Tokens === */
+  --me: #5E6444;
+  --manda: #9E4726;
+  --manage: #5B5D66;
+
+  /* === Secondary Domain Accents (Harmonized, Non-Clashing) === */
+  --domain-today: #9E4726;
+  --domain-planner: #8D5836;
+  --domain-tasks: #7A543E;
+  --domain-projects: #6A5D4D;
+  --domain-health: #4F7255;
+  --domain-finance: #8A6522;
+  --domain-style: #9A5563;
+  --domain-academic: #4C6378;
+  --domain-knowledge: #6F5A7B;
+  --domain-goals: #9E4726;
+  --domain-insights: #5E6444;
+  --domain-yearbook: #7A523B;
+
+  /* === Mandalart Progress Scale === */
+  --c0: #FFFDF6;
+  --c25: #FFE5D6;
   --c50: #FFC6AC;
-  --c75: #E88B5F;
-  --c100: #8F9271;
+  --c75: #DF8256;
+  --c100: #6E7652;
 
-  /* Elevation & Radius */
-  --shadow: none;
+  /* === Typography Scale === */
+  --app-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-scale: 1;
+  --text-xs: calc(0.72rem * var(--font-scale));
+  --text-sm: calc(0.8125rem * var(--font-scale));
+  --text-base: calc(0.9rem * var(--font-scale));
+  --text-md: calc(1rem * var(--font-scale));
+  --text-lg: calc(1.15rem * var(--font-scale));
+  --text-xl: calc(1.38rem * var(--font-scale));
+  --lh-tight: 1.3;
+  --lh-base: 1.58;
+
+  /* === Spacing Scale === */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* === Radius & Elevation === */
+  --r-sm: 8px;
+  --r-md: 12px;
   --r: 16px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+  --shadow: 0 1px 2px rgba(45, 41, 35, 0.04);
+  --shadow-md: 0 8px 24px rgba(45, 41, 35, 0.1);
+  --shadow-lg: 0 18px 44px rgba(45, 41, 35, 0.18);
 
-  /* Typography */
-  --app-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+  /* === Layout Dimensions === */
+  --sidebar-w: 244px;
+  --right-panel-w: 292px;
+  --topbar-h: 56px;
+  --dock-h: 64px;
+  --touch-min: 44px;
+  --vvh: 100dvh;
+
+  /* === Focus Ring & Motion === */
+  --focus-ring: 0 0 0 3px rgba(158, 71, 38, 0.38);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
 }
+
+/* Font Size Preferences */
+html[data-font-size="sm"] { --font-scale: 0.92; }
+html[data-font-size="md"] { --font-scale: 1; }
+html[data-font-size="lg"] { --font-scale: 1.09; }
+html[data-font-size="xl"] { --font-scale: 1.18; }
