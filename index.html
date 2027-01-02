@@ -262,7 +262,7 @@
       .item-row>*{min-width:0!important;max-width:100%}
     }
 
-    /* ===== v3.6.4 상단 메뉴 제거(모바일)·하단 더보기·헤더 한 줄 ===== */
+    /* ===== v3.7 상단 메뉴 제거(모바일)·하단 더보기·헤더 한 줄 ===== */
     .hdr-icons{display:flex;gap:4px;align-items:center}
     .hdr-icons .btn{padding:5px 8px}
     #sync-at{font-size:.62rem;color:var(--muted)}
@@ -280,7 +280,7 @@
       .more-menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     }
 
-    /* ===== v3.6.4 다크/라이트 대비 고정 ===== */
+    /* ===== v3.7 다크/라이트 대비 고정 ===== */
     .modal{background:var(--card);color:var(--text)}
     .modal h3,.modal label{color:var(--text)}
     .heat9{grid-template-columns:repeat(9,minmax(0,1fr));width:100%}
@@ -299,7 +299,7 @@
     html[data-theme="dark"] .skel{background:linear-gradient(100deg,var(--soft) 40%,#334155 50%,var(--soft) 60%);background-size:200% 100%}
     @media(max-width:640px){.heat9{gap:3px}.heat9 button{font-size:.5rem;padding:1px;border-radius:5px}}
 
-    /* ===== v3.6.4 팔레트 고정: 피치 #FFC6AC · 크림 #FFF6DC · 세이지 #C4C1A4 · 그레이 #9E9FA5 ===== */
+    /* ===== v3.7 팔레트 고정: 피치 #FFC6AC · 크림 #FFF6DC · 세이지 #C4C1A4 · 그레이 #9E9FA5 ===== */
     :root{--peach:#FFC6AC;--cream:#FFF6DC;--sage:#C4C1A4;--gray:#9E9FA5;
       --bg:var(--cream);--card:#FFFDF4;--soft:#F7EDCB;--border:#DDD6B8;
       --text:#33302A;--muted:#6E6A5E;--pri:#B85C38;--accent:#B85C38;--acc:#7A7D5A;
@@ -321,6 +321,21 @@
     html[data-theme="dark"] .m-cell.p0{background:#45413C;color:#FFF6DC}
     html[data-theme="dark"] .m-cell.p25{background:#6B4A38;color:#FFE3D3}
     html[data-theme="dark"] .m-cell.p50{background:#B85C38;color:#fff}
+
+    /* ===== v3.7 Office 메뉴 (dashboard.html 요소 통합) ===== */
+    .office-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+    .office-grid>*{min-width:0}
+    .kanban{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+    .kanban-col{background:var(--soft);border:1px solid var(--border);border-radius:14px;padding:10px;min-width:150px}
+    .kanban-col.review{background:var(--peach);color:#4A2E1F}
+    .kanban-card{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px;margin-bottom:8px;font-size:.8rem;overflow-wrap:anywhere}
+    .gantt-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-size:.76rem;margin-bottom:7px}
+    .gantt-track{background:var(--soft);border-radius:99px;height:16px;overflow:hidden}
+    .gantt-bar{height:100%;background:var(--peach);border-radius:99px}
+    .focus-dark{background:#4A4238;color:#FFF6DC;border-radius:16px;padding:18px;text-align:center}
+    .breath{background:var(--peach);color:#4A2E1F;border-radius:16px;padding:18px;text-align:center}
+    .breath-circle{width:84px;height:84px;border-radius:50%;background:rgba(255,246,220,.75);margin:10px auto;animation:breath 8s ease-in-out infinite}
+    @keyframes breath{0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
   </style>
 </head>
 <body>
@@ -334,7 +349,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div class="stacked" title="Me 45% · Mandalart 40% · Manage 15%"><i style="width:45%;background:var(--me)"></i><i style="width:40%;background:var(--manda)"></i><i style="width:15%;background:var(--manage)"></i></div><div style="font-size:.65rem;color:var(--muted)">Me 45 · Mandalart 40 · Manage 15</div>
       </div>
-      <span class="badge" title="v3.6.4 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6.4</span>
+      <span class="badge" title="v3.7 · 온라인"><span class="status-dot" id="status-dot"></span> v3.7</span>
       <span class="hdr-icons">
         <button class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()" title="동기화" aria-label="동기화"><span id="sync-ic">↻</span></button>
         <span id="sync-at"></span>
@@ -369,6 +384,7 @@
       <button class="tab-btn" data-tab="yearbook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 0 2 2h14"/></svg> Yearbook</button>
       <button class="tab-btn" data-tab="reflection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4z"/></svg> 회고</button>
       <button class="tab-btn" data-tab="vision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 5 5 .7-3.6 3.5.9 5L12 14.8 7.7 17.2l.9-5L5 8.7 10 8z"/></svg> 비전보드</button>
+      <button class="tab-btn" data-tab="office"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8v18M14 9h4a2 2 0 0 1 2 2v10M2 21h20"/></svg> Office</button>
       <button class="tab-btn" data-tab="planner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM5 9h14M8 2v4M16 2v4"/></svg> Planner</button>
     </nav>
 
@@ -385,6 +401,7 @@
   <section id="tab-reflection" class="panel"></section>
   <section id="tab-vision" class="panel"></section>
   <section id="tab-planner" class="panel"></section>
+  <section id="tab-office" class="panel"></section>
 </main>
 
 <nav class="bottom-dock" id="bottom-dock"><button data-tab="today" onclick="switchTab('today')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Today</button><button data-tab="me" onclick="switchTab('me')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-3-8-6-8-11a8 8 0 0 1 16 0c0 5-4 8-8 11z"/></svg>Me</button><button data-tab="mandalart" onclick="switchTab('mandalart')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16"/></svg>Mandalart</button><button data-tab="insights" onclick="switchTab('insights')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Insights</button><button id="more-btn" onclick="document.getElementById('more-menu').classList.toggle('open')" aria-label="더보기 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>더보기</button></nav>
@@ -397,6 +414,7 @@
   <button data-tab="reflection" onclick="switchTab('reflection')">회고</button>
   <button data-tab="vision" onclick="switchTab('vision')">비전보드</button>
   <button data-tab="planner" onclick="switchTab('planner')">Planner</button>
+  <button data-tab="office" onclick="switchTab('office')">Office</button>
   <button data-tab="manage" onclick="switchTab('manage')">Manage</button>
 </div>
 <div id="modal-bg" class="modal-bg">
@@ -765,7 +783,7 @@
     document.getElementById("main-tabs").classList.remove("open");
     const mm=document.getElementById("more-menu"); if(mm){mm.classList.remove("open"); mm.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));}
     document.querySelectorAll(".bottom-dock button[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
-    const mb=document.getElementById("more-btn"); if(mb) mb.classList.toggle("active",["yearbook","reflection","vision","planner","manage"].includes(t));
+    const mb=document.getElementById("more-btn"); if(mb) mb.classList.toggle("active",["yearbook","reflection","vision","planner","manage","office"].includes(t));
     render();
     triggerBackgroundSync();
   }
@@ -790,6 +808,7 @@
     if (currentTab === "reflection") renderReflection();
     if (currentTab === "vision") renderVision();
     if (currentTab === "planner") renderPlanner();
+    if (currentTab === "office") renderOffice();
     enhanceVisuals();
   }
 
@@ -851,8 +870,90 @@
       plannerState.data = await apiPost({ mode:"planner_read" });
       plannerState.loaded = true; plannerState.error = "";
     } catch (e) { plannerState.error = e.message; }
-    finally { plannerState.loading = false; if (currentTab === "planner") renderPlanner(); }
+    finally { plannerState.loading = false; if (currentTab === "planner") renderPlanner();
+    if (currentTab === "office") renderOffice(); }
   }
+
+  /* Office 메뉴 (v3.7): dashboard.html의 Home/Life/Projects/Dashboard/Content 요소를 기존본으로 통합 */
+  let officeTimer = { left:1500, id:null };
+  function officeTick(){ const el=document.getElementById("office-timer"); if(el) el.textContent=String(Math.floor(officeTimer.left/60)).padStart(2,"0")+":"+String(officeTimer.left%60).padStart(2,"0"); }
+  function officeTimerToggle(){
+    if(officeTimer.id){ clearInterval(officeTimer.id); officeTimer.id=null; return; }
+    officeTimer.id=setInterval(()=>{ if(officeTimer.left>0){officeTimer.left--; officeTick();} else {clearInterval(officeTimer.id); officeTimer.id=null; toast("⏰ 포커스 25분 완료!");} },1000);
+  }
+  function officeKanban(){
+    try{ return JSON.parse(localStorage.getItem("lifeboard_office_kanban")||"[]"); }catch(e){ return []; }
+  }
+  function officeKanbanSave(list){ localStorage.setItem("lifeboard_office_kanban",JSON.stringify(list)); renderOffice(); }
+  function officeAddIdea(){
+    const inp=document.getElementById("office-idea"); const v=(inp.value||"").trim(); if(!v) return;
+    const list=officeKanban(); list.push({t:v,s:0}); officeKanbanSave(list);
+  }
+  function officeMove(i,d){ const list=officeKanban(); list[i].s=Math.max(0,Math.min(4,list[i].s+d)); officeKanbanSave(list); }
+  function renderOffice(){
+    const el=document.getElementById("tab-office");
+    const goals=cache.Goals||[], acts=cache.Activities||[], emos=cache.Emotions||[];
+    const open=goals.filter(g=>Number(g.Progress||0)<100);
+    const done=goals.length-open.length;
+    const today=localDateStr();
+    const todayActs=acts.filter(a=>String(a.Date).slice(0,10)===today).length;
+    const themes={}; goals.forEach(g=>{ (themes[g.Theme]=themes[g.Theme]||[]).push(g); });
+    const stages=["Ideas","In the works","Your review","Ready","Posted"];
+    const kanban=officeKanban();
+    const funnel=[["기록",emos.length],["활동",acts.length],["목표 달성",done]];
+    const fmax=Math.max(1,...funnel.map(f=>f[1]));
+    el.innerHTML=`
+    <div class="hero-focus"><h2 style="margin:0 0 4px">Good morning, 무민</h2>
+      <div style="color:var(--muted);font-size:.86rem">오늘 중요한 ${Math.min(3,open.length)}가지 · 미완료 목표 ${open.length}개 · 오늘 활동 ${todayActs}건</div></div>
+    <div class="office-grid">
+      <div class="card"><div class="card-hd"><span>🏠 Home · Needs you</span></div>
+        ${open.slice(0,3).map(g=>`<div class="item-row"><span>${esc(g.InitialGoal_2027||g.GoalID)}</span><span class="pill p-pri">${esc(g.Theme||"")}</span></div>`).join("")||'<div style="color:var(--muted)">미완료 목표가 없어요.</div>'}
+        <div class="g3" style="margin-top:10px">
+          <div class="stat"><div class="stat-k">기록</div><div class="stat-v">${emos.length}</div></div>
+          <div class="stat"><div class="stat-k">활동</div><div class="stat-v">${acts.length}</div></div>
+          <div class="stat"><div class="stat-k">목표 달성</div><div class="stat-v">${done}/${goals.length}</div></div>
+        </div>
+        <div style="margin-top:12px"><strong style="font-size:.82rem">Your funnel</strong>
+        ${funnel.map(f=>`<div class="bar-row"><div class="bar-hd"><span>${f[0]}</span><span>${f[1]}</span></div><div class="track"><div class="fill" style="width:${Math.round(f[1]/fmax*100)}%;background:var(--peach)"></div></div></div>`).join("")}</div>
+        <div style="display:flex;gap:6px;margin-top:10px"><input id="office-ask" placeholder="Ask · Brain dump" style="flex:1" onkeydown="if(event.key==='Enter')officeAsk()"><button class="btn btn-pri" onclick="officeAsk()">기록</button></div>
+      </div>
+      <div class="card"><div class="card-hd"><span>🌿 Life · Your 3 for today</span></div>
+        ${open.slice(0,3).map(g=>`<div class="item-row"><span>☐ ${esc(g.InitialGoal_2027||g.GoalID)}</span><span class="pill p-gray">${Math.round(Number(g.Progress||0))}%</span></div>`).join("")}
+        <div class="focus-dark" style="margin-top:12px"><div style="font-size:.76rem;opacity:.85">Focus timer</div>
+          <div id="office-timer" style="font-size:2rem;font-weight:900">25:00</div>
+          <button class="btn btn-pri btn-sm" onclick="officeTimerToggle()">Start / Pause</button>
+          <button class="btn btn-sm" onclick="officeTimer.left=1500;officeTick()">Reset</button></div>
+        <div class="breath" style="margin-top:12px"><strong>Take a breath</strong><div class="breath-circle"></div><div style="font-size:.78rem">커질 때 들이쉬고, 작아질 때 내쉬어요</div></div>
+      </div>
+      <div class="card"><div class="card-hd"><span>🗂 Projects · 테마 타임라인</span></div>
+        ${Object.keys(themes).map(t=>{const gs=themes[t];const avg=Math.round(gs.reduce((a,g)=>a+Number(g.Progress||0),0)/Math.max(1,gs.length));
+          return `<div class="gantt-row"><span>${esc(t)}</span><div class="gantt-track"><div class="gantt-bar" style="width:${avg}%"></div></div></div>`;}).join("")||'<div style="color:var(--muted)">목표 데이터가 없어요.</div>'}
+        <div class="ev-box" style="margin-top:10px"><strong>Stuck on one decision</strong><div style="font-size:.8rem;color:var(--muted)">진행률이 가장 낮은 테마부터 하나만 정해요.</div></div>
+        <strong style="font-size:.82rem">Do these next</strong>
+        ${open.slice(3,7).map(g=>`<div class="item-row"><span>☐ ${esc(g.InitialGoal_2027||g.GoalID)}</span></div>`).join("")}
+      </div>
+      <div class="card"><div class="card-hd"><span>📈 Dashboard · Showing up</span></div>
+        <div class="stat"><div class="stat-k">이번 기록 누적</div><div class="stat-v">${emos.length}건</div><div class="stat-s">활동 ${acts.length} · 목표 ${done}/${goals.length} 달성</div></div>
+        <div class="ev-box" style="margin-top:10px"><strong>One thing to fix this week</strong><div style="font-size:.8rem;color:var(--muted)">미완료 목표 ${open.length}개 중 오늘 1개만 25% 올려요.</div></div>
+        <strong style="font-size:.82rem">Going out this week</strong>
+        ${kanban.filter(k=>k.s>=3).slice(0,5).map(k=>`<div class="item-row"><span>${esc(k.t)}</span><span class="pill p-ok">${stages[k.s]}</span></div>`).join("")||'<div style="color:var(--muted);font-size:.82rem">Ready/Posted 콘텐츠가 없어요.</div>'}
+      </div>
+    </div>
+    <div class="card"><div class="card-hd"><span>📝 Content 칸반</span>
+      <span style="display:flex;gap:6px"><input id="office-idea" placeholder="새 아이디어" onkeydown="if(event.key==='Enter')officeAddIdea()"><button class="btn btn-pri btn-sm" onclick="officeAddIdea()">+ New post</button></span></div>
+      <div class="kanban">${stages.map((st,si)=>`<div class="kanban-col ${si===2?"review":""}"><strong style="font-size:.8rem">${st} (${kanban.filter(k=>k.s===si).length})</strong>
+        ${kanban.map((k,i)=>k.s===si?`<div class="kanban-card">${esc(k.t)}<div style="margin-top:6px;display:flex;gap:4px">
+          ${si>0?`<button class="btn btn-sm" onclick="officeMove(${i},-1)">←</button>`:""}
+          ${si<4?`<button class="btn btn-sm" onclick="officeMove(${i},1)">${si===2?"Approve →":"→"}</button>`:""}
+        </div></div>`:"").join("")}</div>`).join("")}</div>
+    </div>`;
+    officeTick();
+  }
+  function officeAsk(){
+    const inp=document.getElementById("office-ask"); const v=(inp.value||"").trim(); if(!v) return;
+    inp.value=""; sendCapture(v,"Office");
+  }
+
   function renderPlanner() {
     const el = document.getElementById("tab-planner");
     const link = "https://docs.google.com/spreadsheets/d/1qtZoKXlJhVeIzj8_-1mTpBBSh10-KzO4Dgud8S2bZVU/edit?gid=911359789";
@@ -1979,7 +2080,7 @@
   }
   function enhanceVisuals(){
     // status dot + dock + indicator
-    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6.4 · "+(navigator.onLine?"온라인":"오프라인"); }
+    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.7 · "+(navigator.onLine?"온라인":"오프라인"); }
     document.querySelectorAll(".bottom-dock button").forEach(b=>b.classList.toggle("active",b.dataset.tab===currentTab));
     const tabs=document.getElementById("main-tabs");
     if(tabs && !document.getElementById("tab-indicator")){ const ind=document.createElement("span"); ind.id="tab-indicator"; tabs.appendChild(ind); }
