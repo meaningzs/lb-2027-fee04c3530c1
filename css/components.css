@@ -17,8 +17,55 @@
   display: inline-block;
 }
 
-.status-dot.off {
+.status-dot.off,
+.status-dot.st-offline {
   background: #94a3b8;
+}
+
+.status-dot.st-synced { background: #22c55e; }
+.status-dot.st-syncing { background: #6366f1; }
+.status-dot.st-partial,
+.status-dot.st-pending { background: #f59e0b; }
+.status-dot.st-auth,
+.status-dot.st-conflict,
+.status-dot.st-failed { background: #ef4444; }
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  font-size: .71rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.sync-pill.st-synced { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.sync-pill.st-syncing { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+.sync-pill.st-partial { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.sync-pill.st-offline { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+.sync-pill.st-pending { background: #fefce8; color: #a16207; border-color: #fef08a; }
+.sync-pill.st-auth { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.sync-pill.st-conflict { background: #fff7ed; color: #c2410c; border-color: #fdba74; }
+.sync-pill.st-failed { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+
+.sync-summary-box {
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.p-dan {
+  background: #fef2f2;
+  color: #b91c1c;
 }
 
 .tab-btn {

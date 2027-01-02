@@ -21,6 +21,7 @@ import { syncAllSheets } from "../../js/sync.js";
 import { esc, formatCurrency, formatDate, formatNumber, localDateStr, nowTimeStr } from "../../js/utils.js";
 import { applyFieldErrors, validateConfigForm, validatePreferencesForm } from "../../js/validation.js";
 import { closeModal, openModal } from "../../components/modal.js";
+import { renderSyncStatusCard } from "../../components/sync-status.js";
 import { toast } from "../../components/toast.js";
 import { applyMoodTheme } from "../today/index.js";
 
@@ -188,15 +189,15 @@ export function renderSettings() {
 
     <div class="g2">
       <div class="card">
-        <div class="card-hd"><span>🔑 백엔드 연결 &amp; 데이터 상태</span></div>
-        <div style="font-size:.82rem;line-height:1.7;margin-bottom:10px;">
+        <div class="card-hd"><span>🔑 백엔드 연결 &amp; 통합 동기화 상태</span></div>
+        ${renderSyncStatusCard(state)}
+        <div style="font-size:.82rem;line-height:1.7;margin:10px 0;">
           <div>연결 상태: ${store.isConfigured() ? '<span class="pill p-ok">설정됨</span>' : '<span class="pill p-warn">미설정</span>'}</div>
-          <div>최근 동기화: <strong>${esc(cfg.lastSync || "없음")}</strong></div>
           <div>로컬 스키마 버전: <strong>v${STORAGE_SCHEMA_VERSION}</strong> (마이그레이션: ${migrationReport.migrated ? `v${migrationReport.fromVersion} → v${migrationReport.toVersion}` : "최신 유지"})</div>
-          <div>대기열 보관 건수: <strong>${state.pendingQueue.length}건</strong></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-pri btn-sm" onclick="openSettingsModal()">🔑 연결 설정 열기</button>
+          <button type="button" class="btn btn-sm" onclick="openSyncStatusModal()">📚 원본 레지스트리 · 동기화 상세</button>
           <button type="button" class="btn btn-sm" onclick="syncAllSheets()">↻ 전체 동기화</button>
           <button type="button" class="btn btn-dan btn-sm" onclick="clearLocal()">🧹 로컬 캐시/연결 초기화</button>
         </div>

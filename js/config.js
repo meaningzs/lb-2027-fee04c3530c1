@@ -3,7 +3,7 @@
  * Preserves full compatibility with v2.1–v3.7 storage keys, sheets, and API modes.
  */
 
-export const APP_VERSION = "v3.8";
+export const APP_VERSION = "v3.9";
 export const STORAGE_SCHEMA_VERSION = 2;
 
 // Legacy localStorage keys (preserved 100% for backward compatibility & widget.html sync)
@@ -28,6 +28,12 @@ export const LS_PREFS = "lifeboard_os_prefs";
 export const LS_MODULES = "lifeboard_os_modules";
 export const LS_UI_STATE = "lifeboard_os_ui_state";
 export const LS_MIGRATION_BACKUP = "lifeboard_os_migration_backup_v1";
+
+// STEP 03 additive keys (unified multi-sheet sync layer)
+export const LS_SYNC_META = "lifeboard_os_sync_meta_v1";
+export const LS_UNIFIED_CACHE = "lifeboard_os_unified_cache_v1";
+export const LS_UNIFIED_QUEUE = "lifeboard_os_unified_queue_v1";
+export const LS_CONFLICTS = "lifeboard_os_conflicts_v1";
 
 export const ALL_SHEETS = [
   "Goals",

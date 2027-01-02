@@ -42,6 +42,15 @@
     width: 110px;
   }
 
+  .brand .badge {
+    display: none;
+  }
+
+  #sync-status-pill {
+    font-size: .64rem;
+    padding: 3px 6px;
+  }
+
   #sync-at {
     display: none;
   }

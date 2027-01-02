@@ -32,8 +32,9 @@
         <div class="stacked" title="Me 45% · Mandalart 40% · Manage 15%"><i style="width:45%;background:var(--me)"></i><i style="width:40%;background:var(--manda)"></i><i style="width:15%;background:var(--manage)"></i></div>
         <div style="font-size:.65rem;color:var(--muted)">Me 45 · Mandalart 40 · Manage 15</div>
       </div>
-      <span class="badge" title="v3.8 · 온라인"><span class="status-dot" id="status-dot"></span> v3.8</span>
+      <span class="badge" title="v3.9 · 온라인"><span class="status-dot" id="status-dot"></span> v3.9</span>
       <span class="hdr-icons">
+        <button type="button" class="sync-pill st-auth" id="sync-status-pill" onclick="openSyncStatusModal()" title="동기화 상태 및 데이터 원본 보기" aria-label="동기화 상태"><span>🔑</span><span>인증 필요</span></button>
         <button type="button" class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()" title="동기화" aria-label="동기화"><span id="sync-ic">↻</span></button>
         <span id="sync-at"></span>
         <div class="gear-wrap">

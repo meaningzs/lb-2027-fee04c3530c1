@@ -10,6 +10,7 @@ import {
   LS_ME_REWARD,
 } from "./config.js";
 import { apiPost, normalizeError, readSheet } from "./api.js";
+import { resolveLegacySheetToSourceKey } from "./data-registry.js";
 import { loadJson, removeKey, saveJson, setRaw, getRaw } from "./storage.js";
 import { store } from "./state.js";
 import { formatDateTime, genUUID, localDateStr, nowTimeStr } from "./utils.js";
@@ -21,6 +22,7 @@ let uiHooks = {
   openSettingsModal: () => {},
   showSkeleton: () => {},
   openGoalModal: () => {},
+  updateSyncUi: () => {},
 };
 
 export function configureSyncHooks(hooks = {}) {
@@ -209,6 +211,8 @@ export async function syncAllSheets(silent = false, opts = {}) {
   state.syncState.syncing = true;
   state.syncState.lastError = "";
   state.syncState.failedSheets = [];
+  state.syncState.partialSuccess = false;
+  uiHooks.updateSyncUi();
   uiHooks.showSkeleton();
 
   try {
@@ -216,13 +220,38 @@ export async function syncAllSheets(silent = false, opts = {}) {
       ALL_SHEETS.map((s) => readSheet(s, { ...opts, openModalOnMissing: false }))
     );
 
+    const nowIso = new Date().toISOString();
     const failedSheets = [];
+    let authErrorSeen = false;
+    let succeededCount = 0;
+
     results.forEach((res, idx) => {
+      const sheetName = ALL_SHEETS[idx];
+      const sk = resolveLegacySheetToSourceKey(sheetName) || sheetName;
       if (res.status === "rejected") {
-        failedSheets.push({ sheet: ALL_SHEETS[idx], error: normalizeError(res.reason).message });
+        const norm = normalizeError(res.reason);
+        if (norm.code === "AUTH_ERROR" || norm.status === 401 || norm.status === 403) {
+          authErrorSeen = true;
+        }
+        failedSheets.push({ sheet: sheetName, code: norm.code, error: norm.message });
+        state.sourceSyncMap[sk] = {
+          ...(state.sourceSyncMap[sk] || {}),
+          status: "SYNC_FAILED",
+          error: norm.message,
+        };
+      } else {
+        succeededCount += 1;
+        state.sourceSyncMap[sk] = {
+          ...(state.sourceSyncMap[sk] || {}),
+          lastSyncAt: nowIso,
+          status: "SYNCED",
+          count: Array.isArray(res.value) ? res.value.length : 0,
+          error: "",
+        };
       }
     });
     state.syncState.failedSheets = failedSheets;
+    state.syncState.authRequired = authErrorSeen;
 
     await meMergeFromSheet(opts).catch(() => {});
     await loadHabits(opts).catch(() => {});
@@ -230,14 +259,20 @@ export async function syncAllSheets(silent = false, opts = {}) {
     await loadMandalartYears(opts).catch(() => {});
 
     const coreFailed = results[0].status === "rejected";
-    state.cfg.lastSync = formatDateTime(new Date());
-    storeInstance.saveCfg();
+    if (succeededCount > 0 && !coreFailed) {
+      state.syncState.lastSuccessAt = nowIso;
+      state.cfg.lastSync = formatDateTime(new Date(nowIso));
+      storeInstance.saveCfg();
+    }
+    state.syncState.partialSuccess = !coreFailed && failedSheets.length > 0;
+    storeInstance.saveSyncMeta();
 
     if (coreFailed) {
-      const errMsg = normalizeError(results[0].reason).message;
-      state.syncState.lastError = errMsg;
+      const errNorm = normalizeError(results[0].reason);
+      state.syncState.lastError = errNorm.message;
+      storeInstance.saveSyncMeta();
       uiHooks.render();
-      if (!silent) uiHooks.toast("❌ 동기화 실패: " + errMsg, "error");
+      if (!silent) uiHooks.toast("❌ 동기화 실패: " + errNorm.message, "error");
       return { ok: false, failedSheets };
     }
 
@@ -254,6 +289,10 @@ export async function syncAllSheets(silent = false, opts = {}) {
   } catch (err) {
     const normalized = normalizeError(err);
     state.syncState.lastError = normalized.message;
+    if (normalized.code === "AUTH_ERROR" || normalized.status === 401 || normalized.status === 403) {
+      state.syncState.authRequired = true;
+    }
+    storeInstance.saveSyncMeta();
     if (!silent) uiHooks.toast("❌ 동기화 실패: " + normalized.message, "error");
     return { ok: false, error: normalized.message };
   } finally {
@@ -265,6 +304,7 @@ export async function syncAllSheets(silent = false, opts = {}) {
     }
     const sa = typeof document !== "undefined" ? document.getElementById("sync-at") : null;
     if (sa) sa.textContent = state.cfg.lastSync ? state.cfg.lastSync.slice(-8) : "";
+    uiHooks.updateSyncUi();
   }
 }
 

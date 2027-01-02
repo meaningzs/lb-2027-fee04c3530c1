@@ -6,13 +6,14 @@
 import { store } from "./state.js";
 
 export class AppError extends Error {
-  constructor(message, { code = "UNKNOWN_ERROR", status = 0, cause = null, retryable = false } = {}) {
+  constructor(message, { code = "UNKNOWN_ERROR", status = 0, cause = null, retryable = false, data = null } = {}) {
     super(message);
     this.name = "AppError";
     this.code = code;
     this.status = status;
     this.cause = cause;
     this.retryable = retryable;
+    this.data = data;
   }
 }
 
@@ -112,10 +113,15 @@ export async function apiPost(bodyObj, opts = {}) {
 
     if (!res.ok || !data || !data.ok) {
       const msg = (data && data.error) || `요청 거부 (HTTP ${res.status || 0})`;
+      const serverStatus = (data && Number(data.status)) || res.status || 0;
+      const serverCode =
+        (data && data.code) ||
+        (serverStatus === 401 || serverStatus === 403 ? "AUTH_ERROR" : serverStatus === 409 ? "CONFLICT" : "API_ERROR");
       throw new AppError(msg, {
-        code: res.status === 401 || res.status === 403 ? "AUTH_ERROR" : "API_ERROR",
-        status: res.status || 0,
-        retryable: res.status >= 500,
+        code: serverCode,
+        status: serverStatus,
+        retryable: serverStatus >= 500 || serverCode === "LOCK_TIMEOUT",
+        data: data || null,
       });
     }
 

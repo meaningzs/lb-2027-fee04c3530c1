@@ -1,24 +1,30 @@
-# Life Board OS — Test Matrix (STEP 01 Baseline & STEP 02 Verification)
+# Life Board OS — Test Matrix (STEP 01 ~ STEP 03)
 
-- **최종 갱신:** 2027-01-02 (STEP 02 `dev/life-board-os`)
+- **최종 갱신:** 2027-01-02 (STEP 03 `dev/life-board-os`)
 
-| ID | 영역 | 테스트 시나리오 | STEP 01 결과 | STEP 02 결과 | 검증 근거 |
+| ID | 영역 | 테스트 시나리오 | STEP 02 결과 | STEP 03 결과 | 검증 근거 |
 |---|---|---|---|---|---|
-| TM-01 | 초기 로드 | `/lb-2027-fee04c3530c1/` 하위 경로 HTTP 200, 콘솔 에러 및 미처리 예외 0건 | PASS (외부 폰트 에러 존재) | **PASS** | `tests/e2e/browser_regression.mjs` (0 console errors, 0 page exceptions, 0 failed reqs) |
-| TM-02 | 미연결 안내 & 설정 검증 | 토큰 미설정 배너·설정 모달 오픈·잘못된 URL/토큰 유효성 거부 | PASS | **PASS** | `tests/unit/validation.test.mjs`, `browser_regression.mjs` |
-| TM-03 | 데스크톱 내비 | 11개 전체 메뉴(`Manage`, `설정` 포함) 접근 & 보조 탭 `#tab-indicator` 숨김 | FAIL | **PASS** | `browser_regression.mjs` (전 11탭 진입 + `opacity === "0"` 확인) |
-| TM-04 | 모바일 반응형 | `390×844` 뷰포트 가로 넘침 0px, 하단 도크 + `더보기` + 스와이프(`office`/`manage` 포함) | PASS (일부 누락) | **PASS** | `browser_regression.mjs` (전 11탭 `scrollWidth <= clientWidth` 확인) |
-| TM-05 | 위젯 딥링크 | `widget.html` → `./#vision` 클릭 시 비전보드 탭 직접 이동 | FAIL | **PASS** | `browser_regression.mjs` (`#vision` -> `#tab-vision.active`) |
-| TM-06 | 오프라인 배너 | `#offline-bar.show` 적용 시 `display: block` 정상 노출 | FAIL | **PASS** | `css/components.css` 충돌 제거 + `browser_regression.mjs` computedStyle 확인 |
-| TM-07 | Insights 레이더 | 3축 밸런스 SVG `Mandalart` 텍스트 클리핑 없음 | FAIL | **PASS** | `tests/unit/domain_regression.test.mjs` + `browser_regression.mjs` `getBBox()` 검증 |
-| TM-08 | Yearbook 필터 | 선택 `yearbookYear` 기준 월별 포스터 집계(타 연도 감정 제외) | FAIL | **PASS** | `tests/unit/domain_regression.test.mjs` + `browser_regression.mjs` 2027/2026 분리 검증 |
-| TM-09 | 날짜/시간대 | KST 00:00~08:59 구간 `localDateStr`/`last7Counts`/`grassHtml` 날짜 일치 | FAIL | **PASS** | `tests/unit/utils.test.mjs` + `domain_regression.test.mjs` (`2027-01-02T16:30:00Z` -> `2027-01-03`) |
-| TM-10 | 시트 타임존 | 운영 Google Sheets 6개 파일 타임존 `Asia/Seoul` 통일 | FAIL | **NOT TESTED** | STEP 02 프론트 모듈화 범위 외(운영 시트 무변경 유지; 후속 데이터 정비 단계에서 수행) |
-| TM-11 | 운동 기록 중복 판정 | 동일 날짜·종목 멀티세트(6그룹 14행) 보존 확인 | PASS | **PASS (유지)** | 운영 시트 무변경 |
-| TM-12 | 체중·컨디션 수식 | 빈 주간 구간에서 주간 운동 횟수 `0` 반환 | PASS (건강 트래커) | **PASS (유지)** | 운영 시트 무변경 |
-| TM-13 | API 통합 CRUD (라이브 운영) | 실제 운영 Apps Script v3.5 및 운영 토큰 기반 20개 `mode` 라이브 검증 | BLOCKED | **BLOCKED / NOT TESTED** | v3.4/v3.5 바인딩 소스 및 운영 토큰 미확보 (대신 로컬 모의 백엔드로 `read`, `capture`, `habit_*`, `planner_read`, `mandalart_years`, 재시도 대기열, 저장 후 재조회 검증 완료) |
-| TM-14 | 보안/프라이버시 | 공개 저장소 내 토큰·개인 데이터 유출 0건 + 마이그레이션 백업 토큰 제외 | PASS | **PASS** | `tests/unit/storage_migration.test.mjs` + `git diff` 검증 |
-| TM-15 | 라우팅·뒤로가기·새로고침 | `#me` ↔ `#vision` 브라우저 뒤로가기 + 새로고침 시 탭·데이터 유지 | 신규(STEP 02) | **PASS** | `tests/unit/state_router.test.mjs` + `browser_regression.mjs` |
-| TM-16 | 모듈 활성/비활성 | 설정 화면에서 `office` 모듈 비활성 시 내비 숨김/라우터 폴백 및 재활성화 | 신규(STEP 02) | **PASS** | `tests/unit/state_router.test.mjs` + `browser_regression.mjs` |
-| TM-17 | 로컬 데이터 마이그레이션 | 레거시 `localStorage` 키 14종 비파괴 마이그레이션 및 멱등성 | 신규(STEP 02) | **PASS** | `tests/unit/storage_migration.test.mjs` |
-| TM-18 | PWA Service Worker | `sw.js` (`lifeboard-pwa-v31`) 하위 경로 등록 및 프리캐시 대상 파일 실존 확인 | 신규(STEP 02) | **PASS** | `tests/unit/domain_regression.test.mjs` + `browser_regression.mjs` |
+| TM-01 | 초기 로드 | `/lb-2027-fee04c3530c1/` 하위 경로 HTTP 200, 콘솔 에러 및 미처리 예외 0건 | PASS | **PASS** | `tests/e2e/browser_regression.mjs` (0 console errors, 0 page exceptions, 0 failed reqs) |
+| TM-02 | 미연결 안내 & 설정 검증 | 토큰 미설정 상태(`인증 필요`)·설정 모달·잘못된 URL/토큰 유효성 거부 | PASS | **PASS** | `tests/unit/validation.test.mjs`, `browser_regression.mjs` |
+| TM-03 | 데스크톱 내비 | 11개 전체 메뉴 접근 & 보조 탭 `#tab-indicator` 숨김 | PASS | **PASS** | `browser_regression.mjs` |
+| TM-04 | 모바일 반응형 | `390×844` 전 11탭 + 동기화 상태 모달 가로 넘침 0px, 하단 도크 | PASS | **PASS** | `browser_regression.mjs` |
+| TM-05 | 위젯 딥링크 | `widget.html` → `./#vision` 클릭 시 비전보드 탭 직접 이동 | PASS | **PASS** | `browser_regression.mjs` |
+| TM-06 | 오프라인 배너 | `#offline-bar.show` 적용 시 `display: block` 정상 노출 | PASS | **PASS** | `browser_regression.mjs` |
+| TM-07 | Insights 레이더 | 3축 밸런스 SVG `Mandalart` 텍스트 클리핑 없음 | PASS | **PASS** | `tests/unit/domain_regression.test.mjs`, `browser_regression.mjs` |
+| TM-08 | Yearbook 필터 | 선택 `yearbookYear` 기준 월별 포스터 집계 | PASS | **PASS** | `tests/unit/domain_regression.test.mjs`, `browser_regression.mjs` |
+| TM-09 | 날짜/시간대 | KST 00:00~08:59 구간 `localDateStr`/`last7Counts`/`grassHtml` 날짜 일치 | PASS | **PASS** | `tests/unit/utils.test.mjs`, `domain_regression.test.mjs` |
+| TM-10 | 운영 시트 타임존 | 실제 운영 Google Sheets 6개 파일 타임존 `Asia/Seoul` 통일 | NOT TESTED | **NOT TESTED** | 운영 시트 무변경 원칙 및 사용자 결정 대기 |
+| TM-11 | 운동 기록 중복 판정 | 9열 복합키 dry-run 멀티세트 보존 + 불확실 행 충돌 격리 + 사본 시험 병합 | PASS | **PASS** | `tests/unit/dedup_and_masterplan.test.mjs` |
+| TM-12 | 체중·컨디션 수식 | 빈 주간 `COUNTA(#N/A)=1` 버그 vs `MAP/LAMBDA+ROWS` 정본 분리 검증 | PASS | **PASS** | `tests/unit/dedup_and_masterplan.test.mjs` |
+| TM-13 | 운영 라이브 API CRUD | 실제 운영 토큰·실제 Apps Script 배포 엔드포인트 호출 | BLOCKED / NOT TESTED | **BLOCKED / NOT TESTED** | 운영 v3.4/v3.5 소스 미확보 및 운영 토큰 미보유(운영 무변경 유지) |
+| TM-14 | 보안/프라이버시 | 공개 저장소 내 토큰·개인 데이터 유출 0건 + 서버 비공개 속성 마스킹 | PASS | **PASS** | `storage_migration.test.mjs`, `apps_script_unified_api.test.mjs`, `git diff` 점검 |
+| TM-15 | 라우팅·뒤로가기·새로고침 | `#me` ↔ `#vision` 뒤로가기 + 새로고침 시 탭·캡처·통합 레코드 재조회 유지 | PASS | **PASS** | `state_router.test.mjs`, `browser_regression.mjs` |
+| TM-16 | 모듈 활성/비활성 | 설정 화면 모듈 토글 및 내비/라우터 폴백 | PASS | **PASS** | `state_router.test.mjs`, `browser_regression.mjs` |
+| TM-17 | 로컬 데이터 마이그레이션 | 레거시 `localStorage` 키 14종 비파괴 마이그레이션 | PASS | **PASS** | `storage_migration.test.mjs` |
+| TM-18 | PWA Service Worker | `sw.js` (`lifeboard-pwa-v32`) 등록 및 모든 프리캐시 경로 실존 검증 | PASS | **PASS** | `domain_regression.test.mjs`, `browser_regression.mjs` |
+| TM-19 | Data Source Registry & 보안 게이트 | 35개 원본 필수 15필드, 임의 시트/범위/스프레드시트 ID 차단, 수식 열 쓰기 차단 | 신규(STEP 03) | **PASS** | `data_registry.test.mjs`, `apps_script_unified_api.test.mjs` |
+| TM-20 | 통합 API 12종 & 전 도메인 CRUD | 격리된 `.gs` VM 환경에서 5개 스프레드시트 도메인 생성·조회·수정·보관·복원·배치·증분조회 | 신규(STEP 03) | **PASS** | `apps_script_unified_api.test.mjs`, `browser_regression.mjs` |
+| TM-21 | 수식 열·서식 무손상 | CRUD·배치 작업 전후 모든 스프레드시트 수식 셀 100% 동일 및 날짜/숫자 서식 보존 | 신규(STEP 03) | **PASS** | `apps_script_unified_api.test.mjs`, `browser_regression.mjs` |
+| TM-22 | 무결성(중복요청·충돌·잠금·부분실패) | `operationId` 멱등 재실행, `expectedVersion` 409 충돌, `LockService` 경합, `batchWrite` 부분복구/원자롤백 | 신규(STEP 03) | **PASS** | `apps_script_unified_api.test.mjs`, `sync_status_ui.test.mjs` |
+| TM-23 | 9단계 동기화 상태 UI | 정상·동기화 중·부분 성공·오프라인·저장 대기·인증 필요·충돌 발생·동기화 실패·마지막 성공 시각 | 신규(STEP 03) | **PASS** | `sync_status_ui.test.mjs`, `browser_regression.mjs` |
+| TM-24 | 2027 마스터플랜 파서 | 66개 목표 후보 추출 + 템플릿 표식 감지 시 전원 `PENDING_REVIEW` 유지 + 개인화 매칭 | 신규(STEP 03) | **PASS** | `dedup_and_masterplan.test.mjs`, `apps_script_unified_api.test.mjs` |

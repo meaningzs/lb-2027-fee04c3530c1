@@ -24,7 +24,24 @@ import { createRouter } from "./router.js";
 import { showSkeleton } from "../components/cards.js";
 import { closeModal, initModal } from "../components/modal.js";
 import { bindMobileSwipe, renderNavigation, updateActiveNav } from "../components/navigation.js";
+import { openSyncStatusModal, renderHeaderSyncStatus } from "../components/sync-status.js";
 import { toast } from "../components/toast.js";
+import {
+  flushUnifiedQueue,
+  resolveConflictByServer,
+  unifiedArchiveRecord,
+  unifiedBatchRead,
+  unifiedBatchWrite,
+  unifiedBootstrap,
+  unifiedCreateRecord,
+  unifiedGetChanges,
+  unifiedGetDashboardSummary,
+  unifiedGetRecord,
+  unifiedGetSyncStatus,
+  unifiedListRecords,
+  unifiedRestoreRecord,
+  unifiedUpdateRecord,
+} from "./unified-client.js";
 import { bindAllModuleGlobals, renderScreen } from "../modules/registry.js";
 import { applyMoodTheme } from "../modules/today/index.js";
 import { openGoalModal } from "../modules/mandalart/index.js";
@@ -86,6 +103,7 @@ export function updateOnlineBar() {
     dot.className = "status-dot" + (isOffline ? " off" : "");
     if (dot.parentElement) dot.parentElement.title = `${APP_VERSION} · ${isOffline ? "오프라인" : "온라인"}`;
   }
+  renderHeaderSyncStatus(store);
 }
 
 export function toggleMenu() {
@@ -168,6 +186,8 @@ function bindPwaAndConnectivity() {
   window.addEventListener("online", async () => {
     updateOnlineBar();
     await flushPendingQueue();
+    await flushUnifiedQueue();
+    renderHeaderSyncStatus(store);
   });
 
   window.addEventListener("offline", () => {
@@ -190,8 +210,38 @@ function exposeCompatibilityGlobals() {
   const w = globalThis;
   w.__lifeBoardStore = store;
   w.__lifeBoardRouter = router;
+  w.__lifeBoardUnifiedClient = {
+    bootstrap: unifiedBootstrap,
+    listRecords: unifiedListRecords,
+    getRecord: unifiedGetRecord,
+    createRecord: unifiedCreateRecord,
+    updateRecord: unifiedUpdateRecord,
+    archiveRecord: unifiedArchiveRecord,
+    restoreRecord: unifiedRestoreRecord,
+    getChanges: unifiedGetChanges,
+    getDashboardSummary: unifiedGetDashboardSummary,
+    batchRead: unifiedBatchRead,
+    batchWrite: unifiedBatchWrite,
+    getSyncStatus: unifiedGetSyncStatus,
+    flushUnifiedQueue,
+    resolveConflictByServer,
+  };
   w.switchTab = switchTab;
   w.render = renderCurrent;
+  w.renderHeaderSyncStatus = () => renderHeaderSyncStatus(store);
+  w.openSyncStatusModal = () => openSyncStatusModal(store);
+  w.acceptServerConflict = (sourceKey, recordId) => {
+    resolveConflictByServer(sourceKey, recordId);
+    renderCurrent();
+    openSyncStatusModal(store);
+    toast("✅ 서버 최신 레코드를 반영했습니다.", "ok");
+  };
+  w.retryAllPendingSync = async () => {
+    await flushPendingQueue();
+    await flushUnifiedQueue();
+    renderCurrent();
+    openSyncStatusModal(store);
+  };
   w.syncAllSheets = syncAllSheets;
   w.importScorecard = importScorecard;
   w.sendCapture = sendCapture;
@@ -228,6 +278,7 @@ export function bootApp() {
     openSettingsModal,
     showSkeleton: () => showSkeleton(store.getState().currentTab),
     openGoalModal,
+    updateSyncUi: () => renderHeaderSyncStatus(store),
   });
 
   configureSettingsHooks({

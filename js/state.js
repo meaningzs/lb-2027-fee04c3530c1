@@ -9,13 +9,17 @@ import {
   DEFAULT_THEMES,
   LS_CACHE,
   LS_CFG,
+  LS_CONFLICTS,
   LS_MODULES,
   LS_MOODS,
   LS_PREFS,
   LS_QUAD,
   LS_QUEUE,
   LS_QUICK,
+  LS_SYNC_META,
   LS_UI_STATE,
+  LS_UNIFIED_CACHE,
+  LS_UNIFIED_QUEUE,
   MODULE_DEFINITIONS,
   createEmptyCache,
 } from "./config.js";
@@ -53,6 +57,10 @@ function createInitialState(storage) {
   const selectedMoods = normalizeMoods(loadJson(LS_MOODS, ["😊 뿌듯·행복"], storage));
   const quickDefault = normalizeQuickDefault(loadJson(LS_QUICK, { mood: "😌 잔잔·평온", sat: 3 }, storage));
   const quadState = normalizeQuadState(loadJson(LS_QUAD, { point: null, autoWords: [] }, storage));
+  const syncMetaRaw = loadJson(LS_SYNC_META, {}, storage) || {};
+  const unifiedCacheRaw = loadJson(LS_UNIFIED_CACHE, {}, storage);
+  const unifiedQueueRaw = loadJson(LS_UNIFIED_QUEUE, [], storage);
+  const conflictsRaw = loadJson(LS_CONFLICTS, [], storage);
 
   const today = localDateStr(new Date(), prefs.timezone);
   const nowParts = getDateParts(new Date(), prefs.timezone);
@@ -67,6 +75,10 @@ function createInitialState(storage) {
     cfg,
     cache,
     pendingQueue,
+    unifiedCache: unifiedCacheRaw && typeof unifiedCacheRaw === "object" && !Array.isArray(unifiedCacheRaw) ? unifiedCacheRaw : {},
+    unifiedPendingOps: Array.isArray(unifiedQueueRaw) ? unifiedQueueRaw : [],
+    conflicts: Array.isArray(conflictsRaw) ? conflictsRaw : [],
+    sourceSyncMap: syncMetaRaw.sourceSyncMap && typeof syncMetaRaw.sourceSyncMap === "object" ? syncMetaRaw.sourceSyncMap : {},
 
     // Navigation & mobile/PC screen state
     currentTab: savedTab,
@@ -120,7 +132,14 @@ function createInitialState(storage) {
     // Sync & PWA runtime state
     deferredInstallPrompt: null,
     lastBgSync: 0,
-    syncState: { syncing: false, lastError: "", failedSheets: [] },
+    syncState: {
+      syncing: false,
+      lastError: "",
+      failedSheets: [],
+      lastSuccessAt: syncMetaRaw.lastSuccessAt || cfg.lastSync || null,
+      authRequired: Boolean(syncMetaRaw.authRequired),
+      partialSuccess: false,
+    },
     confettiDone: false,
   };
 
@@ -174,6 +193,30 @@ export function createStore(customStorage) {
     saveJson(LS_QUEUE, state.pendingQueue, customStorage);
   }
 
+  function saveSyncMeta() {
+    saveJson(
+      LS_SYNC_META,
+      {
+        lastSuccessAt: state.syncState.lastSuccessAt || null,
+        authRequired: Boolean(state.syncState.authRequired),
+        sourceSyncMap: state.sourceSyncMap || {},
+      },
+      customStorage
+    );
+  }
+
+  function saveUnifiedCache() {
+    saveJson(LS_UNIFIED_CACHE, state.unifiedCache, customStorage);
+  }
+
+  function saveUnifiedQueue() {
+    saveJson(LS_UNIFIED_QUEUE, state.unifiedPendingOps, customStorage);
+  }
+
+  function saveConflicts() {
+    saveJson(LS_CONFLICTS, state.conflicts, customStorage);
+  }
+
   function saveMoodState() {
     saveJson(LS_MOODS, state.selectedMoods, customStorage);
     saveJson(LS_QUAD, state.quadState, customStorage);
@@ -224,13 +267,21 @@ export function createStore(customStorage) {
     removeKey(LS_CFG, customStorage);
     removeKey(LS_CACHE, customStorage);
     removeKey(LS_QUEUE, customStorage);
+    removeKey(LS_SYNC_META, customStorage);
+    removeKey(LS_UNIFIED_CACHE, customStorage);
+    removeKey(LS_UNIFIED_QUEUE, customStorage);
+    removeKey(LS_CONFLICTS, customStorage);
     state.cfg = { apiUrl: "", token: "", lastSync: "" };
     state.cache = createEmptyCache();
     state.pendingQueue = [];
+    state.unifiedCache = {};
+    state.unifiedPendingOps = [];
+    state.conflicts = [];
+    state.sourceSyncMap = {};
     state.habitState = { habits: [], history: [], loaded: false, loading: false, error: "", busyId: "" };
     state.plannerState = { data: null, loaded: false, error: "", loading: false };
-    state.syncState = { syncing: false, lastError: "", failedSheets: [] };
-    notify(["cfg", "cache", "pendingQueue", "habitState", "plannerState"]);
+    state.syncState = { syncing: false, lastError: "", failedSheets: [], lastSuccessAt: null, authRequired: false, partialSuccess: false };
+    notify(["cfg", "cache", "pendingQueue", "habitState", "plannerState", "syncState"]);
   }
 
   // Domain selectors
@@ -301,6 +352,10 @@ export function createStore(customStorage) {
     saveCfg,
     saveCache,
     saveQueue,
+    saveSyncMeta,
+    saveUnifiedCache,
+    saveUnifiedQueue,
+    saveConflicts,
     saveMoodState,
     saveQuickDefault,
     savePrefs,

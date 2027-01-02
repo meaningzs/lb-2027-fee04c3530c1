@@ -2,10 +2,10 @@
 
 ## 현재 상태
 
-- **현재 단계**: **STEP 02 완료** (단일 `index.html` 모듈화 리팩터링 · 공통 기반 구축 · STEP 01 UI/타임존 결함 수정 · 자동화 단위/E2E 회귀 테스트 구축)
-- **버전**: v3.8-modular (개발 브랜치 `dev/life-board-os`; 프로덕션 `main` @ `9bb3b22` 미변경)
-- **작업 브랜치**: `dev/life-board-os`
-- **최종 업데이트**: 2027-01-02
+- **현재 단계:** **STEP 03 완료** (Google Sheets·Drive·Apps Script 통합 데이터 계층 · Data Source Registry · 통합 API v4.0 계약 및 `.gs` 구현 · 데이터 무결성 엔진 · 9단계 동기화 상태 UI · 격리 VM/브라우저 E2E 검증)
+- **버전:** v3.9-unified-data-layer (개발 브랜치 `dev/life-board-os`; 프로덕션 `main` @ `9bb3b22` 미변경; 운영 Apps Script 및 운영 Google Sheets/Drive 무변경)
+- **작업 브랜치:** `dev/life-board-os`
+- **최종 업데이트:** 2027-01-02
 
 ---
 
@@ -14,57 +14,41 @@
 ### Phase 0 (PROMPT 00 — `origin/develop` @ `11fd3e0`)
 - 마스터 개발 지침(`AGENTS.md`, `.agents/rules/life-board-os.md`) 및 초기 문서 구성
 
-### STEP 01 (기존 시스템 전수조사 · 데이터 분석 · 백업 준비 — `b45b837`)
-- 저장소·라이브 앱·Drive·6개 스프레드시트+1개 Docs 전수 조사, 50개 기능 분류, 건강·운동 비교, Git 외부 백업, 산출물 9종 완료
+### STEP 01 (전수조사 · 데이터 분석 · 백업 준비 — `b45b837`)
+- 저장소·라이브 앱·Drive·6개 스프레드시트+1개 Docs 전수 조사, 50개 기능 분류, 건강·운동 정밀 비교, Git 외부 백업 완료
 
-### STEP 02 (모듈화 리팩터링 및 공통 기반 구축 — `dev/life-board-os`)
+### STEP 02 (모듈화 리팩터링 및 공통 기반 구축 — `e3e60fe`)
+- 단일 `index.html` → Native ES Modules 기반 99줄 엔트리 + `css/` 6종 + `js/` 9종 + `components/` 7종 + `modules/` 12종 분리, STEP 01 UI/타임존 결함 6건 수정, 단위 23건 + E2E 회귀 검증
+
+### STEP 03 (Google Sheets · Drive · Apps Script 통합 — `dev/life-board-os`)
 | 항목 | 상태 | 요약 |
 |---|---|---|
-| 1. 전역 상태·함수 의존성 분석 | 완료 | 계층형 의존 구조 정립 및 `docs/ARCHITECTURE.md` 문서화 |
-| 2. CSS 6종 분리 | 완료 | `css/{tokens,base,layout,components,themes,responsive}.css` 분리 (v3.7 팔레트/다크모드 보존) |
-| 3. 공통 상태 관리 모듈 | 완료 | `js/state.js` 중앙 스토어 + 구독 + UI/모바일 상태 영속화 |
-| 4. 화면 라우팅 & 뒤로가기 | 완료 | `js/router.js` 해시 라우팅(`#tab`, `#tab/sub`), `popstate`/`hashchange`, 스크롤 복원, `widget.html` `./#vision` 지원 |
-| 5. API 호출·오류 처리 공통화 | 완료 | `js/api.js`, `js/sync.js` (`AppError`, 타임아웃/오프라인 감지, 전역 `error`/`unhandledrejection` 핸들러) |
-| 6. 로딩·빈 데이터·오류 화면 표준화 | 완료 | `components/cards.js` (`renderLoadingState`, `renderEmptyState`, `renderErrorState`) 전 모듈 적용 |
-| 7. 폼 유효성 검사 공통화 | 완료 | `js/validation.js` (설정, 기록, 목표 수정, 하루 한 줄, 회고, 사진, 환경설정 검증 + 인라인 오류) |
-| 8. 날짜·시간대·숫자·통화 포맷 공통화 | 완료 | `js/utils.js` (`Intl` 기반 `Asia/Seoul`/`KRW`/`ko-KR` 기본값 + 설정 화면에서 변경 가능, UTC 오차 수정) |
-| 9. 공통 UI 컴포넌트 분리 | 완료 | `components/{toast,modal,cards,forms,calendar,charts,navigation}.js` |
-| 10. 기능별 활성/비활성 설정 | 완료 | `js/config.js` + `modules/settings/index.js` (핵심 탭 `today`/`settings` 보호, 비활성 모듈 내비 숨김/라우터 폴백) |
-| 11. 11개 화면 모듈 분리 | 완료 | `modules/{today,me,mandalart,insights,yearbook,reflection,vision,office,planner,manage,settings}/index.js` + `registry.js` |
-| 12. GitHub Pages 하위 경로·PWA 호환 | 완료 | 모든 경로 `./` 상대화, `sw.js` (`lifeboard-pwa-v31`) 모듈 프리캐시 갱신 |
-| 13. 레거시 저장 데이터 마이그레이션 | 완료 | `js/storage.js` v1→v2 멱등 마이그레이션(기존 14개 키 보존, 백업 메타에서 토큰 제외) |
-| 14. STEP 01 UI/타임존 결함 6건 수정 | 완료 | `#offline-bar` 노출 복구, 데스크톱 `Manage`/`설정` 추가, `#tab-indicator` 잔류 제거, Insights 레이더 잘림 수정, Yearbook 연도 필터 적용, `last7Counts`/`grassHtml` KST 통일 |
+| 1. Data Source Registry | 완료 | `js/data-registry.js`, `apps-script/DataSourceRegistry.gs` — 총 35개 원본(활성 34 / 비활성 중복 참고 1), 필수 15개 메타 필드 및 비공개 Script Properties 간접 참조 구현 |
+| 2. 기존 Life Board 15개 탭 유지 | 완료 | `Goals`~`MeTracking` 15개 운영 탭 + `채점표_2027`/`채점표_2026` 실측 `sheetId` 검증 및 레거시 호환 유지 |
+| 3. 추가 원본 18개 연결 | 완료 | 건강 트래커(7탭), 재정 플래너(5탭), 의상 플래너(2탭), 2026 만다라트(3탭, `채점표` Row 3 헤더 실측 반영), 2027 갓생 마스터플랜(Docs 목표 후보 66건 추출 + 템플릿 감지 시 `PENDING_REVIEW` 유지) |
+| 4. 중복 데이터 대조 | 완료 | `js/dedup-reconciler.js`, `apps-script/DedupReconciler.gs` — 9열 복합키 dry-run, 불확실 행 `conflicts[]` 격리, `체중 및 컨디션` 수식 차이 분리, 격리 사본 시험 병합 검증(운영 파일/백업 무변경) |
+| 5. Apps Script 통합 API (v4.0) | 완료 (저장소 구현 · 운영 미배포) | `apps-script/{Code,UnifiedApi,LegacyCompat,IntegrityEngine,DataSourceRegistry,MasterPlanParser,DedupReconciler}.gs` — 12개 통합 액션 + 레거시 호환 + 허용 목록 보안 게이트(임의 시트/범위 차단) |
+| 6. 데이터 무결성 엔진 | 완료 | UUID `recordId`, `operationId` 중복 방지, `createdAt`/`updatedAt`/`version`/`sourceKey`/`archivedAt`, `expectedVersion` 409 충돌 감지, `LockService`, 숨김 메타 탭(`_LB_RECORD_META`, `_LB_OP_LOG`), 수식 열 보호, 날짜·숫자 서식 보존, `batchWrite` 부분 실패 복구·원자 롤백 |
+| 7. 동기화 상태 UI (9단계) | 완료 | `js/sync-state.js`, `components/sync-status.js`, `index.html`, `modules/settings/index.js` — 정상, 동기화 중, 부분 성공, 오프라인, 저장 대기, 인증 필요, 충돌 발생, 동기화 실패, 마지막 성공 시각 구분 + 원본 레지스트리 상세 모달 |
+| 8. 격리 테스트 및 수식 보존 검증 | 완료 | 실제 `.gs` 파일을 Node VM 샌드박스에서 실행하여 전 도메인 CRUD·보관·복원·재조회·중복 요청·동시 수정 충돌·잠금 경합·네트워크 실패·수식 열 100% 무손상 검증 + 헤드리스 Chrome PC/모바일 E2E 통과 |
 
 ---
 
-## 남은 작업 및 제약 사항
+## BLOCKED / NOT TESTED 및 남은 작업
 
-- **[BLOCKED] 운영 Apps Script 최신 소스(v3.4/v3.5) 확보:** 컨테이너 바인딩 제한으로 미확보. 수동 추출 후 `docs/API_CONTRACT.md` 작성 및 배치 API(`read_bundle`) 도입 필요.
-- **[NOT TESTED] 라이브 운영 토큰 기반 API 통합 테스트:** 운영 토큰 미보유 및 운영 데이터 보호 원칙에 따라 미실행 (격리된 로컬 모의 백엔드로 CRUD·재조회·재시도 대기열 회귀는 완료).
-- **[NOT TESTED] 운영 스프레드시트 6종 타임존(`Asia/Seoul`) 정규화 및 건강/운동 SSOT 파일 보관:** STEP 02 프론트 모듈화 범위 외로 운영 시트 무변경 유지.
-- `AGENTS.md` 5항 잔여 문서(`API_CONTRACT.md`, `DESIGN_SYSTEM.md`, `AUTOMATION_RULES.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`) 작성.
-- STEP 03+: 신규 OS 모듈(`tasks`, `projects`, `habits`, `health`, `nutrition`, `finance`, `style`, `academic`, `knowledge`, `rpg`) 단계별 구현.
-
----
-
-## 관련 파일
-
-- `index.html`, `sw.js`, `widget.html`
-- `css/{tokens,base,layout,components,themes,responsive}.css`
-- `js/{config,utils,validation,storage,state,api,sync,router,app}.js`
-- `components/{toast,modal,cards,forms,calendar,charts,navigation}.js`
-- `modules/registry.js`, `modules/{today,me,mandalart,insights,yearbook,reflection,vision,office,planner,manage,settings}/index.js`
-- `tests/unit/*.test.mjs`, `tests/e2e/browser_regression.mjs`
-- `docs/{PROJECT_STATUS,HANDOFF,ARCHITECTURE,TEST_MATRIX}.md`
+- **[BLOCKED] 운영 Apps Script 최신 소스(v3.4/v3.5) 확보 및 운영 배포:** 컨테이너 바인딩 제한으로 기존 운영 v3.5 소스 미확보. 운영 스크립트 교체/배포 미실행.
+- **[NOT TESTED] 실제 운영 토큰·실제 Google Sheets/Drive 대상 쓰기/읽기 통합 검증:** 운영 원본 무변경 원칙 및 운영 토큰 미보유로 미실행(격리된 모의 Apps Script VM 및 모의 스프레드시트 6종/문서 1종으로 대체 검증).
+- **[사용자 결정 대기] 운동 기록 SSOT 확정·기존 파일 보관 처리·운영 시트 6종 타임존(`Asia/Seoul`) 통일·2027 마스터플랜 개인화 확정.**
+- **STEP 04+:** 통합 데이터 계층 위에 신규 OS 화면 모듈(`Fitness OS`, `Finance OS`, `Style OS`, `Task & Project Manager`, `Second Brain & PARA`, `Academic OS` 등) 단계별 구현.
 
 ---
 
-## 테스트 결과 (STEP 02)
+## 테스트 결과 (STEP 03)
 
-- **단위/회귀 테스트 (`node --test tests/unit/*.test.mjs`):** **23 / 23 PASS** (실패 0)
+- **단위/통합 테스트 (`node --test tests/unit/*.test.mjs`):** **35 / 35 PASS** (실패 0)
 - **헤드리스 Chrome E2E 회귀 (`node tests/e2e/browser_regression.mjs`):** **PASS**
-  - Desktop `1280×800` + Mobile `390×844` (가로 넘침 0px)
-  - GitHub Pages 하위 경로(`/lb-2027-fee04c3530c1/`) 정적 서빙 및 PWA `sw.js` 등록 확인
-  - 전 11개 탭 정상 렌더링, 콘솔 에러 0건, 미처리 예외 0건, 실패 요청 0건
-  - 모의 백엔드 저장 → 페이지 새로고침 → 재조회 일치, 브라우저 뒤로가기, `widget.html` `./#vision` 딥링크, 모듈 토글, 오프라인 배너, Insights 레이더, Yearbook 연도 필터 검증 완료
-- **라이브 운영 Google Sheets / Apps Script 쓰기·읽기 테스트:** **NOT TESTED** (운영 토큰 및 v3.5 소스 `BLOCKED`)
+  - 실제 `apps-script/*.gs` VM 런타임 기반 모의 HTTP 백엔드 연동
+  - Desktop `1280×800` + Mobile `390×844` (전 11탭 + 동기화 상태 모달 가로 넘침 0px)
+  - GitHub Pages 하위 경로(`/lb-2027-fee04c3530c1/`) + PWA `sw.js` (`lifeboard-pwa-v32`)
+  - 9단계 동기화 상태 전이(`AUTH_REQUIRED` → `SYNCED` → `CONFLICT` → `SYNCED`), 통합 CRUD + 중복 `operationId` + 보관/복원 + 새로고침 재조회 + 수식 셀 100% 무손상 확인, 콘솔 에러 0건
+- **실제 운영 토큰 기반 라이브 Apps Script/Google Sheets 검증:** **NOT TESTED** (`BLOCKED`)
