@@ -262,7 +262,7 @@
       .item-row>*{min-width:0!important;max-width:100%}
     }
 
-    /* ===== v3.6.3 상단 메뉴 제거(모바일)·하단 더보기·헤더 한 줄 ===== */
+    /* ===== v3.6.4 상단 메뉴 제거(모바일)·하단 더보기·헤더 한 줄 ===== */
     .hdr-icons{display:flex;gap:4px;align-items:center}
     .hdr-icons .btn{padding:5px 8px}
     #sync-at{font-size:.62rem;color:var(--muted)}
@@ -280,7 +280,7 @@
       .more-menu svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     }
 
-    /* ===== v3.6.3 다크/라이트 대비 고정 ===== */
+    /* ===== v3.6.4 다크/라이트 대비 고정 ===== */
     .modal{background:var(--card);color:var(--text)}
     .modal h3,.modal label{color:var(--text)}
     .heat9{grid-template-columns:repeat(9,minmax(0,1fr));width:100%}
@@ -298,6 +298,29 @@
     html[data-theme="dark"] .m-cell.p50{background:#3b4a8f;color:#fff}
     html[data-theme="dark"] .skel{background:linear-gradient(100deg,var(--soft) 40%,#334155 50%,var(--soft) 60%);background-size:200% 100%}
     @media(max-width:640px){.heat9{gap:3px}.heat9 button{font-size:.5rem;padding:1px;border-radius:5px}}
+
+    /* ===== v3.6.4 팔레트 고정: 피치 #FFC6AC · 크림 #FFF6DC · 세이지 #C4C1A4 · 그레이 #9E9FA5 ===== */
+    :root{--peach:#FFC6AC;--cream:#FFF6DC;--sage:#C4C1A4;--gray:#9E9FA5;
+      --bg:var(--cream);--card:#FFFDF4;--soft:#F7EDCB;--border:#DDD6B8;
+      --text:#33302A;--muted:#6E6A5E;--pri:#B85C38;--accent:#B85C38;--acc:#7A7D5A;
+      --hero1:#4A4238;--hero2:#8A6A52;--hero3:#B85C38;--me:#8F9271;--manda:#B85C38;--manage:#9E9FA5;
+      --c0:#FFFDF4;--c25:#FFE3D3;--c50:#FFC6AC;--c75:#E88B5F;--c100:#8F9271}
+    body{background:var(--cream)}
+    header{background:var(--cream)}
+    .btn-pri{background:var(--peach);color:#4A2E1F;border-color:#E8A583}
+    .tab-btn.active,.sub-btn.active{background:var(--peach);color:#4A2E1F}
+    .bottom-dock button.active,.more-menu button.active{color:#B85C38}
+    html[data-theme="dark"]{--bg:#2B2926;--card:#3A3733;--soft:#45413C;--border:#5A564F;
+      --text:#FFF6DC;--muted:#C4C1A4;--pri:#FFC6AC;--accent:#FFC6AC;--acc:#C4C1A4;
+      --hero1:#211F1D;--hero2:#4A4238;--hero3:#8A5A3E;--me:#C4C1A4;--manda:#FFC6AC;--manage:#9E9FA5}
+    html[data-theme="dark"] body{background:#2B2926}
+    html[data-theme="dark"] header{background:#2B2926}
+    html[data-theme="dark"] .btn-pri{background:var(--peach);color:#4A2E1F;border-color:#E8A583}
+    html[data-theme="dark"] .tab-btn.active,html[data-theme="dark"] .sub-btn.active{background:var(--peach);color:#4A2E1F}
+    html[data-theme="dark"] .bottom-dock button.active,html[data-theme="dark"] .more-menu button.active{color:var(--peach)}
+    html[data-theme="dark"] .m-cell.p0{background:#45413C;color:#FFF6DC}
+    html[data-theme="dark"] .m-cell.p25{background:#6B4A38;color:#FFE3D3}
+    html[data-theme="dark"] .m-cell.p50{background:#B85C38;color:#fff}
   </style>
 </head>
 <body>
@@ -311,7 +334,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div class="stacked" title="Me 45% · Mandalart 40% · Manage 15%"><i style="width:45%;background:var(--me)"></i><i style="width:40%;background:var(--manda)"></i><i style="width:15%;background:var(--manage)"></i></div><div style="font-size:.65rem;color:var(--muted)">Me 45 · Mandalart 40 · Manage 15</div>
       </div>
-      <span class="badge" title="v3.6.3 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6.3</span>
+      <span class="badge" title="v3.6.4 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6.4</span>
       <span class="hdr-icons">
         <button class="btn btn-sm" id="sync-all-btn" onclick="syncAllSheets()" title="동기화" aria-label="동기화"><span id="sync-ic">↻</span></button>
         <span id="sync-at"></span>
@@ -1947,7 +1970,7 @@
           if(r===1&&c===1){label=th;p=gs.length?gs.reduce((s,g)=>s+pctOf(g),0)/gs.length:0;}
           else { const idx=(r*3+c); const gi=idx<4?idx:idx-1; const g=gs[gi]; label=g?String(g.InitialGoal_2027||"").slice(0,10):""; p=g?pctOf(g):0; } }
         const alpha=.08+p/100*.85;
-        cells+=`<button style="grid-row:${br*3+r+1};grid-column:${bc*3+c+1};background:linear-gradient(rgba(79,70,229,${alpha}),rgba(79,70,229,${alpha})),var(--soft);color:${p>55?"#fff":"var(--text)"}" class="${heatZoom===bi?"inblock":""}" title="${esc(label)} ${Math.round(p)}%" onclick="heatZoom=heatZoom===${bi}?-1:${bi};render()">${esc(label)}</button>`;
+        cells+=`<button style="grid-row:${br*3+r+1};grid-column:${bc*3+c+1};background:linear-gradient(rgba(232,139,95,${alpha}),rgba(232,139,95,${alpha})),var(--soft);color:${p>55?"#fff":"var(--text)"}" class="${heatZoom===bi?"inblock":""}" title="${esc(label)} ${Math.round(p)}%" onclick="heatZoom=heatZoom===${bi}?-1:${bi};render()">${esc(label)}</button>`;
       }
     }
     // reorder row-major across blocks: build via grid positions instead (simple: keep block order visual grouping)
@@ -1956,7 +1979,7 @@
   }
   function enhanceVisuals(){
     // status dot + dock + indicator
-    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6.3 · "+(navigator.onLine?"온라인":"오프라인"); }
+    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6.4 · "+(navigator.onLine?"온라인":"오프라인"); }
     document.querySelectorAll(".bottom-dock button").forEach(b=>b.classList.toggle("active",b.dataset.tab===currentTab));
     const tabs=document.getElementById("main-tabs");
     if(tabs && !document.getElementById("tab-indicator")){ const ind=document.createElement("span"); ind.id="tab-indicator"; tabs.appendChild(ind); }
