@@ -36,6 +36,25 @@ table{border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1p
 details{margin-top:8px}summary{cursor:pointer;font-weight:700}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c1917;color:#fff;padding:11px 18px;border-radius:999px;display:none;z-index:9;max-width:90vw}
 a{color:var(--pri)}
+.shell{display:grid;grid-template-columns:230px 1fr;gap:14px}@media(max-width:860px){.shell{grid-template-columns:1fr}}
+.side{background:#173a4d;color:#fff;border-radius:22px;padding:18px;min-height:560px;display:flex;flex-direction:column;gap:8px}
+.side button{text-align:left;background:transparent;color:#dbeafe;border:0;border-radius:11px;padding:9px 11px;cursor:pointer;font:inherit}.side button.on{background:#fde68a;color:#1c1917;font-weight:700}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#f9a8d4,#8b5cf6);display:grid;place-items:center;font-size:24px}
+.kpis{display:flex;gap:26px;flex-wrap:wrap}.kpi b{font-size:44px;line-height:1}.kpi span{display:block;color:#78716c;font-size:12px}
+.funnel{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fstep{border-radius:999px;padding:8px 14px;font-weight:700}.farrow{color:#a8a29e}
+.ring{width:170px;height:170px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(#facc15 calc(var(--p,100)*1%),#f5f5f4 0)}
+.ring>div{width:138px;height:138px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:32px;font-weight:800}
+.weekbars{display:flex;align-items:end;gap:8px;height:110px}.weekbars div{flex:1;text-align:center}.weekbars i{display:block;background:#1c1917;border-radius:6px 6px 0 0;margin:auto;width:70%}
+.blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:860px){.blocks{grid-template-columns:1fr 1fr}}
+.block{border:1.5px dashed #d6d3d1;border-radius:16px;padding:14px;background:rgba(255,255,255,.6);cursor:pointer;text-align:left;font:inherit}
+.breathBall{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.75);margin:12px auto;animation:br 8s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
+.askbar{display:flex;gap:8px}.askbar input{flex:1;border-radius:999px}
+.ganttRow{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;padding:7px 0}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar .sp{flex:1}
+.newpost{background:#a3e635;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
+.profileCard{min-height:300px;color:#fff;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(160deg,#f9a8d4,#7c3aed 70%)}
+
 </style></head><body>
 <header><div class="logo">◐ Life Board</div>
 <select id="fontSel" style="width:auto" onchange="setFont(this.value)">
@@ -62,8 +81,8 @@ const d=await r.json();if(!d.ok)throw new Error(d.error||"요청 거부");return
 function rowsToObjects(rows){if(!rows||!rows.length)return[];const h=rows[0].map(x=>String(x||"").trim());
 return rows.slice(1).filter(r=>r.some(c=>String(c??"").trim()!=="")).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]??"");return o})}
 async function read(n){return rowsToObjects((await api({mode:"read",sheet:n})).rows||[])}
-const MENUS=[["today","Today"],["mandalart","Mandalart"],["me","Me"],["projects","Projects"],["content","Content"],["planner","Planner"],["reflect","회고"],["vision","비전보드"],["yearbook","Yearbook"]];
-let cur="today";
+const MENUS=[["home","Home"],["today","Life"],["projects","Projects"],["dashboard","Dashboard"],["content","Content"],["mandalart","Mandalart"],["me","Me"],["planner","Planner"],["reflect","회고"],["vision","비전보드"],["yearbook","Yearbook"]];
+let cur="home"; let contentView="Board"; let contentItems=JSON.parse(localStorage.getItem("lifeboard_content")||"null");
 $("nav").innerHTML=MENUS.map(([k,l])=>`<button data-m="${k}" onclick="show('${k}')">${l}</button>`).join("");
 $("main").innerHTML=MENUS.map(([k])=>`<section class="panel" id="p-${k}"></section>`).join("");
 function show(k){cur=k;MENUS.forEach(([m])=>$("p-"+m).classList.toggle("on",m===k));
@@ -98,53 +117,125 @@ async function checkin(id,status){try{await api({mode:"habit_checkin",habitId:id
 D.history=(await api({mode:"habit_history",limit:300})).history||[];renderAll()}catch(e){toast(e.message)}}
 async function saveGratitude(){const v=[val("grat1"),val("grat2")].filter(Boolean).join("\n");if(!v)return toast("감사 두 줄을 입력해 주세요");
 try{await api({mode:"save_daily_log",year:planYear,date:dstr(),oneLine:v,mood:moodStr()});toast("감사일기 저장 ✓");load()}catch(e){toast(e.message)}}
-function toggleTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;renderToday();return}
-timerInt=setInterval(()=>{timerSec=Math.max(0,timerSec-1);const e=$("timer");if(e)e.textContent=fmtT(timerSec);
-if(!timerSec){clearInterval(timerInt);timerInt=null;toast("25분 완료 🎉")}},1000);renderToday()}
+function toggleTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;renderAll();return}
+timerInt=setInterval(()=>{timerSec=Math.max(0,timerSec-1);document.querySelectorAll(".timerVal").forEach(e=>e.textContent=fmtT(timerSec));const rg=$("ringTimer");if(rg)rg.style.setProperty("--p",timerSec/15);
+if(!timerSec){clearInterval(timerInt);timerInt=null;toast("25분 완료 🎉")}},1000);renderAll()}
 function fmtT(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function breath(){let n=60;const e=$("breathTxt");clearInterval(breathInt);
 breathInt=setInterval(()=>{n--;if(e)e.textContent=(n%8<4?"들이쉬기 ":"내쉬기 ")+n+"초";if(n<=0){clearInterval(breathInt);if(e)e.textContent="수고했어요 ○"}},1000)}
-function renderToday(){
-const t=dstr(),done=D.history.filter(h=>h.date===t&&h.status==="달성").length;
-const top3=D.goals.filter(g=>Number(g.Progress)<100).slice(0,3);
-const low=D.habits.filter(h=>{const s=(D.history.find(x=>x.date===t&&x.habit===h.name)||{}).status;return s!=="달성"}).slice(0,4);
-const vis=D.vision[D.vision.length-1]||{};
-const daily=D.photos.filter(r=>String(r.ItemType)==="DAILY_LOG"&&String(r.SlotOrDate).slice(0,10)===t)[0];
-$("p-today").innerHTML=`<h1>${greet()}, 무민님</h1><div class="sub">${t} · 오늘 중요한 것부터, 나머지는 기다려도 돼요.</div>
+
+const todayHabits=()=>D.habits.map(h=>({...h,st:(D.history.find(x=>x.date===dstr()&&x.habit===h.name)||{}).status}));
+const lowHabits=()=>todayHabits().filter(h=>h.st!=="달성");
+const doneHabits=()=>todayHabits().filter(h=>h.st==="달성").length;
+function summaryLine(){const ev=D.events[0],low=lowHabits()[0];
+return `오늘 중요한 ${Math.min(3,D.goals.filter(g=>Number(g.Progress)<100).length)||3}가지가 있어요.${ev?` 다음 일정은 ${esc(ev.title)} (${esc(ev.startLabel||"")}).`:""}${low?` ${esc(low.name)}만 챙기면 나머지는 기다려도 돼요.`:" 나머지는 기다려도 돼요."}`}
+function showingUp(){const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const ds=dstr(d);
+return {label:"일월화수목금토"[d.getDay()],n:D.history.filter(h=>h.date===ds&&h.status==="달성").length,ds}});
+const max=Math.max(1,...days.map(d=>d.n));
+return `<div class="big">${doneHabits()} <span style="font-size:18px">of ${D.habits.length||3}</span></div><div class="mut">오늘 해낸 습관</div>
+<div class="weekbars">${days.map(d=>`<div><i style="height:${Math.max(6,d.n/max*78)}px"></i><small>${d.label}<br>${d.n}</small></div>`).join("")}</div>`}
+function askCard(title){return `<h3>${title||"Ask · 물어보기"}</h3><div class="askbar"><input id="ask-${title?"a":"b"}" placeholder="무엇이 필요하세요?">
+<button class="act" style="margin:0" onclick="capture(document.getElementById('ask-${title?"a":"b"}').value,'Ask')">➤</button></div>
+<div style="margin-top:8px">${["이번 주 뭐가 제일 중요해?","가장 잘한 날은?","내일 일정 정리해줘"].map(q=>`<span class="chip" onclick="capture('${q}','Ask')">${q}</span>`).join("")}</div>`}
+function funnelData(){return [["기록",D.emotions.length],["활동",D.activities.length],["목표 진행",D.goals.filter(g=>Number(g.Progress)>0).length],["습관 달성",D.history.filter(h=>h.status==="달성").length]]}
+function funnelHTML(){const f=funnelData(),cols=["#1c1917","#facc15","#f9a8d4","#a7f3d0"];
+return `<div class="funnel">${f.map(([n,v],i)=>`${i?'<span class="farrow">→</span>':""}<span class="fstep" style="background:${cols[i]};${i===0?"color:#fff":""}">${n} ${v}</span>`).join("")}</div>
+${f.map(([n,v],i)=>`<div class="row"><span>${n}</span><div class="bar" style="flex:1"><i style="width:${f[0][1]?Math.min(100,v/f[0][1]*100):0}%;background:${cols[i]}"></i></div><b>${v}</b></div>`).join("")}`}
+function renderHome(){
+const low=lowHabits(),stuck=D.goals.find(g=>Number(g.Progress)===0),ev=D.events[0];
+const ideas=(contentItems&&contentItems.Ideas)||D.inbox.slice(-2).map(r=>String(r.RawText||""));
+$("p-home").innerHTML=`<h1>Good morning, 무민님</h1><div class="sub">${summaryLine()}</div><div class="grid">
+<div class="card c4"><h3>Needs you (${Math.min(3,low.length+(stuck?1:0)+(ev?1:0))}) <button class="sm" style="float:right">One at a time</button></h3>
+${low[0]?`<div class="kitem">🌱 ${esc(low[0].name)} 할까요?<br><button class="sm" onclick="checkin('${esc(low[0].id)}','달성')">했어요</button> <button class="sm" onclick="checkin('${esc(low[0].id)}','건너뜀')">건너뛰기</button></div>`:""}
+${stuck?`<div class="kitem">🎯 ${esc(stuck.InitialGoal_2027)} 시작할까요?<br><button class="sm" onclick="show('mandalart')">보기</button></div>`:""}
+${ev?`<div class="kitem">🗓️ ${esc(ev.title)} · ${esc(ev.startLabel||"")}<br><button class="sm" onclick="show('today')">일정 보기</button></div>`:'<div class="mut">지금 필요한 건 없어요.</div>'}
+<h3 style="margin-top:14px">Ideas ready</h3>${ideas.slice(0,2).map(x=>`<div class="row"><span>${esc(String(x).slice(0,50))}</span><button class="sm" onclick="show('content')">Draft it</button></div>`).join("")||'<div class="mut">아이디어 없음</div>'}</div>
+<div class="card sky c4"><h3>이번 주 기록</h3><div class="kpis"><div class="kpi"><b>${D.activities.length}</b><span>활동 기록</span></div>
+<div class="kpi"><b>${D.history.filter(h=>h.status==="달성").length}</b><span>습관 달성</span></div></div>
+<h3 style="margin-top:16px">Your funnel</h3>${funnelHTML()}
+<div class="kitem" style="margin-top:10px"><b>Biggest drop</b><div class="mut">기록에서 실제 활동으로 이어지는 구간을 지켜보세요.</div></div></div>
+<div class="card cream c4">${askCard("Ask")}
+<h3 style="margin-top:16px">This week</h3>${D.events.slice(0,4).map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="mut">${esc(e.startLabel||"")}</span></div>`).join("")||'<div class="mut">일정 없음</div>'}
+<h3 style="margin-top:14px">Showing up</h3>${showingUp()}</div>
+</div>`}
+function renderDashboard(){
+const going=D.events.slice(0,5);
+$("p-dashboard").innerHTML=`<h1>Good morning, 무민님</h1><div class="sub">숫자로 보는 이번 주.</div>
+<div class="card c12" style="margin-bottom:14px">${funnelHTML()}
+<div class="kpis" style="margin-top:14px"><div class="kpi"><b>${D.activities.length}</b><span>활동 기록</span></div>
+<div class="kpi"><b>${D.goals.filter(g=>Number(g.Progress)>=100).length}/${D.goals.length}</b><span>달성 목표</span></div>
+<div class="kpi"><b>${lowHabits().length}</b><span>Waiting on you · 남은 습관</span></div></div></div>
 <div class="grid">
-<div class="card lav c4"><h3>Your 3 for today · 오늘의 3가지</h3><ul>${top3.map(g=>`<li>${esc(g.InitialGoal_2027||g.Theme)} <span class="mut">${esc(g.Theme)} ${Number(g.Progress)||0}%</span></li>`).join("")||"<li>목표 불러오는 중</li>"}</ul>
-<div class="mut">Showing up · 오늘 습관 ${done} of ${D.habits.length||3}</div><div class="bar"><i style="width:${D.habits.length?done/D.habits.length*100:0}%"></i></div></div>
-<div class="card c4"><h3>What this year is for</h3><div class="photo">${esc(vis.NewMe||"올해의 나")}</div><div class="mut" style="margin-top:6px">${esc(vis.KeepMe||"비전보드에서 올해 방향을 정해보세요")}</div></div>
-<div class="card dark c4"><h3>Focus timer</h3><div class="big" id="timer">${fmtT(timerSec)}</div><button class="act" onclick="toggleTimer()">${timerInt?"Pause":"Start"}</button> <button class="act" onclick="timerSec=1500;renderToday()">Reset</button>
-<h3 style="margin-top:14px">Take a breath</h3><div id="breathTxt">○ 1분만, 같이 쉬어요</div><button class="act" onclick="breath()">One minute, with me</button></div>
+<div class="card profileCard c3"><div class="avatar">🌿</div><h2 style="margin:8px 0 2px">무민님</h2><div>Life Board</div>
+<div class="bar" style="margin-top:10px"><i style="width:${D.goals.length?D.goals.reduce((s,g)=>s+(Number(g.Progress)||0),0)/D.goals.length:0}%"></i></div>
+<div>목표 평균 진행률</div></div>
+<div class="card c3"><h3>Showing up</h3>${showingUp()}
+<div class="row"><span>Waiting on you</span><b>${lowHabits().length}</b></div><div class="row"><span>Ideas ready</span><b>${D.inbox.length}</b></div></div>
+<div class="card c3"><h3>Focus timer</h3><div class="ring" id="ringTimer" style="--p:${timerSec/15}"><div class="timerVal">${fmtT(timerSec)}</div></div>
+<div style="text-align:center"><button class="act" onclick="toggleTimer()">${timerInt?"Pause":"Start"}</button>
+<button class="act" onclick="timerSec=1500;renderAll()">Reset</button></div>
+<h3 style="margin-top:12px">This week</h3>${D.events.slice(0,3).map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="mut">${esc(e.startLabel||"")}</span></div>`).join("")||'<div class="mut">일정 없음</div>'}</div>
+<div class="card dark c3"><h3>Going out this week <span style="float:right">${going.length}/5</span></h3>
+${going.map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="mut">${esc(e.startLabel||"")}</span></div>`).join("")||'<div class="mut">이번 주 나갈 일정 없음</div>'}
+<button class="act" style="background:#facc15;color:#1c1917" onclick="show('content')">Answer</button></div>
+<div class="card sky c12"><h3>One thing to fix this week</h3><div class="big">${D.habits.length?Math.round(doneHabits()/D.habits.length*100):0}<span style="font-size:18px"> of 100</span></div>
+<div>오늘 습관 달성률이에요. ${lowHabits()[0]?esc(lowHabits()[0].name)+" 하나만 더 하면 올라가요.":"전부 해냈어요."}</div></div>
+</div>`}
+
+function renderToday(){
+const t=dstr(),done=doneHabits(),top3=D.goals.filter(g=>Number(g.Progress)<100).slice(0,3);
+const low=lowHabits().slice(0,4),vis=D.vision[D.vision.length-1]||{};
+const daily=D.photos.filter(r=>String(r.ItemType)==="DAILY_LOG"&&String(r.SlotOrDate).slice(0,10)===t)[0];
+const yearCards=[vis.NewMe||themes()[0]||"올해의 나",vis.KeepMe||themes()[1]||"이어갈 것",vis.NextFocus||themes()[2]||"다음 집중"];
+const blocks=JSON.parse(localStorage.getItem("lifeboard_blocks")||'["Habits this week","Money this month","Your design"]');
+$("p-today").innerHTML=`<h1>Good morning, 무민님</h1><div class="sub">${summaryLine()}</div>
+<h3>What this year is for</h3><div class="grid" style="margin-bottom:14px">
+${yearCards.map((x,i)=>`<div class="card c4"><div class="photo" style="background:linear-gradient(135deg,${["#f59e0b,#ec4899","#38bdf8,#8b5cf6","#34d399,#facc15"][i]})">${esc(String(x).slice(0,40))}</div>
+<div class="mut" style="margin-top:6px">${["올해 방향","이어갈 것","다음 집중"][i]}</div></div>`).join("")}</div>
+<div class="grid">
+<div class="card lav c4"><h3>Your 3 for today <span class="mut" style="float:right">${top3.length} to go</span></h3>
+${top3.map(g=>`<label class="row"><span><input type="checkbox" style="width:auto" onchange="setProgress('${esc(g.GoalID)}',100)"> ${esc(g.InitialGoal_2027||g.Theme)}</span><span class="mut">${esc(g.Theme)}</span></label>`).join("")||"<div>목표 불러오는 중</div>"}
+<h3 style="margin-top:16px">Your day</h3>
+${D.events.filter(e=>String(e.start||"").slice(0,10)===t).map(e=>`<div class="row"><span class="mut">${esc(e.startLabel||"")}</span><span>${esc(e.title)}</span></div>`).join("")||'<div class="mut">오늘 일정 없음</div>'}
+<div class="mut" style="margin-top:8px">Showing up · ${done} of ${D.habits.length||3}</div><div class="bar"><i style="width:${D.habits.length?done/D.habits.length*100:0}%"></i></div></div>
+<div class="card c4"><h3>Brain dump</h3>
+<div>${[-3,-2,-1,0,1,2,3].map(n=>`<span class="chip ${dayOff===n?"on":""}" onclick="dayOff=${n};renderToday()">${n===0?"오늘":n===-1?"어제":n===1?"내일":(n>0?"+"+n:n)}</span>`).join("")}
+<input type="time" style="width:125px;display:inline-block" value="${capTime}" onchange="capTime=this.value"></div>
+<div class="askbar"><input id="dump" placeholder="Get it out of your head (${capDate()})">
+<button class="act" style="margin:0" onclick="capture(document.getElementById('dump').value)">＋</button></div>
+${D.activities.slice(-3).reverse().map(a=>`<div class="row"><span>${esc(String(a.Action).slice(0,42))}</span><span class="mut">${esc(a.Theme||a.Category||"")}</span></div>`).join("")}
+<div style="margin-top:8px">${["물 마시기","산책","씻기","책 읽기","정리하기"].map(q=>`<span class="chip" onclick="capture('${q}','빠른기록')">${q}</span>`).join("")}</div>
+<h3 style="margin-top:16px">Coming up</h3>${D.calErr?`<div class="mut">캘린더 연동 대기 중 (${esc(D.calErr)})</div>`:
+D.events.slice(0,5).map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="mut">${esc(e.startLabel||e.start)}</span></div>`).join("")||'<div class="mut">다가오는 일정 없음</div>'}</div>
+<div class="c4"><div class="card dark" style="margin-bottom:14px"><h3>Focus timer</h3><div class="big timerVal">${fmtT(timerSec)}</div>
+<div class="mut">25 minutes on, 5 off</div><button class="act" onclick="toggleTimer()">${timerInt?"Pause":"Start"}</button>
+<button class="act" onclick="timerSec=1500;renderAll()">Reset</button></div>
+<div class="card pink" style="text-align:center"><h3>Take a breath</h3><div class="breathBall"></div>
+<div id="breathTxt">in as it grows, out as it shrinks</div><button class="act" onclick="breath()">One minute, with me</button></div></div>
+<div class="card c12"><h3>Your blocks</h3><div class="blocks">
+${blocks.map((b,i)=>`<button class="block" onclick="show('${i===0?"today":i===2?"vision":"dashboard"}')"><b>${esc(b)}</b><div class="mut">${i===0?done+" / "+D.habits.length+" 오늘 습관":i===1?"숫자 카드 보기":"비전보드"}</div></button>`).join("")}
+<button class="block" onclick="addBlock()">＋ Add a block</button></div></div>
 <div class="card c6"><h3>🧭 기분 사분면 · 빠른 선택</h3><div class="quad" onclick="pickQuad(event)">
 ${QUAD.map(w=>`<span class="${selMoods.includes(w[0])?"on":""}" style="left:${(w[1]+1)/2*100}%;top:${(1-w[2])/2*100}%">${w[0]}</span>`).join("")}
 ${quad.point?`<div class="pt" style="left:${(quad.point.v+1)/2*100}%;top:${(1-quad.point.a)/2*100}%"></div>`:""}</div>
 <div style="margin-top:8px">${MOODS.map(m=>`<span class="chip ${selMoods.includes(m)?"on":""}" onclick="toggleMood('${m}')">${m}</span>`).join("")}</div>
 <div class="mut">선택: ${esc(moodStr())}</div></div>
-<div class="card cream c6"><h3>Coming up · Google Calendar</h3>${D.calErr?`<div class="mut">캘린더 연동 대기 중 (${esc(D.calErr)})</div>`:
-D.events.length?D.events.slice(0,8).map(e=>`<div class="row"><span>${esc(e.title)}</span><span class="mut">${esc(e.startLabel||e.start)}</span></div>`).join(""):'<div class="mut">오늘·이번 주 일정이 없어요.</div>'}
-<h3 style="margin-top:12px">Running low · 아직 안 한 습관</h3>${low.map(h=>`<div class="row"><span>${esc(h.name)}</span><button class="sm" onclick="checkin('${esc(h.id)}','달성')">달성</button></div>`).join("")||'<div class="mut">전부 했어요 🎉</div>'}</div>
-<div class="card c6"><h3>Brain dump · 기록</h3>
-<div>${[-3,-2,-1,0,1,2,3].map(n=>`<span class="chip ${dayOff===n?"on":""}" onclick="dayOff=${n};renderToday()">${n===0?"오늘":n===-1?"어제":n===1?"내일":(n>0?"+"+n:n)}</span>`).join("")}
-<input type="time" style="width:130px;display:inline-block" value="${capTime}" onchange="capTime=this.value"></div>
-<textarea id="dump" rows="3" placeholder="머릿속을 비워보세요 (${capDate()} 기록)"></textarea>
-<button class="act" onclick="capture(document.getElementById('dump').value)">기록하기</button>
-<div style="margin-top:8px">${["물 마시기","산책","씻기","책 읽기","정리하기"].map(q=>`<span class="chip" onclick="capture('${q}','빠른기록')">${q}</span>`).join("")}</div></div>
 <div class="card sky c6"><h3>🙏 매일 두 줄 감사일기 · 하루 한 줄</h3>
 <input id="grat1" placeholder="감사한 것 1" value="${daily?esc(String(daily.TitleOrDesc||"").split("\n")[0]||""):""}">
 <input id="grat2" placeholder="감사한 것 2" style="margin-top:6px" value="${daily?esc(String(daily.TitleOrDesc||"").split("\n")[1]||""):""}">
-<button class="act" onclick="saveGratitude()">저장</button> <a href="widget.html" target="_blank">✍️ 위젯으로 바로 쓰기</a></div>
+<button class="act" onclick="saveGratitude()">저장</button> <a href="widget.html" target="_blank">✍️ 위젯으로 바로 쓰기</a>
+<h3 style="margin-top:14px">Running low</h3>${low.map(h=>`<div class="row"><span>${esc(h.name)}</span><button class="sm" onclick="checkin('${esc(h.id)}','달성')">달성</button></div>`).join("")||'<div class="mut">전부 했어요 🎉</div>'}</div>
 <div class="card mint c6"><h3>Habits this week · 습관 체크</h3>
-${D.habits.map(h=>{const st=(D.history.find(x=>x.date===t&&x.habit===h.name)||{}).status;
-return `<div class="row"><span>${st==="달성"?"✅":st==="건너뜀"?"⏭️":"⬜"} ${esc(h.name)} <span class="mut">🔥${h.streak||0} 누적 ${h.total||0}</span></span><span><button class="sm" onclick="checkin('${esc(h.id)}','달성')">달성</button> <button class="sm" onclick="checkin('${esc(h.id)}','건너뜀')">건너뜀</button></span></div>`}).join("")||'<div class="mut">습관 불러오는 중</div>'}</div>
-<div class="card peach c6"><h3>Money this month · 숫자 카드</h3>
-<div style="display:flex;gap:18px;flex-wrap:wrap"><div><div class="big">${D.activities.length}</div><div class="mut">활동 기록</div></div>
-<div><div class="big">${D.goals.length}</div><div class="mut">목표</div></div>
-<div><div class="big">${D.history.filter(h=>h.status==="달성").length}</div><div class="mut">습관 달성</div></div></div>
-<div class="mut">돈 기록은 아직 연동 전이에요. Brain dump에 적으면 기록으로 남아요.</div></div>
-<div class="card c12"><h3>최근 기록</h3>${D.activities.slice(-6).reverse().map(a=>`<div class="row"><span>${esc(a.Action)}</span><span class="mut">${esc(String(a.Date||"").slice(0,10))} ${esc(a.MoodAfter||"")}</span></div>`).join("")||'<div class="mut">기록 없음</div>'}</div>
+${todayHabits().map(h=>`<div class="row"><span>${h.st==="달성"?"✅":h.st==="건너뜀"?"⏭️":"⬜"} ${esc(h.name)} <span class="mut">🔥${h.streak||0} 누적 ${h.total||0}</span></span>
+<span><button class="sm" onclick="checkin('${esc(h.id)}','달성')">달성</button> <button class="sm" onclick="checkin('${esc(h.id)}','건너뜀')">건너뜀</button></span></div>`).join("")||'<div class="mut">습관 불러오는 중</div>'}</div>
+<div class="card peach c6"><h3>Money this month · 숫자 카드</h3><div class="kpis">
+<div class="kpi"><b>${D.activities.length}</b><span>활동 기록</span></div><div class="kpi"><b>${D.goals.length}</b><span>목표</span></div>
+<div class="kpi"><b>${D.history.filter(h=>h.status==="달성").length}</b><span>습관 달성</span></div></div>
+<div class="mut">돈 기록은 아직 연동 전이에요.</div>
+<h3 style="margin-top:12px">최근 기록</h3>${D.activities.slice(-4).reverse().map(a=>`<div class="row"><span>${esc(a.Action)}</span><span class="mut">${esc(String(a.Date||"").slice(0,10))}</span></div>`).join("")}</div>
 </div>`}
+function addBlock(){const b=prompt("블록 이름");if(!b)return;const a=JSON.parse(localStorage.getItem("lifeboard_blocks")||'["Habits this week","Money this month","Your design"]');
+a.push(b);localStorage.setItem("lifeboard_blocks",JSON.stringify(a));renderToday()}
 
 function renderMandalart(){
 const th=themes();
@@ -221,24 +312,57 @@ ${D.insights.slice(-5).reverse().map(r=>`<div class="row"><span>${esc(r.Section|
 function renderProjects(){
 const next=D.goals.filter(g=>Number(g.Progress)<100).slice(0,4);
 const stuck=D.goals.filter(g=>Number(g.Progress)===0).slice(0,3);
-$("p-projects").innerHTML=`<h1>Projects</h1><div class="sub">결정이 필요한 것, 기다리는 것, 다음 행동.</div><div class="grid">
-<div class="card mint c4"><h3>Do these next</h3>${next.map(g=>`<div class="row"><span>⬜ ${esc(g.InitialGoal_2027)}</span><span class="mut">${esc(g.Theme)}</span></div>`).join("")||'<div class="mut">없어요</div>'}</div>
-<div class="card peach c4"><h3>Stuck on one decision</h3>${stuck.map(g=>`<div>${esc(g.InitialGoal_2027)} <span class="mut">아직 0%</span></div>`).join("")||'<div class="mut">막힌 것 없음</div>'}
-<button class="act" onclick="show('mandalart')">결정하러 가기</button></div>
-<div class="card cream c4"><h3>Waiting on others · Approve / Reply</h3>
-${D.inbox.slice(-4).reverse().map(r=>`<div class="row"><span>${esc(String(r.RawText||r.Text||"").slice(0,40))}</span><span class="mut">${esc(r.Status||"")}</span></div>`).join("")||'<div class="mut">대기 중인 항목 없음</div>'}
-<h3 style="margin-top:10px">Ask · 물어보기</h3><input id="ask" placeholder="무엇이 필요하세요?"><button class="act" onclick="capture(document.getElementById('ask').value,'Ask')">기록으로 남기기</button></div>
-<div class="card c12"><h3>프로젝트 타임라인 · 테마별 진행</h3>
-${themes().map((t,i)=>{const gs=D.goals.filter(g=>g.Theme===t);const avg=gs.length?Math.round(gs.reduce((s,g)=>s+(Number(g.Progress)||0),0)/gs.length):0;
-return `<div class="row"><span style="min-width:90px">${esc(t)}</span><div class="tl" style="flex:1"><i style="left:0;width:${avg}%;background:${["#8b5cf6","#ec4899","#10b981","#06b6d4","#f59e0b","#ef4444","#64748b","#84cc16"][i%8]}"></i></div><b>${avg}%</b></div>`}).join("")}
+$("p-projects").innerHTML=`<div class="shell">
+<aside class="side"><div class="logo">◐ Life Board</div><div class="avatar">🌿</div><b>무민님</b>
+<div><button class="on">Projects</button><button onclick="show('content')">Content</button></div>
+<button class="on">All projects</button>
+${themes().map(t=>`<button onclick="show('mandalart')">● ${esc(t)}</button>`).join("")}
+<button onclick="capture(prompt('새 프로젝트')||'','프로젝트')">＋ New project</button>
+<div style="flex:1"></div><div class="mut">Look and setup</div>
+<div style="background:rgba(255,255,255,.12);border-radius:16px;padding:14px"><h3 style="margin:0">Focus timer</h3>
+<div class="big timerVal">${fmtT(timerSec)}</div><button class="act" onclick="toggleTimer()">${timerInt?"Pause":"Start"}</button>
+<button class="act" onclick="timerSec=1500;renderAll()">Reset</button></div></aside>
+<div><div class="askbar"><input id="ask-p" placeholder="Ask · 무엇이 필요하세요?">
+<button class="act" style="margin:0" onclick="capture(document.getElementById('ask-p').value,'Ask')">➤</button></div>
+<h1>Good morning, 무민님</h1><div class="sub">${themes().length}개 테마가 움직이고 있어요. 결정이 필요한 건 ${stuck.length}개예요.</div>
+<div class="grid">
+<div class="card mint c6"><h3>Do these next</h3>${next.map(g=>`<label class="row"><span><input type="checkbox" style="width:auto" onchange="setProgress('${esc(g.GoalID)}',100)"> ${esc(g.InitialGoal_2027)}</span><span class="mut">${esc(g.Theme)} ${Number(g.Progress)||0}%</span></label>`).join("")||'<div class="mut">없어요</div>'}</div>
+<div class="c6"><div class="card peach" style="margin-bottom:14px"><h3>Stuck on one decision</h3>
+${stuck.map(g=>`<div>${esc(g.InitialGoal_2027)} <span class="mut">아직 0%</span></div>`).join("")||'<div class="mut">막힌 것 없음</div>'}
+<button class="act" onclick="show('mandalart')">Decide now</button> <button class="act" onclick="toast('하나 골라드릴게요: ${stuck[0]?esc(stuck[0].InitialGoal_2027):"없음"}')">Pick for me</button></div>
+<div class="card cream"><h3>Waiting on others</h3>
+${D.inbox.slice(-4).reverse().map(r=>`<div class="row"><span>${esc(String(r.RawText||r.Text||"").slice(0,40))}</span>
+<button class="sm" onclick="toast('Nudge 기록했어요')">Nudge</button></div>`).join("")||'<div class="mut">대기 중인 항목 없음</div>'}</div></div>
+<div class="card c12"><h3>Your projects · 타임라인</h3>
+${themes().map((t,i)=>{const gs=D.goals.filter(g=>g.Theme===t);const avg=gs.length?Math.round(gs.reduce((x,g)=>x+(Number(g.Progress)||0),0)/gs.length):0;
+return `<div class="ganttRow"><span>● ${esc(t)}</span><div class="tl"><i style="left:${i*4}%;width:${Math.max(4,avg)}%;background:${["#8b5cf6","#ec4899","#10b981","#06b6d4","#f59e0b","#ef4444","#64748b","#84cc16"][i%8]}"></i></div><b>${avg}%</b></div>`}).join("")}
 ${D.projects.slice(0,6).map(p=>`<div class="row"><span>${esc(p.ProjectName||p.Name||"")}</span><span class="mut">${esc(p.Status||"")}</span></div>`).join("")}</div>
-</div>`}
-function renderContent(){
-const cols=[["Ideas",D.inbox.slice(-4)],["In the works",D.activities.slice(-4)],["Your review",D.reflection.slice(-4)],["Ready",D.goals.filter(g=>Number(g.Progress)>=75).slice(0,4)],["Posted",D.photos.filter(r=>String(r.ItemType)==="DAILY_LOG").slice(-4)]];
-$("p-content").innerHTML=`<h1>Content</h1><div class="sub">아이디어부터 게시까지 한 보드에.</div>
-<div class="card c12"><div class="kanban">${cols.map(([name,items],ci)=>`<div class="kcol ${ci===2?"lime":""}"><b>${name}</b> <span class="mut">${items.length}</span>
-${items.map(r=>`<div class="kitem">${esc(String(r.RawText||r.Action||r.Keyword1||r.InitialGoal_2027||r.TitleOrDesc||"").slice(0,60))}</div>`).join("")||'<div class="mut">비어 있음</div>'}</div>`).join("")}</div>
-<input id="idea" placeholder="새 아이디어" style="margin-top:10px"><button class="act" onclick="capture(document.getElementById('idea').value,'아이디어')">Ideas에 추가</button></div>`}
+</div></div></div>`}
+
+function ensureContent(){if(contentItems)return contentItems;
+contentItems={Ideas:D.inbox.slice(-4).map(r=>String(r.RawText||"")).filter(Boolean),
+"In the works":D.activities.slice(-4).map(a=>String(a.Action||"")),
+"Your review":D.reflection.slice(-2).map(r=>String(r.Keyword1||r.EventTitle||"")).filter(Boolean),
+Ready:D.goals.filter(g=>Number(g.Progress)>=75).slice(0,4).map(g=>String(g.InitialGoal_2027||"")),
+Posted:D.photos.filter(r=>String(r.ItemType)==="DAILY_LOG").slice(-4).map(r=>String(r.TitleOrDesc||""))};
+localStorage.setItem("lifeboard_content",JSON.stringify(contentItems));return contentItems}
+function saveContent(){localStorage.setItem("lifeboard_content",JSON.stringify(contentItems));renderContent()}
+function moveContent(col,i,to){const x=contentItems[col].splice(i,1)[0];if(x)contentItems[to].unshift(x);saveContent()}
+function addContent(){const v=val("idea");if(!v)return toast("내용 입력");ensureContent();contentItems.Ideas.unshift(v);saveContent();capture(v,"아이디어")}
+function renderContent(){const C=ensureContent(),cols=Object.keys(C);
+let body="";
+if(contentView==="Calendar")body=`<div class="grid">${D.events.slice(0,7).map(e=>`<div class="card cream c4"><b>${esc(e.startLabel||"")}</b><div>${esc(e.title)}</div></div>`).join("")||'<div class="card c12">일정 없음</div>'}</div>`;
+else if(contentView==="Library")body=`<div class="card c12">${cols.flatMap(c=>C[c].map(x=>`<div class="row"><span>${esc(x)}</span><span class="mut">${c}</span></div>`)).join("")||"비어 있음"}</div>`;
+else body=`<div class="card c12"><div class="kanban">${cols.map((name,ci)=>`<div class="kcol" style="${ci===2?"background:#fef9c3":""}"><b>${name}</b> <span class="mut">${C[name].length}</span>
+${C[name].map((x,i)=>`<div class="kitem">${esc(String(x).slice(0,70))}
+${ci===2?`<div style="margin-top:6px"><button class="sm" onclick="moveContent('${name}',${i},'Ready')">Approve</button>
+<button class="sm" onclick="moveContent('${name}',${i},'In the works')">Redo</button></div>`
+:ci<4?`<div style="margin-top:6px"><button class="sm" onclick="moveContent('${name}',${i},'${cols[ci+1]}')">다음 →</button></div>`:""}
+</div>`).join("")||'<div class="mut">비어 있음</div>'}</div>`).join("")}</div></div>`;
+$("p-content").innerHTML=`<h1>Content</h1><div class="sub">Everything you are making, from idea to posted. 검토 대기 ${C["Your review"].length}개.</div>
+<div class="toolbar" style="margin-bottom:12px">${["Board","Calendar","Library"].map(v=>`<button class="sm" style="${contentView===v?"background:#1c1917;color:#fff":""}" onclick="contentView='${v}';renderContent()">${v}</button>`).join("")}
+<span class="sp"></span><input id="idea" placeholder="새 아이디어" style="width:220px">
+<button class="newpost" onclick="addContent()">＋ New post</button></div>${body}`}
 
 function renderPlanner(){
 const p=D.planner,v=p&&p.values;
@@ -354,7 +478,7 @@ ${[2024,2025,2026,2027,2028,2029,2030,2031].map(y=>`<option ${String(y)===ybYear
 <div class="grid">${rows.map(r=>`<div class="card cream c4"><h3>${esc(r.Section||"")} · ${esc(r.Key||"")}</h3>
 <div style="font-size:20px;font-weight:700">${esc(r.Value||"")}</div><div class="mut">${esc(r.ComparisonNote||"")}</div></div>`).join("")
 ||'<div class="card c12">아직 결산이 없어요. 위 버튼으로 생성해 보세요.</div>'}</div>`}
-function renderAll(){renderToday();renderMandalart();renderMe();renderProjects();renderContent();renderPlanner();renderReflect();renderVision();renderYearbook();show(cur)}
+function renderAll(){renderHome();renderToday();renderDashboard();renderMandalart();renderMe();renderProjects();renderContent();renderPlanner();renderReflect();renderVision();renderYearbook();show(cur)}
 async function load(){
 renderAll();
 const jobs=[read("Goals").then(v=>D.goals=v),read("Activities").then(v=>D.activities=v),
