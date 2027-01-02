@@ -1,0 +1,86 @@
+/* Life Board OS — Base & Reset Styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  background-image: radial-gradient(rgba(120, 110, 90, .05) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--text);
+  line-height: 1.5;
+  font-family: var(--app-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(79, 70, 229, .45);
+  outline-offset: 2px;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+pre,
+code {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: .82rem;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.stat-v,
+.stat,
+.pill,
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  header,
+  .no-print,
+  .offline-bar,
+  .bottom-dock,
+  .more-menu {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    padding-bottom: 0;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #cbd5e1;
+  }
+}

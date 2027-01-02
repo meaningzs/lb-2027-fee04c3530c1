@@ -1,0 +1,301 @@
+/* Life Board OS — Layout & Grid Systems */
+header {
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding-top: env(safe-area-inset-top);
+}
+
+.hdr-in {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 900;
+}
+
+.hdr-icons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.hdr-icons .btn {
+  padding: 5px 8px;
+}
+
+#sync-at {
+  font-size: .62rem;
+  color: var(--muted);
+}
+
+.stacked {
+  display: flex;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  width: 190px;
+  margin-top: 5px;
+}
+
+.stacked i {
+  display: block;
+  height: 100%;
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 12px;
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sub-nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: 8px;
+}
+
+.sub-nav .tab-btn {
+  font-size: .72rem;
+  padding: 5px 8px;
+  opacity: .85;
+}
+
+.sub-nav .tab-btn.active {
+  opacity: 1;
+}
+
+#tab-indicator {
+  position: absolute;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--pri);
+  transition: left .25s, width .25s, opacity .2s;
+}
+
+main {
+  max-width: 1360px;
+  margin: 16px auto 64px;
+  padding: 0 14px;
+}
+
+header,
+main,
+.hdr-in,
+.panel,
+.card,
+.hero,
+.hero-focus,
+.north-star {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+  animation: fade .28s ease;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel > *,
+.g2 > *,
+.g3 > *,
+.g4 > *,
+.form-grid > *,
+.planner-blocks > *,
+.poster-grid > * {
+  min-width: 0;
+}
+
+.g2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.g3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 10px;
+}
+
+.g4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.kw-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.kw-col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.kw-col input {
+  width: 100%;
+  min-width: 0;
+}
+
+.emo-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.emo-row input,
+.emo-row select {
+  width: 100%;
+  min-width: 0;
+}
+
+.office-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+}
+
+.office-grid > * {
+  min-width: 0;
+}
+
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(150px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.gantt-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  font-size: .76rem;
+  margin-bottom: 7px;
+}
+
+.gear-wrap {
+  position: relative;
+}
+
+.gear-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  z-index: 300;
+  min-width: 230px;
+  max-width: calc(100vw - 24px);
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.gear-menu.open {
+  display: flex;
+}
+
+.gear-menu .btn,
+.gear-menu select {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.menu-btn {
+  display: none;
+}
+
+.bottom-dock {
+  display: none;
+}
+
+.more-menu {
+  display: none;
+}
+
+/* Desktop Bento Grid (Today & Insights) */
+@media (min-width: 900px) {
+  #tab-today.active,
+  #tab-insights.active {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  #tab-today.active > *,
+  #tab-insights.active > * {
+    grid-column: span 6;
+    margin-bottom: 0;
+  }
+
+  #tab-today.active > .hero,
+  #tab-today.active > .hero-focus,
+  #tab-today.active > .g2,
+  #tab-today.active > .full-span,
+  #tab-insights.active > .grass-card,
+  #tab-insights.active > .full-span {
+    grid-column: span 12;
+  }
+}

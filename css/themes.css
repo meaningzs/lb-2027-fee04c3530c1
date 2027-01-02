@@ -1,0 +1,105 @@
+/* Life Board OS — Dark & Light Theme Contrast Rules */
+.bottom-dock button.active,
+.more-menu button.active {
+  color: #B85C38;
+}
+
+html[data-theme="dark"] {
+  --bg: #2B2926;
+  --card: #3A3733;
+  --soft: #45413C;
+  --border: #5A564F;
+  --line: #5A564F;
+  --text: #FFF6DC;
+  --muted: #C4C1A4;
+  --pri: #FFC6AC;
+  --accent: #FFC6AC;
+  --acc: #C4C1A4;
+  --hero1: #211F1D;
+  --hero2: #4A4238;
+  --hero3: #8A5A3E;
+  --me: #C4C1A4;
+  --manda: #FFC6AC;
+  --manage: #9E9FA5;
+}
+
+html[data-theme="dark"] body {
+  background: #2B2926;
+}
+
+html[data-theme="dark"] header {
+  background: #2B2926;
+}
+
+html[data-theme="dark"] .item-row,
+html[data-theme="dark"] td,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .hero-focus,
+html[data-theme="dark"] .conn-pill,
+html[data-theme="dark"] .photo-card,
+html[data-theme="dark"] .modal {
+  background: var(--card);
+  color: var(--text);
+}
+
+html[data-theme="dark"] .btn-pri {
+  background: var(--peach);
+  color: #4A2E1F;
+  border-color: #E8A583;
+}
+
+html[data-theme="dark"] .tab-btn.active,
+html[data-theme="dark"] .sub-btn.active {
+  background: var(--peach);
+  color: #4A2E1F;
+}
+
+html[data-theme="dark"] .bottom-dock button.active,
+html[data-theme="dark"] .more-menu button.active {
+  color: var(--peach);
+}
+
+html[data-theme="dark"] .ev-box {
+  background: var(--soft) !important;
+  color: var(--text);
+  border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] div[style*="background:#fffbeb"],
+html[data-theme="dark"] div[style*="background:#fff"] {
+  background: var(--card) !important;
+  color: var(--text);
+}
+
+html[data-theme="dark"] .m-cell.p0 {
+  background: #45413C;
+  color: #FFF6DC;
+}
+
+html[data-theme="dark"] .m-cell.p25 {
+  background: #6B4A38;
+  color: #FFE3D3;
+}
+
+html[data-theme="dark"] .m-cell.p50 {
+  background: #B85C38;
+  color: #fff;
+}
+
+html[data-theme="dark"] .skel {
+  background: linear-gradient(100deg, var(--soft) 40%, #5A564F 50%, var(--soft) 60%);
+  background-size: 200% 100%;
+}
+
+html[data-theme="dark"] .state-box.state-error {
+  background: rgba(153, 27, 27, .24);
+  border-color: rgba(248, 113, 113, .45);
+  color: #fecaca;
+}
+
+html[data-theme="dark"] .state-box.state-error .state-box-title {
+  color: #fecaca;
+}

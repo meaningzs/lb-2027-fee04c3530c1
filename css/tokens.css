@@ -1,0 +1,47 @@
+/* Life Board OS — Design Tokens (v3.7 Palette Preserved) */
+:root {
+  /* Core Palette: Peach · Cream · Sage · Gray */
+  --peach: #FFC6AC;
+  --cream: #FFF6DC;
+  --sage: #C4C1A4;
+  --gray: #9E9FA5;
+
+  /* Surface & Text */
+  --bg: var(--cream);
+  --card: #FFFDF4;
+  --soft: #F7EDCB;
+  --border: #DDD6B8;
+  --line: var(--border);
+  --text: #33302A;
+  --muted: #6E6A5E;
+
+  /* Brand & Semantic */
+  --pri: #B85C38;
+  --accent: #B85C38;
+  --acc: #7A7D5A;
+  --hero1: #4A4238;
+  --hero2: #8A6A52;
+  --hero3: #B85C38;
+  --warn: #f59e0b;
+  --dan: #ef4444;
+  --pink: #ec4899;
+
+  /* 3-Axis Colors */
+  --me: #8F9271;
+  --manda: #B85C38;
+  --manage: #9E9FA5;
+
+  /* Mandalart Progress Scale */
+  --c0: #FFFDF4;
+  --c25: #FFE3D3;
+  --c50: #FFC6AC;
+  --c75: #E88B5F;
+  --c100: #8F9271;
+
+  /* Elevation & Radius */
+  --shadow: none;
+  --r: 16px;
+
+  /* Typography */
+  --app-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+}
