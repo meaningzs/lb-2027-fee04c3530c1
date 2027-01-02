@@ -227,6 +227,40 @@
       .bottom-dock button.active{color:var(--pri)} .bottom-dock svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
       .card{padding:18px}
     }
+
+    /* ===== v3.6.1 모바일 밀림 방지 + 하단 메뉴 고정 ===== */
+    html,body{overflow-x:clip;max-width:100%}
+    body{overflow-wrap:break-word}
+    *,*::before,*::after{box-sizing:border-box}
+    img,svg,video,canvas{max-width:100%}
+    header,main,.hdr-in,.panel,.card,.hero,.hero-focus,.north-star{min-width:0;max-width:100%}
+    .panel>*,.g2>*,.g3>*,.g4>*,.form-grid>*,.planner-blocks>*,.poster-grid>*{min-width:0}
+    .card,.item-row,.ev-box,.stat{overflow-wrap:anywhere}
+    input,select,textarea{max-width:100%;min-width:0}
+    pre,code{overflow-x:auto;max-width:100%}
+    .tbl-wrap,.hm-wrap,.grass{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .bar-hd{gap:8px}.bar-hd>*{min-width:0;overflow-wrap:anywhere}
+    .gear-menu{max-width:calc(100vw - 24px)}
+    .modal{max-width:min(520px,100vw)}
+    @media(max-width:640px){
+      main{padding:0 10px;margin-bottom:calc(118px + env(safe-area-inset-bottom))}
+      body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+      .hdr-in{padding:10px;gap:6px}
+      .brand{flex-wrap:wrap;min-width:0;max-width:100%}
+      .stacked{width:min(190px,52vw)}
+      .card{padding:16px}
+      .hero,.hero-focus,.north-star,.yb-hero{padding:16px}
+      .g2,.g3,.g4,.form-grid,.planner-blocks{grid-template-columns:minmax(0,1fr)}
+      .poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .photo-grid{columns:1}
+      .heat9{max-width:100%}
+      .gear-menu{min-width:min(230px,calc(100vw - 24px))}
+      .toast{left:12px;right:12px;max-width:none;bottom:calc(96px + env(safe-area-inset-bottom))}
+      .bottom-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px 4px;z-index:600}
+      .bottom-dock button{min-width:0;padding:6px 1px;font-size:.62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .bottom-dock svg{width:18px;height:18px;flex:none}
+      .item-row>*{min-width:0!important;max-width:100%}
+    }
   </style>
 </head>
 <body>
@@ -240,7 +274,7 @@
         <h1>Life Board <span style="font-weight:500;color:var(--muted);font-size:.8rem;">· 2027</span></h1>
         <div class="stacked" title="Me 45% · Mandalart 40% · Manage 15%"><i style="width:45%;background:var(--me)"></i><i style="width:40%;background:var(--manda)"></i><i style="width:15%;background:var(--manage)"></i></div><div style="font-size:.65rem;color:var(--muted)">Me 45 · Mandalart 40 · Manage 15</div>
       </div>
-      <span class="badge" title="v3.6 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6</span>
+      <span class="badge" title="v3.6.1 · 온라인"><span class="status-dot" id="status-dot"></span> v3.6.1</span>
     </div>
 
     <button class="btn btn-sm menu-btn" id="menu-btn" aria-label="메뉴 열기/닫기" onclick="toggleMenu()">☰ 메뉴</button>
@@ -1871,7 +1905,7 @@
   }
   function enhanceVisuals(){
     // status dot + dock + indicator
-    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6 · "+(navigator.onLine?"온라인":"오프라인"); }
+    const dot=document.getElementById("status-dot"); if(dot){ dot.className="status-dot"+(navigator.onLine?"":" off"); dot.parentElement.title="v3.6.1 · "+(navigator.onLine?"온라인":"오프라인"); }
     document.querySelectorAll(".bottom-dock button").forEach(b=>b.classList.toggle("active",b.dataset.tab===currentTab));
     const tabs=document.getElementById("main-tabs");
     if(tabs && !document.getElementById("tab-indicator")){ const ind=document.createElement("span"); ind.id="tab-indicator"; tabs.appendChild(ind); }
