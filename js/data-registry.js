@@ -1055,6 +1055,46 @@ export const DATA_SOURCES = Object.freeze([
   }),
 
   // =========================================================================
+  // 6.5 Productivity Vault (STEP 06) — 습관 목표 설정 (습관 목록 원본에 없는 확장 속성 전용)
+  // =========================================================================
+  defineSource({
+    sourceKey: "productivity.habit_settings",
+    spreadsheetIdProp: "SPREADSHEET_ID_MAIN",
+    sheetId: 2027061,
+    sheetName: "HabitSettings",
+    domain: "productivity",
+    headerRow: 1,
+    dataStartRow: 2,
+    primaryKey: "SettingID",
+    sheetTimezone: "America/Los_Angeles",
+    useMetadataTable: true,
+    columnMapping: {
+      SettingID: "SettingID",
+      HabitID: "HabitID",
+      HabitName: "HabitName",
+      StartDate: "StartDate",
+      EndDate: "EndDate",
+      FreqType: "FreqType",
+      Weekdays: "Weekdays",
+      TargetN: "TargetN",
+      TargetQty: "TargetQty",
+      TargetUnit: "TargetUnit",
+      TargetMinutes: "TargetMinutes",
+      Condition: "Condition",
+      AutoRule: "AutoRule",
+      RestWeekdays: "RestWeekdays",
+      RestDates: "RestDates",
+      Color: "Color",
+      Icon: "Icon",
+      HeatmapStyle: "HeatmapStyle",
+      UpdatedAt: "UpdatedAt",
+    },
+    formulaFields: [],
+    fieldTypes: { StartDate: "date", EndDate: "date", TargetN: "number", TargetQty: "number", TargetMinutes: "number" },
+    description: "습관 목표 설정 확장 속성(시작/종료일·빈도·목표 수량·색상·아이콘·히트맵·자동 완료 조건). 원본 '습관 목록' 수식 열은 건드리지 않음",
+  }),
+
+  // =========================================================================
   // 7. 기존 중복 운동 원본 (비활성 · 대조 참고 전용 — 쓰기 차단)
   // =========================================================================
   defineSource({

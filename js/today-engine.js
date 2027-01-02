@@ -11,6 +11,7 @@
  * Zero DOM dependencies — 100% deterministic & unit-testable.
  */
 
+import { computeHabitDaySummary, isFocusSessionRow, normalizeTaskStatus } from "./productivity-engine.js";
 import {
   formatCurrency,
   formatMinutes,
@@ -222,7 +223,13 @@ export function computeTodayMetrics(state, targetDate, now = new Date()) {
   const goals = (state.cache && state.cache.Goals) || [];
 
   // 1. 완료 업무 / 전체 업무 (source: activities for targetDate, excluding mood-only checkins)
-  const dayTasks = activities.filter((a) => normalizeDateKey(a.Date) === dateStr && !isMoodOnlyActivity(a));
+  // STEP 06: archived/cancelled tasks and Pomodoro session rows are not tasks (sessions still count as focus time).
+  const dayAll = activities.filter((a) => {
+    if (normalizeDateKey(a.Date) !== dateStr || isMoodOnlyActivity(a)) return false;
+    const st = normalizeTaskStatus(a.Status);
+    return st !== "archived" && st !== "cancelled";
+  });
+  const dayTasks = dayAll.filter((a) => !isFocusSessionRow(a));
   const completedTasks = dayTasks.filter(isActivityCompleted).length;
   const totalTasks = dayTasks.length;
   const tasksMetric =
@@ -250,17 +257,13 @@ export function computeTodayMetrics(state, targetDate, now = new Date()) {
           sourceKey: "activities",
         };
 
-  // 2. 완료 습관 / 예정 습관 (source: health.habits + health.checkins / habitState)
-  const activeHabits = ((state.habitState && state.habitState.habits) || []).filter(
-    (h) => !h.status || h.status === "진행 중"
-  );
-  const habitHistory = (state.habitState && state.habitState.history) || [];
+  // 2. 완료 습관 / 예정 습관 (STEP 06: shared Productivity engine — schedule/rest/auto-complete aware)
   const habitsLoaded = Boolean(
     (state.habitState && state.habitState.loaded) || getUnifiedRecords(state, "health.habits") !== null
   );
-  const doneHabits = activeHabits.filter((h) =>
-    habitHistory.some((x) => normalizeDateKey(x.date) === dateStr && x.habit === h.name && x.status === "달성")
-  ).length;
+  const habitSummary = computeHabitDaySummary(state, dateStr);
+  const activeHabits = { length: habitSummary.total };
+  const doneHabits = habitSummary.done;
   const habitsMetric =
     !habitsLoaded || activeHabits.length === 0
       ? {
@@ -270,7 +273,7 @@ export function computeTodayMetrics(state, targetDate, now = new Date()) {
           completed: 0,
           total: 0,
           displayValue: "미기록",
-          sub: habitsLoaded ? "진행 중인 습관 없음" : "습관 트래커 미동기화",
+          sub: habitsLoaded ? "오늘 예정된 습관 없음" : "습관 트래커 미동기화",
           status: "unrecorded",
           sourceKey: "health.habits + health.checkins",
         }
@@ -287,10 +290,10 @@ export function computeTodayMetrics(state, targetDate, now = new Date()) {
         };
 
   // 3. 집중 시간 (source: activities completed non-mood DurationMin — matches Insights weeklyTimeReport)
-  const completedNonMood = dayTasks.filter(isActivityCompleted);
+  const completedNonMood = dayAll.filter(isActivityCompleted);
   const focusMinutes = completedNonMood.reduce((sum, a) => sum + (Number(a.DurationMin) || 0), 0);
   const focusMetric =
-    dayTasks.length === 0
+    dayAll.length === 0
       ? {
           id: "focus",
           label: "집중 시간",
@@ -565,7 +568,11 @@ export function computeTop3Tasks(state, targetDate) {
 
   // 1. Task/Activity candidates from Activities
   for (const act of (state.cache && state.cache.Activities) || []) {
-    if (isMoodOnlyActivity(act)) continue;
+    if (isMoodOnlyActivity(act) || isFocusSessionRow(act)) continue;
+    {
+      const st0 = normalizeTaskStatus(act.Status);
+      if (st0 === "archived" || st0 === "cancelled") continue;
+    }
     const actDate = normalizeDateKey(act.Date);
     const id = `act:${act.ActID || `${actDate}-${act.Time || ""}-${act.Action || ""}`}`;
     const envMeta = parseTaskEnvironment(act.Environment, act.Theme || act.Category);

@@ -1,4 +1,4 @@
-const CACHE_NAME = "lifeboard-pwa-v34";
+const CACHE_NAME = "lifeboard-pwa-v35";
 const CORE_SHELL = [
   "./",
   "./index.html",
@@ -25,6 +25,7 @@ const CORE_SHELL = [
   "./js/unified-client.js",
   "./js/sync.js",
   "./js/today-engine.js",
+  "./js/productivity-engine.js",
   "./js/quick-add-catalog.js",
   "./js/router.js",
   "./js/app.js",
@@ -50,6 +51,7 @@ const CORE_SHELL = [
   "./modules/reflection/index.js",
   "./modules/vision/index.js",
   "./modules/office/index.js",
+  "./modules/productivity/index.js",
   "./modules/planner/index.js",
   "./modules/manage/index.js",
   "./modules/settings/index.js",

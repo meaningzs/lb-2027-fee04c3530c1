@@ -15,7 +15,7 @@ import { createIsolatedMockEcosystem } from "../helpers/mock_apps_script_runtime
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SUBPATH = "/lb-2027-fee04c3530c1";
 const SCREENSHOT_DIR = path.join(REPO_ROOT, "docs/screenshots/step04");
-const ALL_TABS = ["today", "me", "mandalart", "insights", "yearbook", "reflection", "vision", "office", "planner", "manage", "settings"];
+const ALL_TABS = ["today", "me", "mandalart", "productivity", "insights", "yearbook", "reflection", "vision", "office", "planner", "manage", "settings"];
 
 const VIEWPORTS = [
   { name: "mobile-360x800", width: 360, height: 800, mobile: true, scale: 2 },
@@ -357,7 +357,7 @@ async function runAudit() {
         assert.ok(pcCheck.sbW >= 200, `[${vp.name}] PC sidebar must be visible`);
         assert.ok(pcCheck.rpW >= 240, `[${vp.name}] PC right panel must be visible`);
         assert.ok(pcCheck.profileText.includes("도또"), "Sidebar must include 도또 profile");
-        for (const p of ["tasks", "projects", "health", "finance", "style", "academic", "knowledge"]) {
+        for (const p of ["health", "finance", "style", "academic", "knowledge"]) {
           assert.ok(pcCheck.planned.includes(p), `Sidebar missing honest planned slot ${p}`);
         }
         // Collapse & restore Right Panel

@@ -25,7 +25,7 @@
 
 ---
 
-## 2. Data Source Registry 전체 등록 현황 (총 35개 원본 · 활성 34 / 비활성 1)
+## 2. Data Source Registry 전체 등록 현황 (총 36개 원본 · 활성 35 / 비활성 1)
 
 | 도메인 | `sourceKey` | Script Property | `sheetId` | `sheetName` | 헤더/시작행 | `primaryKey` | 수식 보호 열 (`formulaFields`) | 상태 |
 |---|---|---|---:|---|---|---|---|---|
@@ -46,6 +46,7 @@
 | `life_board` | `me_tracking` | `SPREADSHEET_ID_MAIN` | `543932410` | `MeTracking` | 1 / 2 | `Week` | 없음 | 활성 |
 | `life_board` | `scorecard_2027` | `SPREADSHEET_ID_MAIN` | `1403636071` | `채점표_2027` | 2 / 3 | `recordId` | `verdict`, `score` | 활성 |
 | `life_board` | `scorecard_2026_main` | `SPREADSHEET_ID_MAIN` | `1667001553` | `채점표_2026` | 2 / 3 | `recordId` | `verdict`, `score` | 활성 (읽기전용) |
+| `productivity` | `productivity.habit_settings` | `SPREADSHEET_ID_MAIN` | `2027061` | `HabitSettings` | 1 / 2 | `SettingID` | 없음 | 활성 (STEP 06 신규 · 선택 연결) |
 | `health` | `health.habits` | `SPREADSHEET_ID_HEALTH` | `0` | `습관 목록` | 1 / 2 | `habitId` | `cumulativeCount`, `streakCount`, `resilienceRate` | 활성 |
 | `health` | `health.checkins` | `SPREADSHEET_ID_HEALTH` | `1` | `체크인 기록` | 1 / 2 | `checkinId` | `periodBucket` | 활성 |
 | `health` | `health.workout_auto_check` | `SPREADSHEET_ID_HEALTH` | `3` | `운동 자동 체크` | 1 / 2 | `recordId` | `date`, `habitName`, `status`, `evidence` | 활성 (F열만 쓰기) |

@@ -2060,3 +2060,62 @@ td {
   font-size: 0.73rem;
 }
 
+/* === STEP 06 Productivity Vault Components === */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-grid > * {
+  min-width: 0;
+}
+
+.prod-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(276px, 100%), 1fr));
+  gap: 12px;
+}
+
+.prod-card-grid > * {
+  min-width: 0;
+}
+
+.prod-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 10px;
+}
+
+.prod-matrix-grid > * {
+  min-width: 0;
+}
+
+.prod-kanban {
+  grid-template-columns: repeat(6, minmax(156px, 1fr));
+  max-width: 100%;
+}
+
+.prod-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.prod-cal-grid .cal-cell {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#focus-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  #tab-productivity .btn-sm,
+  #tab-productivity .filter-chip,
+  #tab-productivity .sub-btn {
+    min-height: 44px;
+  }
+}

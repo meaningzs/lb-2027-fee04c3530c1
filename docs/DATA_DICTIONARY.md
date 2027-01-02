@@ -118,3 +118,35 @@
 - **원본 키:** `masterplan2027.goals` (읽기 전용 파싱 소스)
 - **필드 스키마:** `candidateId`, `section`, `rawText`, `suggestedTheme`, `matchedGoalId`, `matchConfidence`, `reviewStatus` (`PENDING_REVIEW` | `MATCHED_CONFIDENT`), `isTemplateSample`
 - **보호 규칙:** 템플릿 미편집 표식(`서약인:`, `갓생은행`, `Photo:`, `Unsplash`, `마케터 3년 차`)이 검출되면 모든 후보를 `PENDING_REVIEW`로 유지한다.
+
+---
+
+## 8. Productivity Vault 확장 스키마 및 비파괴 인코딩 규칙 (STEP 06)
+
+### 8.1 `productivity.habit_settings` (`SPREADSHEET_ID_MAIN` · `HabitSettings`, `sheetId: 2027061`)
+기존 `건강 되찾기 습관 트래커`의 `습관 목록` 열과 수식(`LET+VSTACK`)을 전혀 건드리지 않고 확장 목표 설정을 저장하기 위한 메인 시트 내 추가 탭이다.
+- **컬럼 (19열, 헤더 1행 / 데이터 2행, PK `SettingID`):**
+  `SettingID`, `HabitID`, `HabitName`, `StartDate`, `EndDate`, `FreqType`(`daily`|`weekdays`|`weekly_n`|`monthly_n`), `Weekdays`(`월,수,금`), `TargetN`, `TargetQty`, `TargetUnit`, `TargetMinutes`, `Condition`, `AutoRule`(`none`|`workout`), `RestWeekdays`, `RestDates`, `Color`, `Icon`, `HeatmapStyle`(`square`|`round`|`dot`), `UpdatedAt`
+- **미연결 폴백:** 시트 탭이 아직 생성되지 않은 경우 `unifiedCache["productivity.habit_settings"]`가 비활성으로 유지되며 UI가 미연결 상태를 정직하게 고지한다(가짜 로컬 저장 금지).
+
+### 8.2 `Activities.Environment` 구조화 업무 토큰 & Pomodoro 집중 세션 규칙
+기존 `Activities` 시트의 19열 구조를 그대로 유지한 채 `Environment` 문자열에 `|` 구분 이스케이프(`%7C`, `%25`) 토큰을 저장한다.
+- **업무 메타 토큰 (`parseTaskMeta` / `encodeTaskMeta`):**
+  - `role`: 생활 영역 (`개인`, `건강`, `연구`, `직장`, `재정`, `관계`, `취미`, `집` 등)
+  - `project`: 연결 프로젝트명
+  - `priority`: 우선순위 (`높음` | `보통` | `낮음`)
+  - `loc`: 장소/자유 환경 문자열 (알 수 없는 기존 토큰은 `extra`로 무손실 보존)
+  - `start`: 시작일 (`YYYY-MM-DD`; 마감일은 `Activities.Date` 사용)
+  - `est` / `act`: 예상 소요 시간(분) / 수동 실제 시간 추가분(분)
+  - `rec`: 반복 조건 (`daily` | `weekdays` | `weekly` | `monthly`)
+  - `parent`: 상위 업무 `ActID` (하위 업무 트리)
+  - `ref`: 관련 자료 목록 (`\u001f` 구분 URL·메모)
+  - `hist`: 이전 마감일 이력 (`>` 구분 누적, 예: `2027-01-01>2027-01-03` — Daily Review 및 Today 연기 시 기존 마감일 덮어쓰기 방지)
+  - `dlg`: 위임 대상자 (`Status="delegated"` 시 사용)
+- **Pomodoro 집중 세션 (`Source="Pomodoro"`):**
+  - `DurationMin`에 실제 집중 분(min) 기록, `Environment`에 `project:<프로젝트>|task:<ActID>|kind:focus` 기록.
+  - 업무 건수(`normalizeTasks`, Today 완료/전체 업무 KPI)에서는 제외되며, Today/Vault `집중 시간` 및 연결 업무/프로젝트의 `실제 작업 시간`에 합산된다.
+
+### 8.3 `health.checkins` 메모 수량·시간 인코딩 (`encodeCheckinMemo` / `parseCheckinMemo`)
+- 기존 `체크인 기록` 탭의 `메모` 열에 `[qty:2][min:25] 자유 메모` 접두 토큰을 함께 저장하여 `ARRAYFORMULA` 열(`주차/월 구분`)을 건드리지 않고 목표 수량·목표 시간 달성 여부를 정밀 판정한다.
+

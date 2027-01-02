@@ -14,8 +14,9 @@
  */
 
 import { MODULE_DEFINITIONS, PLANNED_SIDEBAR_MODULES } from "../js/config.js";
+import { computeHabitCards, isFocusSessionRow, isMoodOnly, normalizeTaskStatus } from "../js/productivity-engine.js";
 import { store } from "../js/state.js";
-import { esc, formatCurrency, formatDate } from "../js/utils.js";
+import { esc, formatCurrency, formatDate, localDateStr } from "../js/utils.js";
 import { openModal } from "./modal.js";
 import { toast } from "./toast.js";
 
@@ -141,7 +142,7 @@ export function buildSearchIndex(query = "", state = store.getState(), categoryF
     });
   }
 
-  // 4. 프로젝트 (Projects)
+  // 4. 프로젝트 (Projects — STEP 06 Productivity Vault > Projects)
   if (allow("프로젝트")) {
     (cache.Projects || []).forEach((p) => {
       const title = String(p.Title || p.ProjectName || p.Name || p.ProjID || "프로젝트");
@@ -150,15 +151,14 @@ export function buildSearchIndex(query = "", state = store.getState(), categoryF
         hits.push({
           type: "프로젝트",
           title,
-          subtitle: `${p.Area || "미분류"} · ${p.Status || "Active"}${p.DueDate ? ` · 마감 ${String(p.DueDate).slice(0, 10)}` : ""} · Manage > Projects`,
+          subtitle: `${p.Area || "미분류"} · ${p.Status || "Active"}${p.DueDate ? ` · 마감 ${String(p.DueDate).slice(0, 10)}` : ""} · Productivity Vault > Projects`,
           sensitive: true,
           detailStatus: "ready",
           action: {
             kind: "record_detail",
-            tab: "manage",
-            sub: "Projects",
-            hasDedicatedScreen: false,
-            dedicatedNotice: "전용 Projects 허브 화면은 다음 단계(준비 중)입니다. Manage > Projects 원본 표로 바로 이동할 수 있습니다.",
+            tab: "productivity",
+            sub: "projects",
+            hasDedicatedScreen: true,
             sourceLabel: "Projects",
             record: p,
           },
@@ -167,32 +167,54 @@ export function buildSearchIndex(query = "", state = store.getState(), categoryF
     });
   }
 
-  // 5. 할 일 & 활동 (Tasks & Activities)
+  // 5. 할 일 & 활동 (Tasks & Activities — STEP 06 Productivity Vault > Tasks)
   if (allow("할 일") || categoryFilter === "ALL") {
     (cache.Activities || []).forEach((a) => {
+      if (isMoodOnly(a)) return;
+      if (isFocusSessionRow(a)) {
+        if (categoryFilter === "할 일") return;
+        const title = String(a.Action || "");
+        const date = String(a.Date || "").slice(0, 10);
+        const hay = `${title} ${a.Environment || ""} ${date} pomodoro 집중`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          hits.push({
+            type: "집중",
+            title,
+            subtitle: `${date} ${a.Time || ""} · ${a.DurationMin || 0}분 · Productivity Vault > Focus`,
+            sensitive: true,
+            detailStatus: "ready",
+            action: { kind: "tab", tab: "productivity", sub: "focus" },
+          });
+        }
+        return;
+      }
+      const normStatus = normalizeTaskStatus(a.Status);
+      const isHidden = normStatus === "archived" || normStatus === "cancelled";
       const title = String(a.Action || "");
       const date = String(a.Date || "").slice(0, 10);
       const isTask =
-        a.Category === "할 일" ||
-        a.Source === "QuickTask" ||
-        ["todo", "planned", "scheduled", "in_progress", "deferred"].includes(String(a.Status || "").toLowerCase());
+        !isHidden &&
+        (a.Category === "할 일" ||
+          a.Source === "QuickTask" ||
+          a.Source === "TaskManager" ||
+          ["todo", "in_progress", "deferred", "delegated", "inbox"].includes(normStatus));
       if (categoryFilter === "할 일" && !isTask) return;
+      if (isHidden && !q) return;
       const hay = `${title} ${a.Theme || ""} ${a.Category || ""} ${a.Environment || ""} ${date}`.toLowerCase();
       if (!q || hay.includes(q)) {
         hits.push({
           type: isTask ? "할 일" : "활동",
           title,
-          subtitle: `${date} ${a.Time || ""} · ${a.Status || "completed"} · ${a.Theme || a.Category || "미분류"}`,
+          subtitle: `${date} ${a.Time || ""} · ${a.Status || "completed"} · ${isTask ? "Productivity Vault > Tasks" : a.Theme || a.Category || "미분류"}`,
           sensitive: true,
-          detailStatus: isTask ? "partial" : "ready",
+          detailStatus: "ready",
           action: isTask
             ? {
                 kind: "record_detail",
-                tab: "me",
-                sub: "Activities",
-                hasDedicatedScreen: false,
-                dedicatedNotice: "전용 Tasks OS 상세 화면은 다음 단계(준비 중)입니다. 현재는 Me > Activities 원본 및 Today TOP 3에서 관리할 수 있습니다.",
-                sourceLabel: "Activities (할 일)",
+                tab: "productivity",
+                sub: "tasks",
+                hasDedicatedScreen: true,
+                sourceLabel: "Activities (Task Manager)",
                 record: a,
               }
             : { kind: "tab", tab: "me", sub: "Activities" },
@@ -523,14 +545,19 @@ export function buildSearchIndex(query = "", state = store.getState(), categoryF
       }
     });
 
+    const tz = (safeState.prefs && safeState.prefs.timezone) || "Asia/Seoul";
+    const todayStr = (safeState.todaySelectedDate && String(safeState.todaySelectedDate).slice(0, 10)) || localDateStr(new Date(), tz);
+    const habitCardsById = new Map(computeHabitCards(safeState, todayStr, { includeArchived: true }).map((c) => [String(c.id), c]));
     (habitState.habits || []).forEach((h) => {
       if (`${h.name || ""} ${h.cycle || ""}`.toLowerCase().includes(q)) {
+        const card = habitCardsById.get(String(h.id));
+        const streakLabel = card ? `${card.streak.current}${card.streak.unit}` : `${h.streak || 0}일`;
         hits.push({
           type: "습관",
           title: h.name,
-          subtitle: `${h.cycle || "매일"} · 연속 ${h.streak || 0}일`,
+          subtitle: `${h.cycle || "매일"} · 연속 ${streakLabel} · Productivity Vault > Habits`,
           detailStatus: "ready",
-          action: { kind: "tab", tab: "today" },
+          action: { kind: "tab", tab: "productivity", sub: "habits" },
         });
       }
     });

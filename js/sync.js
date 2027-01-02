@@ -25,6 +25,8 @@ export const TODAY_UNIFIED_SOURCES = [
   "health.checkins",
   "health.workouts",
   "health.split_routines",
+  "health.workout_auto_check",
+  "productivity.habit_settings",
   "health.body_condition",
   "finance.salary_settings",
   "finance.budgets",

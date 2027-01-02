@@ -49,6 +49,8 @@ export function createRouter({
       state.mandalartSubTab = sub;
     } else if (tab === "manage" && ["Projects", "Routing", "Inbox", "Sync Log"].includes(sub)) {
       state.manageSubTab = sub;
+    } else if (tab === "productivity" && ["habits", "tasks", "projects", "focus", "review"].includes(sub)) {
+      state.productivitySubTab = sub;
     }
   }
 

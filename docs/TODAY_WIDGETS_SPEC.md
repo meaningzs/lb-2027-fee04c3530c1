@@ -28,9 +28,9 @@
 
 | # | 지표 | 데이터 출처 (`sourceKey`) | 계산 방식 | `미기록` 조건 | `0` 조건 | 타 화면 일치 보장 |
 |---|---|---|---|---|---|---|
-| 1 | **완료 / 전체 업무** | `activities` (`Date === targetDate`, `Source !== "QuickMood"`) | `완료(Status=completed/done/완료/"") / 전체` | 해당 날짜 업무·활동 0건 (`미기록`) | 업무 1건 이상이나 완료 0건 (`0/N`) | `Me > Activities`와 동일 `cache.Activities` 참조 |
-| 2 | **완료 / 예정 습관** | `health.habits` (진행 중) + `health.checkins` (`date === targetDate && status === "달성"`) | `달성 습관 수 / 진행 중 습관 수` | 습관 미동기화 또는 진행 중 습관 0개 (`미기록`) | 예정 습관 ≥ 1이나 달성 0건 (`0/N`) | 우측 패널 `오늘의 습관`과 동일 공식 |
-| 3 | **집중 시간** | `activities` (완료 & 비-기분 활동 `DurationMin`) | `sum(Number(DurationMin) || 0)` | 해당 날짜 활동 0건 (`미기록`) | 활동은 있으나 `DurationMin` 합계 0 (`0분`) | `Insights` `weeklyTimeReport`와 동일 `DurationMin` 기준 |
+| 1 | **완료 / 전체 업무** | `activities` (`Date === targetDate`, `QuickMood`/`Pomodoro`/`archived`/`cancelled` 제외) | `완료(Status=completed/done/완료/"") / 전체` | 해당 날짜 업무·활동 0건 (`미기록`) | 업무 1건 이상이나 완료 0건 (`0/N`) | `Productivity Vault > Tasks(Today)` 및 Vault 헤더와 100% 동일 |
+| 2 | **완료 / 예정 습관** | `health.habits` + `health.checkins` + `health.workout_auto_check`/`health.workouts` + `productivity.habit_settings` | `computeHabitDaySummary`: 오늘 예정/추적 대상 습관(휴식일·해당 없음·기간 달성 주/월 N회 제외) 중 완료 수 | 습관 미동기화 또는 오늘 예정 습관 0개 (`미기록`) | 예정 습관 ≥ 1이나 달성 0건 (`0/N`) | 우측 패널 `오늘의 습관`·Today 습관 카드·`Productivity Vault`와 동일 |
+| 3 | **집중 시간** | `activities` (`Pomodoro` 세션 포함 완료 & 비-기분 활동 `DurationMin`) | `sum(Number(DurationMin) || 0)` | 해당 날짜 활동/세션 0건 (`미기록`) | 활동은 있으나 `DurationMin` 합계 0 (`0분`) | `Productivity Vault > Focus` 및 `Insights` `weeklyTimeReport`와 동일 |
 | 4 | **운동 여부** | `health.workouts` (`date === targetDate`) | 해당 날짜 운동 세트 수 집계 (`> 0`이면 `완료`) | `health.workouts` 미동기화 (`미기록`) | 동기화됐으나 해당 날짜 0세트 (`미실시 (0)`) | `health.workouts` 단일 정본(SSOT) 참조 |
 | 5 | **이번 달 예산 사용률** | `finance.budgets` (가용 예산) + `finance.expenses` (`YYYY-MM` 지출 합계) | `(이번 달 지출 합계 / 총 가용 예산 합계) × 100` (1자리 %) | 예산 미동기화 또는 가용 예산 ≤ 0 (`미기록`) | 가용 예산 > 0이나 이번 달 지출 0원 (`0.0%`) | 지출 추가·취소 시 즉시 재집계 (`data-sensitive`) |
 | 6 | **오늘 지출** | `finance.expenses` (`date === targetDate`) | `sum(Number(amount) || 0)` (`formatCurrency`) | `finance.expenses` 미동기화 (`미기록`) | 동기화됐으나 오늘 지출 0건 (`₩0`) | 최근 지출 카드와 동일 `unifiedCache["finance.expenses"]` |
@@ -41,12 +41,12 @@
 
 ## 3. 오늘의 핵심 업무 TOP 3 (`computeTop3Tasks`)
 
-- **고정 저장:** `prefs.pinnedTop3Ids` (최대 3개, `localStorage` 영속화). 사용자가 직접 고정(`📌 고정 선택` 또는 `＋ 할 일` 고정 체크)한 항목을 최우선 배치하고, 남은 슬롯은 미완료 당일/기한 초과 업무 → 미완료 목표 순으로 자동 후보 추천.
+- **고정 저장:** `prefs.pinnedTop3Ids` (최대 3개, `localStorage` 영속화). 사용자가 직접 고정(`📌 고정 선택` 또는 `＋ 할 일` 고정 체크)한 항목을 최우선 배치하고, 남은 슬롯은 미완료 당일/기한 초과 업무 → 미완료 목표 순으로 자동 후보 추천 (`Pomodoro` 집중 행 및 `archived`/`cancelled` 제외).
 - **표시 항목:** 제목, 고정/추천 배지, 기한(`Date`), 역할(`role`), 프로젝트(`project`), 우선순위(`높음/보통/낮음`), 예상 소요 시간(`DurationMin`).
-  - 구조화 메타데이터는 기존 `Activities` 시트 열 구조를 깨지 않도록 `Environment` 열에 `role:...|project:...|priority:...` 형식으로 안전 저장.
+  - 구조화 메타데이터는 기존 `Activities` 시트 열 구조를 깨지 않도록 `Environment` 열에 `role:...|project:...|priority:...|hist:...` 형식으로 안전 저장.
 - **실제 원본 연동 액션:**
   - **완료 체크:** `unifiedUpdateRecord("activities", recordId, { Status: "completed" | "todo" }, { expectedVersion })` + **Undo Banner 실행 취소**.
-  - **연기 (+1일):** `unifiedUpdateRecord("activities", recordId, { Date: nextDate, Status: "deferred" }, { expectedVersion })` + **Undo Banner 실행 취소**.
+  - **연기 (+1일):** `unifiedUpdateRecord("activities", recordId, { Date: nextDate, Status: "deferred", Environment: histAppended }, { expectedVersion })` (기존 마감일을 `hist:` 이력으로 보존) + **Undo Banner 실행 취소**.
   - **상세 보기:** 모달에서 전체 메타데이터 확인 및 고정/연기/완료 실행.
 
 ---
@@ -58,12 +58,12 @@
 | `kpiSummary` | 오늘의 핵심 지표 (8종) | 위 8종 통합 | 구현 완료 |
 | `top3` | 오늘의 핵심 업무 TOP 3 | `activities`, `goals`, `projects` | 구현 완료 |
 | `schedule` | 오늘의 일정 | `activities` (`Date === targetDate`) | 구현 완료 |
-| `habits` | 오늘의 습관 | `health.habits` + `health.checkins` | 구현 완료 |
+| `habits` | 오늘의 습관 | `health.habits` + `health.checkins` (`computeHabitDaySummary`) | 구현 완료 |
 | `workout` | 오늘 운동 | `health.workouts` + `health.split_routines` (요일별) | 구현 완료 |
 | `meals` | 식사 요약 | 미구축 (`Nutrition Tracker` STEP 07+ 예정) | **준비 중 (정직 표시, 가짜 데이터 없음)** |
 | `outfit` | 오늘의 코디 | `style.outfit_7day` (폴백 `plannerState`) | 구현 완료 |
 | `expenses` | 최근 지출 | `finance.expenses` (`data-sensitive`) | 구현 완료 |
-| `projects` | 진행 중인 프로젝트 | `projects` (미완료/활성 필터) | 구현 완료 |
+| `projects` | 진행 중인 프로젝트 | `projects` (미완료/활성 필터 — `Productivity Vault > Projects`와 동일 기준) | 구현 완료 |
 | `researchReading` | 연구 및 독서 목록 | `interests` + `activities` (실제 논문/독서 기록 필터) | 부분 구현 (전용 Academic/독서 DB **준비 중** 명시) |
 | `quickMemo` | 빠른 메모 | `inbox` (`Source="QuickMemo"`) 인라인 저장 + Undo | 구현 완료 |
 | `gratitude` | 감사 기록 | `vision_photos` (`ItemType="DAILY_LOG"`) | 구현 완료 |
@@ -90,8 +90,8 @@
 | 검색 대상 | 원본 | 결과 클릭 시 동작 |
 |---|---|---|
 | 목표 | `goals` | `Mandalart` 이동 + `openGoalModal()` 즉시 열기 |
-| 프로젝트 | `projects` | 원본 상세 모달 + `Manage > Projects` 이동 (전용 Projects 허브 준비 중 명시) |
-| 할 일 / 활동 | `activities` | 원본 상세 모달 + `Me > Activities` 이동 (전용 Tasks OS 준비 중 명시) |
+| 프로젝트 | `projects` | 원본 상세 모달 + **`Productivity Vault > Projects` 직접 이동** (STEP 06 승격) |
+| 할 일 / 집중 / 활동 | `activities` | 할 일: 원본 상세 모달 + **`Productivity Vault > Tasks` 직접 이동** (`Pomodoro` 집중 세션은 `Focus`, 일반 활동은 `Me > Activities` 이동) |
 | 메모 | `inbox` | 원본 상세 모달 + `Manage > Inbox` 이동 |
 | 논문 | `interests` + `activities` | 일치 기록 표시 + **Academic OS 전용 원본·상세 화면 준비 중** 명시 |
 | 책 | `interests` + `activities` | 일치 기록 표시 + **독서/Knowledge OS 전용 원본·상세 화면 준비 중** 명시 |

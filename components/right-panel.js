@@ -5,9 +5,10 @@
  */
 
 import { DATA_SOURCES } from "../js/data-registry.js";
+import { computeHabitDaySummary, computeVaultSummary } from "../js/productivity-engine.js";
 import { store } from "../js/state.js";
 import { computeSyncStatus } from "../js/sync-state.js";
-import { esc, formatDate, getDateParts, localDateStr, pctOf } from "../js/utils.js";
+import { esc, formatDate, formatMinutes, getDateParts, localDateStr, pctOf } from "../js/utils.js";
 import { renderMiniCalendar } from "./calendar.js";
 import { renderProgressCard } from "./cards.js";
 
@@ -20,13 +21,20 @@ function buildMarkedDates(state) {
   return map;
 }
 
-function buildContextSummary(state) {
+function buildContextSummary(state, today) {
   const tab = state.currentTab;
   const goals = state.cache.Goals || [];
   const acts = state.cache.Activities || [];
   const emos = state.cache.Emotions || [];
   const syncSnap = computeSyncStatus(state);
 
+  if (tab === "productivity") {
+    const v = computeVaultSummary(state, today);
+    return {
+      title: "🗃️ Productivity 요약",
+      body: `<div style="font-size:.78rem;line-height:1.6;">오늘 업무 <strong>${v.tasks.completed}/${v.tasks.total}</strong> · 지연 <strong>${v.overdue}건</strong><br/>오늘 습관 <strong>${v.habits.done}/${v.habits.total}</strong> · 집중 <strong>${formatMinutes(v.focusMinutes) || "0분"}</strong> · 활성 프로젝트 <strong>${v.activeProjects}개</strong></div>`,
+    };
+  }
   if (tab === "mandalart") {
     const done = goals.filter((g) => pctOf(g) >= 100).length;
     return {
@@ -79,10 +87,10 @@ export function renderRightPanel() {
   const goals = state.cache.Goals || [];
   const mandaAvg = goals.length ? Math.round(goals.reduce((s, g) => s + pctOf(g), 0) / goals.length) : 0;
 
-  const activeHabits = (state.habitState.habits || []).filter((h) => !h.status || h.status === "진행 중");
-  const todayDoneHabits = activeHabits.filter((h) =>
-    (state.habitState.history || []).some((x) => x.date === today && x.habit === h.name && x.status === "달성")
-  );
+  // STEP 06: shared Productivity engine → identical numbers to Today KPI / Productivity Vault
+  const habitSummary = computeHabitDaySummary(state, today);
+  const activeHabits = habitSummary.rows.filter((r) => r.relevant);
+  const todayDoneHabits = activeHabits.filter((r) => r.state === "done");
 
   // Upcoming scheduled entries (future-dated activities)
   const upcoming = (state.cache.Activities || [])
@@ -90,7 +98,7 @@ export function renderRightPanel() {
     .sort((a, b) => String(a.Date).localeCompare(String(b.Date)))
     .slice(0, 4);
 
-  const ctx = buildContextSummary(state);
+  const ctx = buildContextSummary(state, today);
 
   host.innerHTML = `
     <div class="rp-card">
@@ -132,14 +140,14 @@ export function renderRightPanel() {
     <div class="rp-card">
       <div class="rp-card-hd">
         <span>🌱 오늘의 습관</span>
-        <span class="badge">${todayDoneHabits.length}/${activeHabits.length}</span>
+        <span class="badge" data-rp-habits="${habitSummary.done}/${habitSummary.total}">${habitSummary.done}/${habitSummary.total}</span>
       </div>
       ${
         activeHabits.length
           ? activeHabits
               .slice(0, 4)
               .map((h) => {
-                const done = todayDoneHabits.some((x) => x.id === h.id);
+                const done = h.state === "done";
                 return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;font-size:.77rem;border-top:1px dashed var(--border);">
                   <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${done ? "✅" : "○"} ${esc(h.name)}</span>
                   <button type="button" class="btn btn-sm ${done ? "btn-pri" : ""}" style="min-height:26px;padding:2px 7px;font-size:.69rem;" onclick="habitCheckin('${esc(h.id)}','달성')">${done ? "완료" : "체크"}</button>

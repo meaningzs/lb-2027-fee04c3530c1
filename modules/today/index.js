@@ -11,6 +11,7 @@
  *   recentLog, grass), all toggleable & reorderable per context mode with Undo Banner.
  */
 
+import { computeHabitDaySummary, encodeTaskMeta, parseTaskMeta } from "../../js/productivity-engine.js";
 import {
   EXTERNAL_LINKS,
   MOODS,
@@ -463,15 +464,19 @@ export async function postponeTop3Task(itemId, days = 1) {
     const prevDate = String(rec.data.Date || targetDate).slice(0, 10);
     const nextDate = addDaysToDateStr(prevDate, days);
     const prevStatus = rec.data.Status || "todo";
+    const prevEnv = rec.data.Environment === undefined ? "" : String(rec.data.Environment);
+    const meta = parseTaskMeta(prevEnv, rec.data.Theme || "");
+    if (prevDate && !meta.hist.includes(prevDate)) meta.hist.push(prevDate);
+    const nextEnv = encodeTaskMeta(meta);
     const upd = await unifiedUpdateRecord(
       "activities",
       rec.recordId,
-      { Date: nextDate, Status: "deferred" },
+      { Date: nextDate, Status: "deferred", Environment: nextEnv },
       { expectedVersion: rec.version, operationId: genUUID() }
     );
     renderToday();
     if (typeof globalThis.renderRightPanel === "function") globalThis.renderRightPanel();
-    toast(`⏭️ '${item.title}'을(를) ${nextDate}로 연기했습니다.`, "ok");
+    toast(`⏭️ '${item.title}'을(를) ${nextDate}로 연기했습니다. (이전 마감일 이력 보존)`, "ok");
 
     if (upd && upd.record) {
       showUndoBanner({
@@ -482,7 +487,7 @@ export async function postponeTop3Task(itemId, days = 1) {
             await unifiedUpdateRecord(
               "activities",
               upd.record.recordId,
-              { Date: prevDate, Status: prevStatus },
+              { Date: prevDate, Status: prevStatus, Environment: prevEnv },
               { expectedVersion: upd.record.version, operationId: genUUID() }
             );
             renderToday();
@@ -1227,7 +1232,7 @@ function habitCardHtml(state, targetDate) {
       todayMap[h.habit] = h.status;
     });
   const active = (habitState.habits || []).filter((h) => !h.status || h.status === "진행 중");
-  const doneCount = active.filter((h) => todayMap[h.name] === "달성").length;
+  const habitSummary = computeHabitDaySummary(state, targetDate);
 
   let inner;
   if (habitState.loading && !habitState.loaded) {
@@ -1286,7 +1291,7 @@ function habitCardHtml(state, targetDate) {
       <span>🌱 오늘의 습관</span>
       <span class="card-hd-actions">
         <a class="btn btn-sm" href="${EXTERNAL_LINKS.habitSheet}" target="_blank" rel="noopener" style="text-decoration:none;">📊 습관 시트</a>
-        <span style="font-size:.75rem;color:var(--muted);">${habitState.loaded ? `달성 ${doneCount}/${active.length}` : "미동기화"}</span>
+        <span style="font-size:.75rem;color:var(--muted);">${habitState.loaded ? `달성 ${habitSummary.done}/${habitSummary.total}${habitSummary.total !== active.length ? " (휴식·해당 없음 제외)" : ""}` : "미동기화"}</span>
       </span>
     </div>
     ${inner}
@@ -1584,11 +1589,8 @@ export function renderToday() {
   `;
 
   // All habits completed celebration (once per session)
-  const actH = (state.habitState.habits || []).filter((h) => !h.status || h.status === "진행 중");
-  const doneH = actH.filter((h) =>
-    (state.habitState.history || []).some((x) => String(x.date || "").slice(0, 10) === targetDate && x.habit === h.name && x.status === "달성")
-  ).length;
-  if (actH.length && doneH === actH.length && !state.confettiDone) {
+  const habitDaySummary = computeHabitDaySummary(state, targetDate);
+  if (habitDaySummary.total && habitDaySummary.done === habitDaySummary.total && !state.confettiDone) {
     state.confettiDone = true;
     confetti();
   }

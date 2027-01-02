@@ -726,6 +726,29 @@ function lbBuildRegistryList_() {
     }),
 
     // --- 7. Legacy Workout Duplicate (Disabled / Reference Only) ---
+    // --- 6.5 Productivity Vault (STEP 06): 습관 목표 설정 확장 속성 ---
+    lbDefineSource_({
+      sourceKey: "productivity.habit_settings",
+      spreadsheetIdProp: "SPREADSHEET_ID_MAIN",
+      sheetId: 2027061,
+      sheetName: "HabitSettings",
+      domain: "productivity",
+      headerRow: 1,
+      dataStartRow: 2,
+      primaryKey: "SettingID",
+      sheetTimezone: "America/Los_Angeles",
+      useMetadataTable: true,
+      columnMapping: {
+        SettingID: "SettingID", HabitID: "HabitID", HabitName: "HabitName", StartDate: "StartDate", EndDate: "EndDate",
+        FreqType: "FreqType", Weekdays: "Weekdays", TargetN: "TargetN", TargetQty: "TargetQty", TargetUnit: "TargetUnit",
+        TargetMinutes: "TargetMinutes", Condition: "Condition", AutoRule: "AutoRule", RestWeekdays: "RestWeekdays",
+        RestDates: "RestDates", Color: "Color", Icon: "Icon", HeatmapStyle: "HeatmapStyle", UpdatedAt: "UpdatedAt"
+      },
+      formulaFields: [],
+      fieldTypes: { StartDate: "date", EndDate: "date", TargetN: "number", TargetQty: "number", TargetMinutes: "number" },
+      description: "습관 목표 설정 확장 속성"
+    }),
+
     lbDefineSource_({
       sourceKey: "legacy.workouts_deprecated",
       spreadsheetIdProp: "SPREADSHEET_ID_WORKOUT_LEGACY",

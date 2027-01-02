@@ -4,7 +4,7 @@
  * Fixed v3.7 Brand Palette Priority: #FFC6AC, #FFF6DC, #C4C1A4, #9E9FA5.
  */
 
-export const APP_VERSION = "v3.11";
+export const APP_VERSION = "v3.12";
 export const STORAGE_SCHEMA_VERSION = 2;
 
 // Legacy localStorage keys (preserved 100% for backward compatibility & widget.html sync)
@@ -32,6 +32,9 @@ export const LS_MIGRATION_BACKUP = "lifeboard_os_migration_backup_v1";
 
 // STEP 03 additive keys (unified multi-sheet sync layer)
 export const LS_SYNC_META = "lifeboard_os_sync_meta_v1";
+export const LS_FOCUS_TIMER = "lifeboard_os_focus_timer_v1";
+export const LS_PRODUCTIVITY_UI = "lifeboard_os_productivity_ui_v1";
+export const LS_REVIEWED = "lifeboard_os_daily_review_v1";
 export const LS_UNIFIED_CACHE = "lifeboard_os_unified_cache_v1";
 export const LS_UNIFIED_QUEUE = "lifeboard_os_unified_queue_v1";
 export const LS_CONFLICTS = "lifeboard_os_conflicts_v1";
@@ -299,12 +302,13 @@ export const SUPPORTED_DATE_FORMATS = [
 ];
 
 /**
- * Active implemented screen modules (11 modules).
+ * Active implemented screen modules (12 modules).
  */
 export const MODULE_DEFINITIONS = [
   { id: "today", label: "Today", group: "main", mobileGroup: "today", dock: true, locked: true, defaultEnabled: true, implemented: true, description: "오늘 대시보드 · 감정 사분면 · 빠른 기록 · 습관 체크 · 감사일기" },
   { id: "me", label: "Me", group: "main", mobileGroup: "me", dock: true, locked: false, defaultEnabled: true, implemented: true, description: "North Star · Me-tracking STEP 1~N · 활동/감정 통합" },
   { id: "mandalart", label: "Goals", fullLabel: "Goals · 만다라트", group: "main", mobileGroup: "plan", dock: true, locked: false, defaultEnabled: true, implemented: true, description: "연도별 9×9 만다라트 히트맵 · 테마 요약 · 64칸 비교표" },
+  { id: "productivity", label: "Productivity", fullLabel: "Productivity Vault", group: "main", mobileGroup: "plan", dock: false, locked: false, defaultEnabled: true, implemented: true, description: "습관 · Task Manager · Project Manager · Pomodoro 집중 타이머 · Daily Review" },
   { id: "planner", label: "Planner", group: "sub", mobileGroup: "plan", dock: false, locked: false, defaultEnabled: true, implemented: true, description: "7일 코디 플래너 (외부 의상 플래너 시트 연동)" },
   { id: "office", label: "Office", group: "sub", mobileGroup: "plan", dock: false, locked: false, defaultEnabled: true, implemented: true, description: "Needs you · 25분 포커스 타이머 · 호흡 · 콘텐츠 칸반" },
   { id: "manage", label: "Manage", group: "sub", mobileGroup: "plan", dock: false, locked: false, defaultEnabled: true, implemented: true, description: "Projects · Routing · Inbox · Sync Log 운영 시트 뷰어" },
@@ -319,8 +323,6 @@ export const MODULE_DEFINITIONS = [
  * Planned OS sidebar modules (honestly displayed as '준비 중' — NOT pretending to be implemented).
  */
 export const PLANNED_SIDEBAR_MODULES = [
-  { id: "tasks", label: "Tasks", mobileGroup: "plan", status: "planned", dir: "modules/tasks/", existingTab: "office", note: "전용 할 일·반복 작업 관리는 다음 단계에서 구현 예정입니다. 현재는 Office에서 칸반과 핵심 3가지를 관리할 수 있습니다." },
-  { id: "projects", label: "Projects", mobileGroup: "plan", status: "planned", dir: "modules/projects/", existingTab: "manage", note: "전용 프로젝트 허브는 다음 단계에서 구현 예정입니다. 현재는 Manage > Projects 탭에서 원본 시트를 조회할 수 있습니다." },
   { id: "health", label: "Health", mobileGroup: "life", status: "planned", dir: "modules/health/", existingTab: "today", note: "Fitness OS · 식단 트래커 화면은 다음 단계에서 구현 예정입니다. STEP 03 데이터 레지스트리(7탭)는 연결 준비가 완료되었습니다." },
   { id: "finance", label: "Finance", mobileGroup: "life", status: "planned", dir: "modules/finance/", existingTab: "settings", note: "Finance OS 가계부·자산 대시보드는 다음 단계에서 구현 예정입니다. STEP 03 재정 플래너(5탭) 데이터 계층은 준비 완료되었습니다." },
   { id: "style", label: "Style", mobileGroup: "life", status: "planned", dir: "modules/style/", existingTab: "planner", note: "Style OS 옷장·착장 분석은 다음 단계에서 구현 예정입니다. 현재는 Planner에서 7일 코디 플래너를 볼 수 있습니다." },

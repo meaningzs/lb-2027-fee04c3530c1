@@ -152,14 +152,14 @@ test("Store personalization: card reorder, card hide/restore, favorites, recent 
   assert.equal(FONT_SIZE_OPTIONS.length, 4);
 });
 
-test("All 11 existing modules map cleanly to 5-slot mobile groups and planned modules stay honestly marked", () => {
+test("All 12 existing modules map cleanly to 5-slot mobile groups and planned modules stay honestly marked", () => {
   const validGroups = new Set(["today", "plan", "life", "me"]);
-  assert.equal(MODULE_DEFINITIONS.length, 11);
+  assert.equal(MODULE_DEFINITIONS.length, 12);
   for (const mod of MODULE_DEFINITIONS) {
     assert.ok(validGroups.has(mod.mobileGroup), `Module ${mod.id} missing valid mobileGroup`);
   }
   const plannedIds = PLANNED_SIDEBAR_MODULES.map((p) => p.id);
-  for (const reqId of ["tasks", "projects", "health", "finance", "style", "academic", "knowledge"]) {
+  for (const reqId of ["health", "finance", "style", "academic", "knowledge"]) {
     assert.ok(plannedIds.includes(reqId), `Sidebar missing planned module: ${reqId}`);
   }
   for (const p of PLANNED_SIDEBAR_MODULES) {

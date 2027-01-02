@@ -275,6 +275,14 @@ export function createIsolatedMockEcosystem(options = {}) {
   mainSs.addSheet(new MockSheet("MeTracking", 543932410, [
     ["Week", "PlanJSON", "ChecksJSON", "Reward", "UpdatedAt"],
   ]));
+  mainSs.addSheet(new MockSheet("HabitSettings", 2027061, [
+    [
+      "SettingID", "HabitID", "HabitName", "StartDate", "EndDate",
+      "FreqType", "Weekdays", "TargetN", "TargetQty", "TargetUnit",
+      "TargetMinutes", "Condition", "AutoRule", "RestWeekdays",
+      "RestDates", "Color", "Icon", "HeatmapStyle", "UpdatedAt",
+    ],
+  ]));
   mainSs.addSheet(new MockSheet("채점표_2027", 1403636071, [
     ["가이드"],
     ["테마", "세부 목표", "진행률", "증거 종류", "판결", "증거 메모·링크", "점수", "기분 기록", "완료 보상 / 소확행"],
